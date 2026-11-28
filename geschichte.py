@@ -398,6 +398,20 @@ def _zusatz_tauglich(zusatz):
     return z
 
 
+_ECKE = _p84_re.compile(
+    r"(?i)(in der unteren\s+\w+\s+ecke[^.]{0,400}\.)|"
+    r"([^.]{0,80}voll sichtbar von kopf[^.]{0,200}\.)|"
+    r"([^.]{0,40}stein\s*platte[^.]{0,80}\.)|"
+    r"([^.]{0,40}kn[oö]chel[^.]{0,80}\.)|"
+    r"([^.]{0,20}dunkelblaue[n]? bluse[^.]{0,80}\.)")
+
+
+def _ohne_praesentator(text):
+    """Die Frau auf der Platte steht in alten Bildtexten. Gemalt wird sie nicht."""
+    t = _ECKE.sub(" ", text or "")
+    return " ".join(t.split()).strip(" ,.")
+
+
 _STEIN = _p84_re.compile(
     r"(?i)\b(stein\s*platte|steinplatte|podest|felsblock|fels|boulder|"
     r"kn[oö]chel\s*hoch|unten links eine flache)[^.,]{0,40}")
@@ -459,14 +473,12 @@ _MEDIUM = _p84_re.compile(
 def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz=""):
     """Die volle Szenenbeschreibung. Nichts wird auf 80 Woerter gekuerzt."""
     rest, bild, _beweg, ohne = _p84_klammern(satz or "")
-    kern = _ohne_stein(", ".join(bild) or ", ".join(ohne) or "")
+    kern = _ohne_praesentator(_ohne_stein(", ".join(bild) or ", ".join(ohne) or ""))
     kern = _MEDIUM.sub("", kern).strip(" ,.")
     if not kern:
-        # Die Bildbeschreibung steht oft ohne [BILD:]-Klammer im Feld.
-        # Dann ist sie der ganze Text, nicht der gesprochene Satz.
-        kern = _MEDIUM.sub("", _ohne_stein(rest)).strip(" ,.")
+        kern = _MEDIUM.sub("", _ohne_praesentator(_ohne_stein(rest))).strip(" ,.")
     if not kern:
-        kern = _MEDIUM.sub("", _ohne_stein(gesprochen or "")).strip(" ,.")
+        kern = _MEDIUM.sub("", _ohne_praesentator(_ohne_stein(gesprochen or ""))).strip(" ,.")
     look = STIL_TEXT.get((stil or "").strip().lower()) or "photorealistic, natural light, sharp detail"
     extra = _zusatz_tauglich(zusatz)
     aktion = " ".join((gesprochen or rest or "").split())
@@ -474,11 +486,11 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz=""):
         if aktion and aktion not in kern:
             kern = aktion + ". " + kern
     teile = [
-        "Vertical 9:16 photograph, eye level. "
-        "The people doing this fill the frame, large, hands and faces clear. "
-        "No empty floor in the foreground. No tiny figures far away. "
-        "No still life of an object lying alone. If a tool is named, a person is using it. "
-        "Natural color, not a dark green horror grade. One action only. "
+        "Vertical 9:16 photograph, eye level, wide enough to see the event. "
+        "Not a close-up, not a portrait, no face filling the frame. "
+        "No person standing in a corner, no woman or man on a stone slab, no pedestal. "
+        "Each person appears once. Do not duplicate the same face. "
+        "Natural color. One action only. "
         "No readable text, no signs, no letters, no numbers, no logo, no watermark.",
         look,
     ]

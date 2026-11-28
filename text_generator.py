@@ -179,10 +179,10 @@ REGELN:
 AUFGABE:
 Erstelle EIN komplettes Video-Paket.
 Sprache: {', '.join(kanal.get('sprachen', ['Deutsch']))}
-Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. SPRECHTEXT IST DAS HISTORISCHE EREIGNIS, erzaehlt fuer jemanden, der es nicht kennt. Szene 1 nennt Jahr, Ort und was passiert ist. Die mittleren Szenen erzaehlen in der richtigen Reihenfolge, wie es dazu kam und was die Leute getan haben. Die letzte Szene sagt, wie es ausgegangen ist. Keine Pose, keine Bildunterschrift. Verboten: 'Christoph Kolumbus stuetzt beide Haende auf eine Karte.' Richtig fuer Szene 1: 'Im Februar fuenfzehnhundertvier liegt Christoph Kolumbus mit zwei wurmstichigen Schiffen vor Jamaika fest, die Einheimischen bringen kein Essen mehr, und er hat nur noch einen Almanach.' Das BILD zeigt genau den Moment dieses Satzes, die Leute gross. Kein leeres Stillleben. Erfinde nichts, was nicht in der Quelle steht. Normales Deutsch, ganze Woerter. Nie ein Wort zerhacken.
+Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. SPRECHTEXT IST DAS HISTORISCHE EREIGNIS, fuer jemanden, der es nicht kennt. Szene 1 nennt in einem Satz das Ereignis, Jahr und Ort. Danach wird von vorn erzaehlt, in der echten Zeit, ohne zurueckzuspringen: der Anfang, der Weg, dann der Hoehepunkt, dann der Ausgang. Bei der Hindenburg: Szene 1 der Brand bei der Landung in Lakehurst im Mai neunzehnhundertsiebenunddreissig. Szene 2 der Start in Frankfurt. Dann der Flug ueber den Atlantik, der Landeanflug, die Landetaue, erst danach die Flamme, der Absturz, die Folge. Nicht mitten im Brand anfangen und danach erst den Flug erzaehlen. Keine Pose. Das BILD ist nur das Ereignis, weit genug, dass man Schiff, Platz oder Menschenmenge erkennt. Keine Grossaufnahme eines Gesichts. Keine Frau und kein Mann in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal im Bild. Erfinde nichts. Normales Deutsch, ganze Woerter.
 {P49_THEMA % eigenes_thema if eigenes_thema else "Waehle selbst ein passendes Thema."}
 
-Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700 Zeichen. Die Leute aus dem Satz sind gross im Bild und tun genau diese eine Sache. Haende, Werkzeug, Ort, Kleidung, Licht. Kein leeres Stillleben, kein Gegenstand ohne die Menschen, die ihn benutzen. Beispiel: 'Frank Morris und die beiden Anglin-Brueder knien nachts in der engen Zelle, einer drueckt einen verbogenen Loeffel in ein Loch in der Betonwand, Staub auf den Haenden, eine Gluehbirne, das Gitter der Zellentuer im Hintergrund.' Kein Podest, keine Steinplatte. Kein Blut, keine Leichen.\n\nBEWEGUNG: Ein kurzer Satz, was die Leute in diesem Augenblick tun. Nicht die Kamera. Nicht 'IM BILD'.
+Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700 Zeichen und beschreibt nur das Ereignis dieser Szene. Weit genug, keine Grossaufnahme eines Gesichts, keine Person, die nur in der Ecke steht. Keine Steinplatte, kein Podest. Dieselbe Person nur einmal. Beispiel: 'Das Luftschiff Hindenburg im Landeanflug ueber dem Flugplatz von Lakehurst, Abendlicht, das Anlegemast voraus, die Huelle silbern, am Boden warten Arbeiter in Jacken der dreissiger Jahre an den Tauen, weit genug dass Schiff und Platz beide zu sehen sind.' Kein Blut, keine Leichen.\n\nBEWEGUNG: Ein kurzer Satz, was sich in der Szene bewegt. Nicht eine Frau, die mit den Haenden zeigt. Nicht die Kamera.
 
 Antworte NUR mit JSON, ohne Erklaerung, ohne Markdown.
 Teile die Geschichte in {anzahl_bilder} SZENEN. Jede Szene hat ihren eigenen
@@ -919,41 +919,26 @@ Schreib sie AUSFUEHRLICH, 400 bis 700 Zeichen. Kurze Beschreibungen geben
 beliebige Bilder.
 
 DAS BILD ZEIGT NUR DIESEN AUGENBLICK
-Der gesprochene Satz und das Bild sind dasselbe. Sagt der Satz, sie kratzen mit Loeffeln Beton, sieht man genau das: zwei Maenner, Loeffel, Wand, Loch. Sagt der Satz, ein Foto liegt auf dem Tisch, sieht man das Foto, nicht gleichzeitig eine Blume, ein Begräbnis und ein anderes Jahr.
-Keine zweite Handlung im selben Bild und kein Satz, der etwas erzaehlt, das auf dem Bild nicht vorkommt.
-Keine Person im Vordergrund, die nur steht und in die Kamera schaut. Kein Podest, keine Steinplatte, kein Fels.
-Kein Blut, keine Leichen. Luftaufnahme bleibt verboten. Das Bild darf weit sein, wenn man die Handlung sonst nicht sieht.
+Der gesprochene Satz und das Bild sind dasselbe. Weit genug, dass man das Ereignis erkennt: das Schiff, den Platz, die Menge. Keine Grossaufnahme eines Gesichts. Keine Person zweimal im selben Bild.
+Keine Person, die nur in der Ecke steht und in die Kamera schaut. Kein Podest, keine Steinplatte, kein Fels. Der Avatar wird nicht ins Standbild gemalt, auch wenn einer ausgewaehlt ist.
+Kein Blut, keine Leichen. Das Bild darf weit sein.
 
 WAS IN DIE BESCHREIBUNG GEHOERT
 Ort, was genau passiert, Kleidung und Bauten der Zeit, Licht und Wetter.
-Unten links keine Steinplatte, kein Fels und kein Block. Eine Steinplatte
-im Text wird zum Felsblock und verdeckt die Schiffe. Der Avatar kommt spaeter
-dazu, er wird nicht ins Standbild gemalt.
-Deutsche Zusammensetzungen in einem Wort: Dampfschiff, Frachtschiff,
-Einschlagstelle, nicht Dampf Schiff.
+Keine Frau und kein Mann unten links. Keine Steinplatte, kein Fels, kein Block.
+Deutsche Zusammensetzungen in einem Wort: Dampfschiff, Luftschiff, Landetau.
 Keine Schrift, keine Zahlen, keine Karten, keine Grossaufnahme eines Gesichts.
 Kein Blut, keine Leichen.
 
 BEISPIELE
-[BILD: Weit genug, im Hafenbecken stossen zwei Frachtdampfer zusammen, der Bug des einen steckt im Rumpf des anderen, Holz splittert, Wasser spritzt, Speicherhaeuser dahinter, tiefes Sonnenlicht.]
+[BILD: Weit genug, das Luftschiff Hindenburg im Landeanflug ueber Lakehurst, Abendlicht, der Anlegemast voraus, Arbeiter am Boden an den Tauen, niemand in der Ecke, keine Steinplatte.]
 
-[BILD: Weit genug, aus dem getroffenen Schiff steigt ein weisser Feuerball, die Druckwelle knickt Holzhausdacher und wirft Fenster nach aussen, keine Menschen im Vordergrund, keine Leichen.]
+[BILD: Weit genug, eine helle Flamme am Heck der Hindenburg, die Huelle noch ganz, Menschen am Boden schauen hoch, Abendhimmel, niemand zweimal, keine Grossaufnahme.]
 
 BEWEGUNG
 Zu JEDER Szene eine Klammer [BEWEGUNG: ...]. Sie wird nicht gesprochen.
-Zwei Teile, in dieser Reihenfolge, hoechstens dreissig Woerter:
-
-1. DER AVATAR. Er steht auf der flachen Platte, Fuesse bleiben.
-   Beide Haende zeigen auf das Ereignis dieser Szene: auf die Schiffe,
-   auf den Feuerball, auf die Druckwelle. Nicht ins Leere.
-   Der Kopf bleibt zur Kamera. Er laeuft nicht weg.
-   Den Mund nicht erwaehnen. Grok bewegt ihn zum Sprechen.
-2. DIE SZENE DAHINTER. Genau das Ereignis bewegt sich.
-   Schiffe stossen zusammen: der Bug faehrt in den anderen Rumpf, Wasser spritzt.
-   Explosion: der Feuerball waechst, die Druckwelle knickt die Daecher.
-   Nicht "Rauch zieht" als Ersatz. Nicht "nicht zweimal". Die Kamera bleibt stehen.
-
-[BEWEGUNG: Mara steht auf der Platte, beide Haende zeigen zum Feuerball. Der Feuerball waechst, die Druckwelle knickt die Daecher.]"""
+Nur was sich in der Szene bewegt, hoechstens zwanzig Woerter. Keine Haende einer Frau, kein Podest.
+[BEWEGUNG: Die Flamme am Heck waechst, die Huelle darueber wellt sich.]"""
 
 
 _p88_prompt_alt = lade_prompt
@@ -1679,14 +1664,15 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "Jahreszahlen als ein Wort: dreihundertzwoelf, nicht drei eins zwei "
             "und nicht 312. Daten ebenso: achtundzwanzigsten Oktober.\n"
             "WAS ERZAEHLT WIRD: Ein historisches Ereignis, fuer jemanden, der es nicht kennt. "
-            "Szene 1: Jahr, Ort, worum es geht. "
-            "Danach der Verlauf, in der richtigen Reihenfolge. "
-            "Letzte Szene: wie es ausgegangen ist. "
-            "Keine Pose. Verboten: 'stuetzt die Haende', 'blickt sorgenvoll', "
-            "'hebt die Haende', 'zeigt mit dem Finger'. "
-            "Das Bild zeigt den Moment des Satzes, die Leute gross. Kein leeres Stillleben.\n"
-            "BILD: 400 bis 700 Zeichen. Die genannten Leute gross, bei der Arbeit, "
-            "Haende am Werkzeug. Kein leeres Stillleben.\n"
+            "Szene 1 nennt das Ereignis, Jahr und Ort. "
+            "Danach von vorn und in der Zeit: Anfang, Weg, Hoehepunkt, Ausgang. "
+            "Nicht mit dem Hoehepunkt anfangen und danach zurueckspringen. "
+            "Bei der Hindenburg erst der Brand in einem Satz, dann Start, Flug, "
+            "Landeanflug, Taue, erst dann die Flamme. "
+            "Das Bild ist nur das Ereignis, weit genug, keine Grossaufnahme. "
+            "Keine Frau und kein Mann in der Ecke, keine Steinplatte. "
+            "Dieselbe Person nur einmal im Bild.\n"
+            "BILD: 400 bis 700 Zeichen. Nur das Ereignis. Kein Avatar im Standbild.\n"
             % (gesamt, szenen, worte, je, sek, fuellen))
         print("[Text] %d Szenen, zusammen %.0f Sekunden, etwa %d Woerter"
               % (szenen, gesamt, worte))
@@ -1736,39 +1722,14 @@ _lage_prompt_alt = lade_prompt
 
 
 def _lage_satz(kanal):
-    """Die Lage aus Video machen. Steht am Ende und gilt vor der alten Platte."""
-    k = kanal or {}
-    sicht = {"knie": "head to knees", "ober": "chest up, face large"}.get(
-        str(k.get("figur_sicht") or ""), "full body, head to shoes")
-    mehrere = False
-    try:
-        import darsteller
-        mehrere = len(darsteller.besetzung(k)) > 1
-    except Exception:
-        mehrere = False
-    stand = str(k.get("figur_stand") or "links")
-    if stand == "rechts" or (k.get("podest_an") and not mehrere):
-        stand = "links"
-    if mehrere or stand == "szene":
-        return ("LAGE, DIE GILT: The avatars stand together in the scene, %s. "
-                "No pedestal and no empty corner on the left." % sicht)
-    seite = "right" if stand == "rechts" else "left"
-    andere = "left" if seite == "right" else "right"
-    if not k.get("podest_an"):
-        boden = "on the scene floor, no pedestal"
-    else:
-        art = str(k.get("podest_art") or "stein")
-        eigen = " ".join(str(k.get("podest_text") or "").split())[:40]
-        if art == "wolke":
-            boden = "on a flat ankle-high cloud, not a tall rock"
-        elif art == "eigen" and eigen:
-            boden = "on a flat low %s, not a tall rock" % eigen
-        else:
-            boden = "on a flat ankle-high stone slab, not a boulder"
-    return ("LAGE, DIE GILT: lower %s stays empty, %s, %s. "
-            "The action fills the center and the %s. "
-            "Ignore any older pedestal instruction."
-            % (seite, boden, sicht, andere))
+    """Standbild ist nur das Ereignis. Die Figur wird nicht reingemalt."""
+    return (
+        "BILD, DAS GILT: Male keine Frau und keinen Mann in eine Ecke. "
+        "Keine Steinplatte, kein Podest, kein Fels, keine Figur von Kopf bis Schuh. "
+        "Das Ereignis fuellt das Bild, weit genug, dass man es erkennt. "
+        "Keine Grossaufnahme eines Gesichts. Dieselbe Person nur einmal. "
+        "Ignoriere jede aeltere Anweisung, die unten links eine Person oder eine Platte verlangt."
+    )
 
 
 def lade_prompt(kanal):
