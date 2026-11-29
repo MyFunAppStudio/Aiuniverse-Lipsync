@@ -185,14 +185,14 @@ REGELN:
 AUFGABE:
 Erstelle EIN komplettes Video-Paket.
 Sprache: {_sprache}
-Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. SPRECHTEXT IST DAS HISTORISCHE EREIGNIS, fuer jemanden, der es nicht kennt. Jede neue Geschichte, egal welches Thema: erst der Start, dort wo sie losgeht, mit Jahr und Ort. Dann der Ablauf in der echten Reihenfolge, ohne zurueckzuspringen. Zuletzt das Ziel, in einem fertigen Satz, ein Punkt, keine Frage. Keine Pose. Das Bild wechselt die Einstellung, auch bei einem kurzen Video: Weit fuer die Sache selbst, Person wenn ein Name etwas tut, Nah wenn die Handlung zu sehen sein muss. Nie zweimal hintereinander dieselbe Totale. Keine Frau und kein Mann in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal im Bild. Erfinde nichts. Normales {_sprache}, ganze Woerter.
+Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. SPRECHTEXT IST EINE BELEGTE SACHE, nicht das ganze Ereignis von vorn bis hinten. Der erste Satz ist diese Sache, mitten in der Handlung. Danach nur, wie es dazu kam, in der echten Reihenfolge. Der letzte Satz ist die Folge. Ein Punkt, keine Frage. Die meisten Bilder sind Handlung: jemand schlaegt, laeuft, faellt, rudert, zieht, wirft oder geht unter. Weit hoechstens einmal. Keine Frau und kein Mann in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal im Bild. Erfinde nichts. Ist es eine Sage oder ein Gott, sagt der erste Satz, dass es die Ueberlieferung ist. Normales {_sprache}, ganze Woerter.
 {P49_THEMA % eigenes_thema if eigenes_thema else "Waehle selbst ein passendes Thema."}
 
 Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700 Zeichen und beschreibt nur das Ereignis dieser Szene. Das erste Wort ist Weit, Person oder Nah, mit Punkt. Danach detailgetreu: die Handlung, wer was womit tut. Die Gegenstaende mit Material und Form, Bronzekanone, Ruder, Enterhaken, nicht nur Waffen. Die Sache an den Merkmalen, an denen man sie erkennt. Die Leute in Kleidung ihrer Zeit und ihrer Seite, mit dem, was sie in der Hand haben. Keine moderne Uniform, keine Flagge aus einer spaeteren Zeit. Bist du dir bei einem Detail nicht sicher, lass es weg. Nie zweimal hintereinander dieselbe Einstellung. Keine Person in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal. Kein Blut als Motiv, kein abgetrennter Kopf, keine Leiche als Bild. Ertrinkt jemand, ist er im Wasser. Stirbt jemand, stuerzt er.\n\nBEWEGUNG: Ein kurzer Satz, was sich in der Szene bewegt. Nicht eine Frau, die mit den Haenden zeigt. Nicht die Kamera.
 
 TITEL: Das Feld titel ist die Ueberschrift auf dem ersten Bild, zwei Sekunden, ohne Stimme. Zwei Zeilen, getrennt durch einen Zeilenumbruch. Zeile 1 nennt das Ereignis in hoechstens drei Worten, so konkret wie moeglich. Schlacht von Lepanto, nicht nur Lepanto. Mount Everest bleibt Mount Everest, weil der Berg die Sache ist. Zeile 2 nur das Jahr in Ziffern, zum Beispiel 1571. Kein Satz, kein Punkt, keine Frage.
-ABLAUF: Jede neue Geschichte gleich. Erst der Start, dort wo sie losgeht. Dann der Ablauf in der Reihenfolge, ohne zurueckzuspringen. Zuletzt das Ziel, ein fertiger Satz, ein Punkt, keine Frage.
-BILD: Die Einstellung wechselt, auch bis zwei Minuten. Weit, wenn die Sache selbst dran ist, und die muss man erkennen: den Berg, den Platz, das Schiff. Person, wenn ein Name etwas tut, gross genug, mitten drin, kein Portraet. Nah, wenn die Handlung dran ist. Nie zweimal hintereinander dieselbe Totale. Keine Frau und kein Mann in der Ecke.
+ABLAUF: Jede neue Geschichte gleich. Eine belegte Sache, die der Titel nicht schon sagt. Der erste Satz ist die, mitten in der Handlung. Danach nur, wie es dazu kam. Zuletzt die Folge, ein Punkt, keine Frage. Sage und Goetter sind Ueberlieferung, das sagt der erste Satz.
+BILD: Die meisten Szenen sind Handlung, nicht Lage. Nah oder Person: jemand schlaegt, laeuft, faellt, rudert, zieht, wirft oder geht unter. Weit hoechstens einmal, nur wenn man die Sache sonst nicht erkennt. Nie zweimal hintereinander dieselbe Totale. Keine Frau und kein Mann in der Ecke.
 
 Antworte NUR mit JSON, ohne Erklaerung, ohne Markdown.
 Teile die Geschichte in {anzahl_bilder} SZENEN. Jede Szene hat ihren eigenen
@@ -902,31 +902,23 @@ def erzeuge_paket(kanal, eigenes_thema=None):
 
 P88_BILD = """TON
 Kein Lexikon, kein Schulbuch. Jemand soll bleiben und nicht weiterwischen.
-Der erste Satz ist mitten in der Handlung, mit einem belegten Namen und dem, was diese Person jetzt tut oder riskiert.
-Falsch: An diesem Morgen sollte sich das Schicksal fuer immer veraendern. Es war gegruendet worden. Dann gab der Anfuehrer das Zeichen.
-Richtig: Eine genannte Person tut jetzt die eine Sache, an der diese Geschichte haengt.
+Nicht das ganze Ereignis von vorn bis hinten. Eine belegte Sache, die der Titel nicht schon sagt.
+Der erste Satz ist diese Sache, mitten in der Handlung, mit einem belegten Namen.
+Danach nur die Schritte, wie es dazu kam, in der echten Reihenfolge, ohne zurueckzuspringen.
+Der letzte Satz ist die Folge dieser einen Sache. Ein Punkt. Keine Frage.
+Falsch: An diesem Morgen sollte sich das Schicksal fuer immer veraendern. Dann der Aufbau, dann das Signal, dann der Abend.
+Richtig: Der erste Satz nennt die eine Sache. Die naechsten Saetze zeigen nur, wie es dazu kam.
 Jede Szene ein fertiger Satz, eine Handlung, ein Punkt. Nie mitten im Satz aufhoeren. Nie das Jahr als eigene Szene.
 Nenne Leute beim Namen, wenn der Name belegt ist. Das Jahr nur einmal, als Wort.
 Keine Floskel: Schicksal, fuer immer, unangefochten. Nichts erfinden.
+Steinzeit, altes Griechenland, roemisches Reich, Mittelalter, fruehe und juengere Geschichte gehen gleich.
+Ist es eine Sage oder ein Gott, sagt der erste Satz, dass es die Ueberlieferung ist, nicht ein Ereignis, das so passiert ist. Erfinde keine neue Sage.
 
-DIE SZENEN EINES EREIGNISSES
-Bevor du schreibst, denk wie ein Regisseur. Nimm genau so viele Momente,
-wie der Auftrag Szenen verlangt, nicht eine mehr. Eine Dokumentation
-wuerde sie in dieser Reihenfolge zeigen: die Lage davor, der Ausloeser,
-der entscheidende Moment, der Ausgang.
-Jede Szene ist genau einer dieser Momente, und ihr Bild zeigt diesen
-Moment - nicht die Stimmung drumherum und nicht einen Gegenstand, der
-dazu passen koennte.
-
-Beispiel Waterloo: der Regen in der Nacht davor, die Heere im
-Morgengrauen gegenueber, der Kampf um das Gehoeft, die
-Kavallerieattacke in den Schlamm, das Eintreffen der Preussen, das
-Feld am Abend.
-
-Steht im Thema nur ein Stichwort, nimm den bekannten Ablauf des
-Ereignisses. Bist du dir bei einer Einzelheit nicht sicher, lass sie
-weg und nimm einen Moment, der belegt ist. Erfinde keine Zahlen,
-keine Namen und keine Zitate.
+DIE SZENEN
+Die meisten Szenen sind Handlung, nicht Lage. Jemand schlaegt, laeuft, faellt, rudert, zieht, wirft oder geht unter.
+Weit hoechstens einmal, und nur wenn man die Sache sonst nicht erkennt. Kein stehender Mann, der mit der Hand zeigt.
+Steht im Thema nur ein Stichwort, nimm die eine belegte Sache, die der Titel nicht schon sagt.
+Bist du dir bei einer Einzelheit nicht sicher, lass sie weg. Erfinde keine Zahlen, keine Namen und keine Zitate.
 
 BILD UND BEWEGUNG
 Hinter jeden gesprochenen Satz setzt du eine Bildbeschreibung in eckige
@@ -938,7 +930,7 @@ Schreib sie AUSFUEHRLICH, 400 bis 700 Zeichen. Kurze Beschreibungen geben
 beliebige Bilder.
 
 DAS BILD ZEIGT NUR DIESEN AUGENBLICK
-Der gesprochene Satz und das Bild sind dasselbe. Die Einstellung wechselt, auch bei einem kurzen Video und erst recht bis zwei Minuten. Nicht jede Szene ist dieselbe Totale.
+Der gesprochene Satz und das Bild sind dasselbe. Die meisten Bilder sind Nah oder Person, jemand in Bewegung. Weit hoechstens einmal, nur wenn man die Sache sonst nicht erkennt. Nicht jede Szene ist dieselbe Totale.
 
 Beginne die Bildbeschreibung mit genau einem Wort und einem Punkt:
 Weit. Der Satz zeigt den Ort oder die Sache: der Berg, die Schiffe, der Platz. Die Sache fuellt das Bild und ist eindeutig erkennbar.
@@ -1823,22 +1815,18 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "Lieber einen ganzen Satz weniger als 'vor der.' oder 'weil die.'. "
             "Jahreszahlen als ein Wort: fuenfzehnhunderteinundsiebzig, nicht 1571 "
             "und nicht drei eins zwei. Daten ebenso: siebten Oktober.\n"
-            "TON: Kein Lexikon und kein Schulbuch. Der erste Satz ist mitten in der Handlung, "
-            "mit einem belegten Namen und dem, was diese Person jetzt tut. "
+            "TON: Kein Lexikon und kein Schulbuch. Nicht das ganze Ereignis von vorn bis hinten. "
+            "Eine belegte Sache, die der Titel nicht schon sagt. "
+            "Der erste Satz ist diese Sache, mitten in der Handlung, mit einem belegten Namen. "
+            "Danach nur, wie es dazu kam, in der echten Reihenfolge. "
+            "Der letzte Satz ist die Folge dieser einen Sache. Ein Punkt. Keine Frage. "
             "Nicht: An diesem Morgen sollte sich das Schicksal fuer immer veraendern. "
-            "Nicht: es war gegruendet worden. Nicht: der Anfuehrer. "
             "Jede Szene ist ein fertiger Satz und eine Handlung. "
-            "Das Jahr nur einmal, am Anfang, als Wort. Nicht als eigene Szene. "
-            "Keine Floskel: Schicksal, fuer immer, unangefochten. Nichts erfinden.\n"
-            "WAS ERZAEHLT WIRD: Jede neue Geschichte gleich, egal welches Thema. "
-            "Erst der Start, dort wo sie losgeht, mit Jahr und Ort. "
-            "Dann der Ablauf in der echten Reihenfolge, ohne zurueckzuspringen. "
-            "Zuletzt das Ziel, in einem fertigen Satz. Ein Punkt. Keine Frage. "
-            "Das Bild wechselt die Einstellung, auch bis zwei Minuten. "
-            "Weit, wenn die Sache selbst dran ist: Berg, Schiff, Platz, gross und erkennbar. "
-            "Person, wenn ein Name etwas tut, gross genug und mitten in der Sache, kein Portraet. "
-            "Nah, wenn die Handlung dran ist, nah genug dass man sie sieht. "
-            "Nie zweimal hintereinander dieselbe Totale. "
+            "Die meisten Szenen sind Handlung: jemand schlaegt, laeuft, faellt, rudert, zieht, wirft oder geht unter. "
+            "Weit hoechstens einmal. Kein stehender Mann, der zeigt. "
+            "Das Jahr nur einmal, als Wort. Nicht als eigene Szene. "
+            "Keine Floskel: Schicksal, fuer immer, unangefochten. Nichts erfinden. "
+            "Ist es eine Sage oder ein Gott, sagt der erste Satz, dass es die Ueberlieferung ist.\n"
             "Keine Frau und kein Mann in der Ecke, keine Steinplatte. "
             "Dieselbe Person nur einmal im Bild.\n"
             "BILD: 400 bis 700 Zeichen. Das Bild zeigt genau das Verb des Satzes. "

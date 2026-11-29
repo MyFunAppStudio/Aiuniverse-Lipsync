@@ -474,7 +474,10 @@ _MEDIUM = _p84_re.compile(
 _KAMERA_PRE = _p84_re.compile(r"^(weit|person|nah)\s*[:.\-]\s*", _p84_re.I)
 _NAH_WORT = _p84_re.compile(
     r"\b(feuer\w*|kanone\w*|ramm\w*|enter\w*|entert\w*|nahk[aä]mpf\w*|"
-    r"k[aä]mpf\w*|erschlug|stuerzte|stürzte|sprang\w*|schoss|schies\w*|schie\w*)\b",
+    r"k[aä]mpf\w*|erschlug|stuerzte|stürzte|stuerzt|stürzt|sprang\w*|springt|"
+    r"schoss|schies\w*|schie\w*|schl[aä]gt|schlaegt|l[aä]uft|faellt|fällt|"
+    r"rudert|zieht|wirft|ertrink\w*|reisst|reißt|packt|greift|rennt|steigt|"
+    r"sinkt|wirft|taucht|schwimmt|stoesst|stößt|bricht|reitet)\b",
     _p84_re.I)
 _SATZANFANG = {
     "die", "der", "das", "den", "dem", "des", "ein", "eine", "einer",
@@ -511,9 +514,10 @@ def _kamera_satz(art):
             "Costume and the place stay readable behind them. ")
     if art == "nah":
         return (
-            "Vertical 9:16 photograph, close enough to read the action: "
-            "the cannon, the ram, the boarding or the fight. "
-            "Not another overview of the whole place. Not a face filling the frame. ")
+            "Vertical 9:16 photograph, close enough to read the action. "
+            "A body in motion: the strike, the fall, the oar, the hands on the rope. "
+            "Not another overview of the whole place. Not a face filling the frame. "
+            "Not a man standing still and pointing. ")
     return (
         "Vertical 9:16 photograph, wide shot. "
         "The thing this moment is about fills the frame and is unmistakable: "
