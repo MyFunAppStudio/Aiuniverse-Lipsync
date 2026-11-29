@@ -54,9 +54,20 @@ def _grok_holen(url, key, koerper):
 def _grok_nachsehen(prompt, max_tokens, key):
     """Geschichte erst im Netz nachschlagen. Bei Fehler None, dann der alte Weg."""
     auftrag = (
-        "NACHSEHEN: Schlage das Thema im Netz nach, bevor du schreibst. "
-        "Namen, Orte, Jahreszahlen und Zahlen nur, wenn die Suche sie belegt. "
-        "Was du nicht belegt findest, lass weg. Erfinde nichts. "
+        "NACHSEHEN, bevor du ein Wort der Geschichte schreibst. Mehrere Suchen, nicht eine.\n"
+        "1. Das Thema: was genau passiert ist oder ueberliefert ist, in welcher Reihenfolge.\n"
+        "2. Die Personen: Name, Alter, Herkunft, Kleidung dieser Zeit, was sie in der Hand hatten, was sie in diesem Moment taten.\n"
+        "3. Die Schauplaetze: Ort, Gelaende, Jahreszeit, Licht.\n"
+        "4. Die Gebaeude dieser Zeit an diesem Ort: Material, Form, Dach, Stockwerke.\n"
+        "5. Die Fahrzeuge dieser Zeit: Schiffstyp, Wagen, Pferd. Nichts aus einem spaeteren Jahrhundert.\n"
+        "6. Die Gegenstaende: Waffe, Werkzeug, Kleidung, Material und Form, der Name von damals.\n"
+        "Nur verwenden, was die Suche hergibt. Ein Detail, das du nicht findest, weglassen. "
+        "Kein Fernrohr, keine Kanone mit Raedern, keine spaetere Flagge, kein modernes Fahrzeug, "
+        "wenn die Suche es nicht fuer dieses Jahr belegt.\n"
+        "Daraus die Geschichte: eine belegte Sache, die der Titel nicht schon sagt. "
+        "Der erste Satz ist die, mitten in der Handlung. Danach nur, wie es dazu kam. "
+        "Dramatisch heisst die gefundene Handlung, nah und konkret, nicht lauter und nicht blutiger. "
+        "Die Bildbeschreibung nennt die gefundenen Leute, Gebaeude, Fahrzeuge und Gegenstaende so, dass man sie erkennt.\n"
         "Keine Links und keine Quellenangaben in der Antwort. Nur das verlangte JSON.\n\n"
         + prompt
     )
@@ -1026,6 +1037,7 @@ Handlung: wer tut was, womit, wohin. Nicht "es wird gekämpft".
 Gegenstand: der eine Gegenstand, den man sehen muss, mit Material und Form. Eine Bronzekanone, ein Eichenruder, ein Enterhaken. Nicht "Waffen".
 Sache: woran man sie erkennt. Das weiße Segel mit dem roten Kreuz, der Berg mit der Eiswand, nicht "ein Schiff" und nicht "ein Berg".
 Leute: Kleidung dieser Zeit und dieser Seite, Alter, was sie in der Hand haben. Keine moderne Uniform. Keine Flagge aus einer späteren Zeit.
+Gebaeude, Fahrzeuge und Gegenstaende nur so, wie sie in diesem Jahr an diesem Ort aussahen: Material und Form. Was du dafuer nicht belegt hast, weglassen.
 Bist du dir bei einem Detail nicht sicher, lass es weg. Erfinde nichts dazu.
 Keine Frau und kein Mann unten links. Keine Steinplatte, kein Fels, kein Block.
 Deutsche Zusammensetzungen in einem Wort: Dampfschiff, Luftschiff, Landetau.
@@ -1905,6 +1917,8 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "Weit hoechstens einmal. Kein stehender Mann, der zeigt. "
             "Das Jahr nur einmal, als Wort. Nicht als eigene Szene. "
             "Keine Floskel: Schicksal, fuer immer, unangefochten. Nichts erfinden. "
+            "Personen, Schauplatz, Gebaeude, Fahrzeuge und Gegenstaende nur so, wie die Suche sie fuer dieses Jahr belegt. "
+            "Dramatisch ist diese Handlung, nah und konkret, nicht eine Floskel und nicht Blut. "
             "Ist es eine Sage oder ein Gott, sagt der erste Satz, dass es die Ueberlieferung ist.\n"
             "Keine Frau und kein Mann in der Ecke, keine Steinplatte. "
             "Dieselbe Person nur einmal im Bild.\n"
