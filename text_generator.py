@@ -192,7 +192,7 @@ Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700
 
 TITEL: Das Feld titel ist die Ueberschrift auf dem ersten Bild, zwei Sekunden, ohne Stimme. Zwei Zeilen, getrennt durch einen Zeilenumbruch. Zeile 1 nennt das Ereignis in hoechstens drei Worten, so konkret wie moeglich. Schlacht von Lepanto, nicht nur Lepanto. Mount Everest bleibt Mount Everest, weil der Berg die Sache ist. Zeile 2 nur das Jahr in Ziffern, zum Beispiel 1571. Kein Satz, kein Punkt, keine Frage.
 ABLAUF: Jede neue Geschichte gleich. Erst der Start, dort wo sie losgeht. Dann der Ablauf in der Reihenfolge, ohne zurueckzuspringen. Zuletzt das Ziel, ein fertiger Satz, ein Punkt, keine Frage.
-BILD: Die Einstellung wechselt, auch bis zwei Minuten. Weit, wenn die Sache selbst dran ist, und die muss man erkennen: den Berg, die beiden Flotten, das Schiff. Person, wenn ein Name etwas tut, gross genug, mitten drin, kein Portraet. Nah, wenn die Handlung dran ist. Nie zweimal hintereinander dieselbe Totale. Keine Frau und kein Mann in der Ecke.
+BILD: Die Einstellung wechselt, auch bis zwei Minuten. Weit, wenn die Sache selbst dran ist, und die muss man erkennen: den Berg, den Platz, das Schiff. Person, wenn ein Name etwas tut, gross genug, mitten drin, kein Portraet. Nah, wenn die Handlung dran ist. Nie zweimal hintereinander dieselbe Totale. Keine Frau und kein Mann in der Ecke.
 
 Antworte NUR mit JSON, ohne Erklaerung, ohne Markdown.
 Teile die Geschichte in {anzahl_bilder} SZENEN. Jede Szene hat ihren eigenen
@@ -903,8 +903,8 @@ def erzeuge_paket(kanal, eigenes_thema=None):
 P88_BILD = """TON
 Kein Lexikon, kein Schulbuch. Jemand soll bleiben und nicht weiterwischen.
 Der erste Satz ist mitten in der Handlung, mit einem belegten Namen und dem, was diese Person jetzt tut oder riskiert.
-Falsch: Ein Oktobermorgen sollte das Schicksal fuer immer veraendern. Die Liga war gegruendet worden. Dann gab der Oberbefehlshaber das Signal.
-Richtig: Don Juan laesst die Flagge steigen, und die Galeren nehmen Fahrt auf.
+Falsch: An diesem Morgen sollte sich das Schicksal fuer immer veraendern. Es war gegruendet worden. Dann gab der Anfuehrer das Zeichen.
+Richtig: Eine genannte Person tut jetzt die eine Sache, an der diese Geschichte haengt.
 Jede Szene ein fertiger Satz, eine Handlung, ein Punkt. Nie mitten im Satz aufhoeren. Nie das Jahr als eigene Szene.
 Nenne Leute beim Namen, wenn der Name belegt ist. Das Jahr nur einmal, als Wort.
 Keine Floskel: Schicksal, fuer immer, unangefochten. Nichts erfinden.
@@ -941,9 +941,9 @@ DAS BILD ZEIGT NUR DIESEN AUGENBLICK
 Der gesprochene Satz und das Bild sind dasselbe. Die Einstellung wechselt, auch bei einem kurzen Video und erst recht bis zwei Minuten. Nicht jede Szene ist dieselbe Totale.
 
 Beginne die Bildbeschreibung mit genau einem Wort und einem Punkt:
-Weit. Der Satz zeigt den Ort oder die Sache: die beiden Flotten, den Berg, den Platz. Die Sache fuellt das Bild und ist eindeutig erkennbar.
+Weit. Der Satz zeigt den Ort oder die Sache: der Berg, die Schiffe, der Platz. Die Sache fuellt das Bild und ist eindeutig erkennbar.
 Person. Eine Person wird mit Namen genannt und tut etwas. Sie ist gross genug, dass man sie erkennt, mitten in der Sache, bei genau dieser Handlung. Kein Portraet, das das ganze Bild fuellt. Die Sache bleibt hinter ihr sichtbar.
-Nah. Der Satz ist eine Handlung: Kanonen, Rammen, Entern, Nahkampf. Nah genug, dass man die Handlung sieht, nicht noch einmal die ganze Uebersicht.
+Nah. Der Satz ist eine Handlung. Nah genug, dass man genau diese Handlung sieht, nicht noch einmal die ganze Uebersicht.
 
 Zwei Szenen hintereinander nie dieselbe Einstellung. Keine Person, die nur in der Ecke steht und in die Kamera schaut. Kein Podest, keine Steinplatte, kein Fels. Der Avatar wird nicht ins Standbild gemalt, auch wenn einer ausgewaehlt ist.
 Das Bild zeigt genau das Verb des Satzes und sonst nichts. Gibt er das Signal, geht die Flagge hoch. Stirbt er, stuerzt er oder liegt er, er steht nicht und zeigt mit der Hand. Nur Dinge, die es in diesem Jahr gab. Ein Fernrohr, eine Kanone mit Raedern auf dem Deck, eine Flagge aus einer spaeteren Zeit: weglassen, wenn du es nicht sicher weisst.
@@ -1825,8 +1825,8 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "und nicht drei eins zwei. Daten ebenso: siebten Oktober.\n"
             "TON: Kein Lexikon und kein Schulbuch. Der erste Satz ist mitten in der Handlung, "
             "mit einem belegten Namen und dem, was diese Person jetzt tut. "
-            "Nicht: Ein Morgen sollte das Schicksal fuer immer veraendern. "
-            "Nicht: war gegruendet worden. Nicht: der Oberbefehlshaber. "
+            "Nicht: An diesem Morgen sollte sich das Schicksal fuer immer veraendern. "
+            "Nicht: es war gegruendet worden. Nicht: der Anfuehrer. "
             "Jede Szene ist ein fertiger Satz und eine Handlung. "
             "Das Jahr nur einmal, am Anfang, als Wort. Nicht als eigene Szene. "
             "Keine Floskel: Schicksal, fuer immer, unangefochten. Nichts erfinden.\n"
@@ -1835,9 +1835,9 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "Dann der Ablauf in der echten Reihenfolge, ohne zurueckzuspringen. "
             "Zuletzt das Ziel, in einem fertigen Satz. Ein Punkt. Keine Frage. "
             "Das Bild wechselt die Einstellung, auch bis zwei Minuten. "
-            "Weit, wenn die Sache selbst dran ist: Berg, Schiff, beide Flotten, gross und erkennbar. "
+            "Weit, wenn die Sache selbst dran ist: Berg, Schiff, Platz, gross und erkennbar. "
             "Person, wenn ein Name etwas tut, gross genug und mitten in der Sache, kein Portraet. "
-            "Nah, wenn die Handlung dran ist: Kanonen, Rammen, Entern, Kampf. "
+            "Nah, wenn die Handlung dran ist, nah genug dass man sie sieht. "
             "Nie zweimal hintereinander dieselbe Totale. "
             "Keine Frau und kein Mann in der Ecke, keine Steinplatte. "
             "Dieselbe Person nur einmal im Bild.\n"
