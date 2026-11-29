@@ -541,6 +541,8 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz=""):
         _kamera_satz(art)
         + "No person standing in a corner, no woman or man on a stone slab, no pedestal. "
         "Each person appears once. Do not duplicate the same face. "
+        "Render exactly the action, objects, materials and clothing named below. "
+        "Period-accurate. No modern uniform, no flag from a later century, no identical crowd. "
         "Natural color. One action only. "
         "No readable text, no signs, no letters, no numbers, no logo, no watermark.",
         look,

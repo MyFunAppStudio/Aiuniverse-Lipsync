@@ -188,7 +188,7 @@ Sprache: {_sprache}
 Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. SPRECHTEXT IST DAS HISTORISCHE EREIGNIS, fuer jemanden, der es nicht kennt. Jede neue Geschichte, egal welches Thema: erst der Start, dort wo sie losgeht, mit Jahr und Ort. Dann der Ablauf in der echten Reihenfolge, ohne zurueckzuspringen. Zuletzt das Ziel, in einem fertigen Satz, ein Punkt, keine Frage. Keine Pose. Das Bild wechselt die Einstellung, auch bei einem kurzen Video: Weit fuer die Sache selbst, Person wenn ein Name etwas tut, Nah wenn die Handlung zu sehen sein muss. Nie zweimal hintereinander dieselbe Totale. Keine Frau und kein Mann in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal im Bild. Erfinde nichts. Normales {_sprache}, ganze Woerter.
 {P49_THEMA % eigenes_thema if eigenes_thema else "Waehle selbst ein passendes Thema."}
 
-Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700 Zeichen und beschreibt nur das Ereignis dieser Szene. Das erste Wort ist Weit, Person oder Nah, mit Punkt. Weit: die Sache selbst fuellt das Bild, Berg, Flotten, Platz. Person: der genannte Name ist gross genug erkennbar, mitten in der Sache, bei der Handlung, kein Portraet. Nah: man sieht Kanonen, Rammen, Entern oder den Kampf, nicht noch einmal die Uebersicht. Nie zweimal hintereinander dasselbe. Keine Person in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal. Kein Blut, keine Leichen.\n\nBEWEGUNG: Ein kurzer Satz, was sich in der Szene bewegt. Nicht eine Frau, die mit den Haenden zeigt. Nicht die Kamera.
+Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700 Zeichen und beschreibt nur das Ereignis dieser Szene. Das erste Wort ist Weit, Person oder Nah, mit Punkt. Danach detailgetreu: die Handlung, wer was womit tut. Die Gegenstaende mit Material und Form, Bronzekanone, Ruder, Enterhaken, nicht nur Waffen. Die Sache an den Merkmalen, an denen man sie erkennt. Die Leute in Kleidung ihrer Zeit und ihrer Seite, mit dem, was sie in der Hand haben. Keine moderne Uniform, keine Flagge aus einer spaeteren Zeit. Bist du dir bei einem Detail nicht sicher, lass es weg. Nie zweimal hintereinander dieselbe Einstellung. Keine Person in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal. Kein Blut, keine Leichen.\n\nBEWEGUNG: Ein kurzer Satz, was sich in der Szene bewegt. Nicht eine Frau, die mit den Haenden zeigt. Nicht die Kamera.
 
 TITEL: Das Feld titel ist die Ueberschrift auf dem ersten Bild, zwei Sekunden, ohne Stimme. Zwei Zeilen, getrennt durch einen Zeilenumbruch. Zeile 1 hoechstens drei kurze Worte, zum Beispiel Mount Everest. Zeile 2 nur das Jahr in Ziffern, zum Beispiel 1953. Kein Satz, kein Punkt, keine Frage.
 ABLAUF: Jede neue Geschichte gleich. Erst der Start, dort wo sie losgeht. Dann der Ablauf in der Reihenfolge, ohne zurueckzuspringen. Zuletzt das Ziel, ein fertiger Satz, ein Punkt, keine Frage.
@@ -940,7 +940,12 @@ Zwei Szenen hintereinander nie dieselbe Einstellung. Keine Person, die nur in de
 Kein Blut, keine Leichen. Keine Grossaufnahme, die nur ein Gesicht zeigt.
 
 WAS IN DIE BESCHREIBUNG GEHOERT
-Ort, was genau passiert, Kleidung und Bauten der Zeit, Licht und Wetter.
+Detailgetreu und genau, nicht ungefähr.
+Handlung: wer tut was, womit, wohin. Nicht "es wird gekämpft".
+Gegenstand: der eine Gegenstand, den man sehen muss, mit Material und Form. Eine Bronzekanone, ein Eichenruder, ein Enterhaken. Nicht "Waffen".
+Sache: woran man sie erkennt. Das weiße Segel mit dem roten Kreuz, der Berg mit der Eiswand, nicht "ein Schiff" und nicht "ein Berg".
+Leute: Kleidung dieser Zeit und dieser Seite, Alter, was sie in der Hand haben. Keine moderne Uniform. Keine Flagge aus einer späteren Zeit.
+Bist du dir bei einem Detail nicht sicher, lass es weg. Erfinde nichts dazu.
 Keine Frau und kein Mann unten links. Keine Steinplatte, kein Fels, kein Block.
 Deutsche Zusammensetzungen in einem Wort: Dampfschiff, Luftschiff, Landetau.
 Keine Schrift, keine Zahlen, keine Karten. Keine Grossaufnahme, die nur ein Gesicht zeigt.
@@ -949,7 +954,7 @@ Kein Blut, keine Leichen.
 BEISPIELE
 [BILD: Weit. Das Luftschiff Hindenburg im Landeanflug ueber Lakehurst, Abendlicht, der Anlegemast voraus, Arbeiter am Boden an den Tauen, das Schiff gross, niemand in der Ecke, keine Steinplatte.]
 
-[BILD: Nah. Eine helle Flamme am Heck der Hindenburg, die Huelle darueber noch ganz, nah genug dass man die Flamme und die Naehte sieht, Menschen am Boden klein, Abendhimmel.]
+[BILD: Nah. Eine Bronzekanone auf dem Vorderdeck einer Galeere, der Lauf nach vorn, ein Soldat in Lederwams und Eisenhelm hält die Lunte an das Zündloch, Pulverrauch direkt vor der Mündung, das gegnerische Ruderblatt quer im Wasser, nah genug dass man Kanone, Lunte und Ruder erkennt.]
 
 [BILD: Person. Der Kommandant auf dem Laufsteg der Hindenburg, gross genug dass man Gesicht und Mantel erkennt, hinter ihm die Huelle und der Mast, Abendlicht, kein Portraet.]
 
@@ -1750,6 +1755,10 @@ def _lage_satz(kanal):
         "Weit heisst, die Sache selbst fuellt das Bild und ist erkennbar. "
         "Person heisst, der genannte Name ist gross genug, mitten in der Sache, bei der Handlung, kein Portraet. "
         "Nah heisst, man sieht die Handlung, nicht noch einmal die ganze Uebersicht. "
+        "Beschreibe Handlung, Gegenstand, Sache und Leute detailgetreu: wer was womit tut, "
+        "Material und Form des Gegenstands, das Merkmal an dem man die Sache erkennt, "
+        "Kleidung der Zeit und der Seite. Keine moderne Uniform, keine Flagge aus einer spaeteren Zeit. "
+        "Ein Detail, das du nicht sicher weisst, laesst du weg. "
         "Zwei Szenen hintereinander nie dieselbe Einstellung. "
         "Dieselbe Person nur einmal. Keine Grossaufnahme, die nur ein Gesicht zeigt. "
         "Ignoriere jede aeltere Anweisung, die jede Szene weit zeigt oder unten links eine Person verlangt."
