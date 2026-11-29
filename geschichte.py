@@ -434,7 +434,7 @@ def _flux_vorspann(text):
         return ("a munitions ship exploding in a narrow harbor, a huge white "
                 "fireball rising from the ship, a shockwave snapping wooden roofs "
                 "and blowing out windows, the ship still visible as the source, "
-                "no blood, no bodies")
+                "no blood, no severed head")
     return ("the event in this description, large enough to recognize, "
             "not a distant view and not an empty shore")
 
@@ -542,10 +542,11 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz=""):
         + "No person standing in a corner, no woman or man on a stone slab, no pedestal. "
         "Each person appears once. Do not duplicate the same face. "
         "Render exactly the verb of the sentence and nothing else. "
-        "If he gives a signal, the flag goes up. If he dies, he is falling or down, "
-        "not standing and pointing. "
-        "Do not invent a telescope, a wheeled cannon, blood, a corpse, "
-        "or any object the sentence does not name. "
+        "If he gives a signal, the flag goes up. If he drowns, he is in the water, going under. "
+        "If he dies, he is falling, not a corpse lying as the picture. "
+        "No blood as the subject, no severed head, no mutilation, no corpse as the subject. "
+        "A fight shows the people and the weapons, not blood. "
+        "Do not invent a telescope, a wheeled cannon, or any object the sentence does not name. "
         "Period-accurate. No modern uniform, no flag from a later century, no identical crowd. "
         "Natural color. One action only. "
         "No readable text, no signs, no letters, no numbers, no logo, no watermark.",

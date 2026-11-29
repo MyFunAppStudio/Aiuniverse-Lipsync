@@ -188,7 +188,7 @@ Sprache: {_sprache}
 Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. SPRECHTEXT IST DAS HISTORISCHE EREIGNIS, fuer jemanden, der es nicht kennt. Jede neue Geschichte, egal welches Thema: erst der Start, dort wo sie losgeht, mit Jahr und Ort. Dann der Ablauf in der echten Reihenfolge, ohne zurueckzuspringen. Zuletzt das Ziel, in einem fertigen Satz, ein Punkt, keine Frage. Keine Pose. Das Bild wechselt die Einstellung, auch bei einem kurzen Video: Weit fuer die Sache selbst, Person wenn ein Name etwas tut, Nah wenn die Handlung zu sehen sein muss. Nie zweimal hintereinander dieselbe Totale. Keine Frau und kein Mann in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal im Bild. Erfinde nichts. Normales {_sprache}, ganze Woerter.
 {P49_THEMA % eigenes_thema if eigenes_thema else "Waehle selbst ein passendes Thema."}
 
-Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700 Zeichen und beschreibt nur das Ereignis dieser Szene. Das erste Wort ist Weit, Person oder Nah, mit Punkt. Danach detailgetreu: die Handlung, wer was womit tut. Die Gegenstaende mit Material und Form, Bronzekanone, Ruder, Enterhaken, nicht nur Waffen. Die Sache an den Merkmalen, an denen man sie erkennt. Die Leute in Kleidung ihrer Zeit und ihrer Seite, mit dem, was sie in der Hand haben. Keine moderne Uniform, keine Flagge aus einer spaeteren Zeit. Bist du dir bei einem Detail nicht sicher, lass es weg. Nie zweimal hintereinander dieselbe Einstellung. Keine Person in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal. Kein Blut, keine Leichen.\n\nBEWEGUNG: Ein kurzer Satz, was sich in der Szene bewegt. Nicht eine Frau, die mit den Haenden zeigt. Nicht die Kamera.
+Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700 Zeichen und beschreibt nur das Ereignis dieser Szene. Das erste Wort ist Weit, Person oder Nah, mit Punkt. Danach detailgetreu: die Handlung, wer was womit tut. Die Gegenstaende mit Material und Form, Bronzekanone, Ruder, Enterhaken, nicht nur Waffen. Die Sache an den Merkmalen, an denen man sie erkennt. Die Leute in Kleidung ihrer Zeit und ihrer Seite, mit dem, was sie in der Hand haben. Keine moderne Uniform, keine Flagge aus einer spaeteren Zeit. Bist du dir bei einem Detail nicht sicher, lass es weg. Nie zweimal hintereinander dieselbe Einstellung. Keine Person in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal. Kein Blut als Motiv, kein abgetrennter Kopf, keine Leiche als Bild. Ertrinkt jemand, ist er im Wasser. Stirbt jemand, stuerzt er.\n\nBEWEGUNG: Ein kurzer Satz, was sich in der Szene bewegt. Nicht eine Frau, die mit den Haenden zeigt. Nicht die Kamera.
 
 TITEL: Das Feld titel ist die Ueberschrift auf dem ersten Bild, zwei Sekunden, ohne Stimme. Zwei Zeilen, getrennt durch einen Zeilenumbruch. Zeile 1 nennt das Ereignis in hoechstens drei Worten, so konkret wie moeglich. Schlacht von Lepanto, nicht nur Lepanto. Mount Everest bleibt Mount Everest, weil der Berg die Sache ist. Zeile 2 nur das Jahr in Ziffern, zum Beispiel 1571. Kein Satz, kein Punkt, keine Frage.
 ABLAUF: Jede neue Geschichte gleich. Erst der Start, dort wo sie losgeht. Dann der Ablauf in der Reihenfolge, ohne zurueckzuspringen. Zuletzt das Ziel, ein fertiger Satz, ein Punkt, keine Frage.
@@ -946,8 +946,8 @@ Person. Eine Person wird mit Namen genannt und tut etwas. Sie ist gross genug, d
 Nah. Der Satz ist eine Handlung. Nah genug, dass man genau diese Handlung sieht, nicht noch einmal die ganze Uebersicht.
 
 Zwei Szenen hintereinander nie dieselbe Einstellung. Keine Person, die nur in der Ecke steht und in die Kamera schaut. Kein Podest, keine Steinplatte, kein Fels. Der Avatar wird nicht ins Standbild gemalt, auch wenn einer ausgewaehlt ist.
-Das Bild zeigt genau das Verb des Satzes und sonst nichts. Gibt er das Signal, geht die Flagge hoch. Stirbt er, stuerzt er oder liegt er, er steht nicht und zeigt mit der Hand. Nur Dinge, die es in diesem Jahr gab. Ein Fernrohr, eine Kanone mit Raedern auf dem Deck, eine Flagge aus einer spaeteren Zeit: weglassen, wenn du es nicht sicher weisst.
-Kein Blut, keine Leichen. Keine Grossaufnahme, die nur ein Gesicht zeigt.
+Das Bild zeigt genau das Verb des Satzes und sonst nichts. Gibt er das Signal, geht die Flagge hoch. Ertrinkt er, ist er im Wasser und geht unter. Stirbt er, stuerzt er. Er liegt nicht als Leiche, und sein Kopf ist nicht abgetrennt. Nur Dinge, die es in diesem Jahr gab. Ein Fernrohr, eine Kanone mit Raedern auf dem Deck, eine Flagge aus einer spaeteren Zeit: weglassen, wenn du es nicht sicher weisst.
+Kein Blut als Motiv. Kein abgetrennter Kopf, keine Verstuemmelung, keine Leiche als das Bild. Ein Kampf zeigt die Leute und die Waffen, nicht das Blut. Im gesprochenen Text kein abgetrennter Kopf, auch wenn es so ueberliefert ist. Sag, dass er stirbt. Keine Grossaufnahme, die nur ein Gesicht zeigt.
 
 WAS IN DIE BESCHREIBUNG GEHOERT
 Detailgetreu und genau, nicht ungefähr.
@@ -959,7 +959,7 @@ Bist du dir bei einem Detail nicht sicher, lass es weg. Erfinde nichts dazu.
 Keine Frau und kein Mann unten links. Keine Steinplatte, kein Fels, kein Block.
 Deutsche Zusammensetzungen in einem Wort: Dampfschiff, Luftschiff, Landetau.
 Keine Schrift, keine Zahlen, keine Karten. Keine Grossaufnahme, die nur ein Gesicht zeigt.
-Kein Blut, keine Leichen.
+Kein Blut als Motiv. Kein abgetrennter Kopf, keine Leiche als das Bild.
 
 BEISPIELE
 [BILD: Weit. Das Luftschiff Hindenburg im Landeanflug ueber Lakehurst, Abendlicht, der Anlegemast voraus, Arbeiter am Boden an den Tauen, das Schiff gross, niemand in der Ecke, keine Steinplatte.]
@@ -1843,10 +1843,11 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "Dieselbe Person nur einmal im Bild.\n"
             "BILD: 400 bis 700 Zeichen. Das Bild zeigt genau das Verb des Satzes. "
             "Gibt er das Signal, geht die Flagge hoch, nicht Maenner an Tauen. "
-            "Stirbt er, stuerzt er. Er steht nicht und zeigt mit der Hand. "
+            "Ertrinkt er, ist er im Wasser. Stirbt er, stuerzt er, er liegt nicht als Leiche. "
+            "Kein abgetrennter Kopf, auch nicht im Text. Kein Blut als Motiv. "
             "Nichts ins Bild, was der Satz nicht sagt. "
             "Kein Fernrohr, keine Kanone mit Raedern, keine spaetere Flagge, "
-            "wenn du das nicht sicher weisst. Kein Blut, keine Leichen. Kein Avatar im Standbild.\n"
+            "wenn du das nicht sicher weisst. Kein Avatar im Standbild.\n"
             % (gesamt, szenen, worte, je, sek, fuellen))
         print("[Text] %d Szenen, zusammen %.0f Sekunden, etwa %d Woerter"
               % (szenen, gesamt, worte))
@@ -1909,9 +1910,9 @@ def _lage_satz(kanal):
         "Kleidung der Zeit und der Seite. Keine moderne Uniform, keine Flagge aus einer spaeteren Zeit. "
         "Ein Detail, das du nicht sicher weisst, laesst du weg. "
         "Das Bild zeigt genau das Verb des Satzes. Signal heisst die Flagge geht hoch. "
-        "Sterben heisst er stuerzt, er steht nicht und zeigt. "
-        "Kein Fernrohr, keine Kanone mit Raedern, kein Blut, keine Leiche, "
-        "wenn der Satz das nicht sagt. "
+        "Ertrinken heisst, er ist im Wasser und geht unter. "
+        "Sterben heisst, er stuerzt. Kein Blut als Motiv, kein abgetrennter Kopf, "
+        "keine Leiche als das Bild, auch nicht im gesprochenen Text. "
         "Zwei Szenen hintereinander nie dieselbe Einstellung. "
         "Dieselbe Person nur einmal. Keine Grossaufnahme, die nur ein Gesicht zeigt. "
         "Ignoriere jede aeltere Anweisung, die jede Szene weit zeigt oder unten links eine Person verlangt."
