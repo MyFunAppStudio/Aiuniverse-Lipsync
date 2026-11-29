@@ -1160,23 +1160,21 @@ def _titel_bild(kanal, plan):
 
 
 def _vorspann_ass(pfad, zeilen, b, h):
-    """Plakatschrift. Name groß und weiß, Jahr kleiner und gold, dazwischen ein Strich."""
-    schrift, _ordner = _cap_schrift("karte")
+    """Filmtitel. Montserrat, weiß mit weichem Schatten, Jahr gold und gesperrt."""
+    schrift, _ordner = _cap_schrift("titel")
     namen, jahr = list(zeilen), ""
     if len(zeilen) > 1 and _vorspann_jahr(zeilen[-1]):
         namen, jahr = zeilen[:-1], zeilen[-1]
     namen = [z.upper() for z in namen]
     lang = max([len(z) for z in namen] or [1])
-    fs = int((int(b) * 0.86) / max(1.0, lang * 0.30))
-    fs = max(64, min(fs, int(int(h) * 0.105)))
-    jf = max(36, int(fs * 0.40))
-    rand = max(4, int(fs * 0.055))
-    jrand = max(3, int(jf * 0.08))
-    abstand = int(fs * 1.02)
+    fs = int((int(b) * 0.78) / max(1.0, lang * 0.62))
+    fs = max(72, min(fs, int(int(h) * 0.092)))
+    jf = max(40, int(fs * 0.38))
+    abstand = int(fs * 1.05)
     block = abstand * max(0, len(namen) - 1) + fs
     if jahr:
-        block += int(jf * 1.6)
-    y = int(h * 0.50) - block // 2
+        block += int(jf * 1.85)
+    y = int(h * 0.46) - block // 2
     kopf = (
         "[Script Info]\nScriptType: v4.00+\nWrapStyle: 2\n"
         "ScaledBorderAndShadow: yes\nPlayResX: %d\nPlayResY: %d\n\n"
@@ -1186,27 +1184,42 @@ def _vorspann_ass(pfad, zeilen, b, h):
         "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
         "Style: TT,%s,%d,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,"
-        "-1,0,0,0,100,100,1,0,1,%d,2,5,40,40,0,1\n\n"
+        "0,0,0,0,100,100,0,0,1,0,0,5,40,40,0,1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
-        % (int(b), int(h), schrift, fs, rand))
+        % (int(b), int(h), schrift, fs))
     zeilen_ass = [kopf]
+    mitte = int(b) // 2
+
+    def _sicher(z):
+        return z.replace("\\", "").replace("{", "(").replace("}", ")")
+
     for i, z in enumerate(namen):
-        sicher = z.replace("\\", "").replace("{", "(").replace("}", ")")
+        yy = y + i * abstand
+        text = _sicher(z)
         zeilen_ass.append(
             "Dialogue: 0,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
-            "{\\an5\\pos(%d,%d)}%s\n" % (int(b) // 2, y + i * abstand, sicher))
+            "{\\an5\\pos(%d,%d)\\blur7\\bord0\\c&H00000000&\\1a&H50&}%s\n"
+            % (mitte, yy + 2, text))
+        zeilen_ass.append(
+            "Dialogue: 1,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
+            "{\\an5\\pos(%d,%d)\\bord0\\shad0\\fsp2}%s\n" % (mitte, yy, text))
     if jahr:
-        yy = y + max(0, len(namen) - 1) * abstand + int(fs * 0.72)
-        sicher = jahr.replace("\\", "").replace("{", "(").replace("}", ")")
+        yy = y + max(0, len(namen) - 1) * abstand + int(fs * 0.62)
+        halb = max(80, int(fs * lang * 0.18))
+        zeilen_ass.append(
+            "Dialogue: 1,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
+            "{\\an7\\pos(%d,%d)\\p1\\bord0\\shad0\\c&H0018C5F5&}m 0 0 l %d 0 %d 4 0 4\n"
+            % (mitte - halb, yy, halb * 2, halb * 2))
+        jy = yy + int(jf * 0.95)
         zeilen_ass.append(
             "Dialogue: 0,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
-            "{\\an5\\pos(%d,%d)\\fs%d\\c&H0018C5F5&\\bord0\\fsp-6}————————\n"
-            % (int(b) // 2, yy, max(28, jf // 2)))
+            "{\\an5\\pos(%d,%d)\\fs%d\\blur6\\bord0\\c&H00000000&\\1a&H50&}%s\n"
+            % (mitte, jy + 1, jf, _sicher(jahr)))
         zeilen_ass.append(
-            "Dialogue: 0,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
-            "{\\an5\\pos(%d,%d)\\fs%d\\c&H0018C5F5&\\bord%d\\fsp6}%s\n"
-            % (int(b) // 2, yy + int(jf * 0.85), jf, jrand, sicher))
+            "Dialogue: 1,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
+            "{\\an5\\pos(%d,%d)\\fs%d\\c&H0018C5F5&\\bord0\\shad0\\fsp8}%s\n"
+            % (mitte, jy, jf, _sicher(jahr)))
     with open(pfad, "w", encoding="utf-8") as f:
         f.write("".join(zeilen_ass))
 
