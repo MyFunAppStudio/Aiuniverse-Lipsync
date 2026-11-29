@@ -2389,7 +2389,8 @@ _d3_schreiben_alt = darsteller_schreiben
 
 def darsteller_schreiben(key, b):
     a = b.get("aktion") or ""
-    if a in ("stimme", "klang", "verhalten"):
+    if a == "stimme" or a in ("klang", "verhalten") or (
+            len(a) == 9 and a.startswith("stimme_")):
         return darsteller.aendern(key, str(b.get("id") or ""), a, b.get("wert"))
     if a == "sprecher_neu":
         return darsteller.sprecher_anlegen(key, b.get("name") or "")
@@ -2409,6 +2410,9 @@ def darsteller_lesen(key):
             f["art"] = q.get("art") or "avatar"
             f["klang"] = q.get("klang") or ""
             f["verhalten"] = q.get("verhalten") or ""
+            for k, v in q.items():
+                if len(k) == 9 and k.startswith("stimme_") and v:
+                    f[k] = v
         # Die Stimmen des Kanals als Auswahl, ohne die IDs preiszugeben
         kanal = einstellungen.laden().get(key) or {}
         d["stimmliste"] = [[(e.get("id") or "").strip(),

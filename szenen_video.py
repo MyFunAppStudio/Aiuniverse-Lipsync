@@ -721,9 +721,8 @@ def plan_bauen(kanal, ordner):
                 k2["stimme_energie"] = szenen.ENERGIE[s["stimmung"]]
             figur_name = _r7_sprecher(kanal, s)
             eigene = _stimme_fuer(kanal, figur_name) or _gewaehlte_sprecherstimme(kanal)
-            fremd = _fremd_stimme(kanal)
-            if fremd:
-                eigene = fremd
+            if not eigene:
+                eigene = _fremd_stimme(kanal) or None
 
             def _sprich(wort, stimme, wohin):
                 try:
@@ -748,7 +747,7 @@ def plan_bauen(kanal, ordner):
                     teil = os.path.join(ordner, "sz_%02d_%d.mp3" % (nr + 1, j))
                     stimme = _stimme_fuer(kanal, wer_name) if wer_name else None
                     if not stimme:
-                        stimme = _gewaehlte_sprecherstimme(kanal)
+                        stimme = _gewaehlte_sprecherstimme(kanal) or _fremd_stimme(kanal)
                     fertig_teil = _sprich(wort, stimme, teil)
                     gemacht.append(fertig_teil)
                     if fertig_teil:
@@ -3416,14 +3415,22 @@ _r18_stimme_alt = _stimme_fuer
 
 def _stimme_fuer(kanal, figur):
     name = (figur or "").strip()
+    code = str((kanal or {}).get("_bau_sprache") or "").strip()
+    sp = (kanal or {}).get("sprachen") or ["de"]
+    haupt = str(sp[0]) if isinstance(sp, list) and sp else "de"
     if name:
         try:
             import darsteller
-            eigene = darsteller.stimme_von(kanal, name)
+            if code and code != haupt:
+                eigene = darsteller.stimme_von(kanal, name, code)
+            else:
+                eigene = darsteller.stimme_von(kanal, name)
             if eigene:
                 return eigene
         except Exception as e:
             print("[Stimme] Avatarstimme nicht lesbar:", e)
+    if code and code != haupt:
+        return ""
     return _r18_stimme_alt(kanal, figur)
 
 
@@ -3443,7 +3450,14 @@ def _gewaehlte_sprecherstimme(kanal):
                 continue
             if (f.get("art") or "") != "sprecher":
                 continue
-            sid = (f.get("stimme") or "").strip()
+            code = str((kanal or {}).get("_bau_sprache") or "").strip()
+            sp = (kanal or {}).get("sprachen") or ["de"]
+            haupt = str(sp[0]) if isinstance(sp, list) and sp else "de"
+            sid = ""
+            if code and code != haupt:
+                sid = (f.get("stimme_" + code) or "").strip()
+            if not sid:
+                sid = (f.get("stimme") or "").strip()
             if sid:
                 return sid
     except Exception as e:

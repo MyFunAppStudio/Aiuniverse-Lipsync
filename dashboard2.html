@@ -1024,7 +1024,8 @@ function tDiesesVideo(){
    +reihe("Auflösung",knoepfe("aufloesung",w.auf,[["480","480"],["768","768"]]),
       "480 reicht fürs Handy. 768 ist schärfer. Grok bekommt dafür 720.")
    +reihe("Sprache",sprachenJetzt().map(sprachName).join(", "),
-      "Wählst du unter Einstellungen, bei Video und Ton. Die Stimme dazu bei den Stimmen.")
+      "Wählst du unter Einstellungen, bei Video und Ton.")
+   +werSprichtBlock()
    +'<div class="r"><div><div class="lb">Wer redet</div>'
    +'<div class="hint">'+(an.length&&sp.length
       ?"Beides an ist richtig. Avatare reden in einer Szene nacheinander, Grok spricht. Eine Szene nur mit dem Sprecher-Namen hat niemand im Bild, fal.ai spricht."
@@ -2440,7 +2441,8 @@ function stimmenKarte(){
              +'onclick="stimmProbe(\''+h(aktiv)+'\',this)">▶</button>':'')
      +'</div></div>';
   }
-  o+=stimmenFremd(li);
+  o+='<div class="hinw" style="padding:0;margin:8px 0">Welche Stimme wer in welcher Sprache hat, '
+   +'stellst du oben bei jedem Avatar und jedem Sprecher ein. Eine Zeile pro Sprache.</div>';
   o+=reihe("Grundstimmung",knoepfeStimmung(stimmungName(S.einst.stimme_energie)),
            "wie lebendig gesprochen wird — gilt für alle Stimmen")
    +'<button class="knopf or" style="width:100%;margin:9px 0 7px" onclick="stimmenHolen(this,\'fal\')">'
@@ -2821,28 +2823,33 @@ function grokArt(f){
 }
 function stimmZeile(f){
   var liste=(S.ds&&S.ds.stimmliste)||[];
-  var jetzt=f.stimme||"";
-  var o='<div class="szz" style="margin-top:9px"><span class="szh">Stimme</span>'
-   +'<div style="display:flex;gap:7px;align-items:center">'
-   +'<select style="flex:1;min-width:0" onchange="dsStimme(\''+h(f.id)+'\',this.value)">'
-   +'<option value=""'+(jetzt?"":" selected")+'>Kanalstimme</option>';
-  var drin=false;
-  liste.forEach(function(e){
-    if(e[0]===jetzt)drin=true;
-    o+='<option value="'+h(e[0])+'"'+(e[0]===jetzt?" selected":"")+'>'+h(e[1])+'</option>';
+  var sp=sprachenJetzt();
+  var o='<div class="szf" style="margin-top:10px"><span class="szh">Stimme je Sprache</span>';
+  sp.forEach(function(code,i){
+    var feld=i===0?"stimme":("stimme_"+code);
+    var jetzt=i===0?(f.stimme||""):(f[feld]||"");
+    o+='<div class="szz" style="margin-top:7px"><span class="szh">'+sprachName(code)+'</span>'
+     +'<div style="display:flex;gap:7px;align-items:center">'
+     +'<select style="flex:1;min-width:0" onchange="dsStimme(\''+h(f.id)+'\',\''+feld+'\',this.value)">'
+     +'<option value=""'+(jetzt?"":" selected")+'>Kanalstimme</option>';
+    var drin=false;
+    liste.forEach(function(e){
+      if(e[0]===jetzt)drin=true;
+      o+='<option value="'+h(e[0])+'"'+(e[0]===jetzt?" selected":"")+'>'+h(e[1])+'</option>';
+    });
+    if(jetzt&&!drin)o+='<option value="'+h(jetzt)+'" selected>eigene ID</option>';
+    o+='</select>'
+     +(jetzt?'<button class="knopf" style="padding:9px 13px" title="kurz anhören" '
+       +'onclick="stimmProbe(\''+h(jetzt)+'\',this)">▶</button>':'')
+     +'</div></div>';
   });
-  if(jetzt&&!drin)
-    o+='<option value="'+h(jetzt)+'" selected>eigene ID</option>';
-  o+='</select>'
-   +'<button class="knopf" style="padding:9px 13px" title="kurz anhören" '
-   +'onclick="stimmProbe(\''+h(jetzt)+'\',this)">▶</button></div></div>';
   if(!liste.length)
     o+='<div class="szh" style="margin-top:5px;color:#FFB454">Noch keine Stimme da — '
      +'hol sie dir mit dem Knopf unten in diesem Reiter.</div>';
-  return o;
+  return o+'</div>';
 }
-function dsStimme(id,wert){
-  api("/api/darsteller?k="+S.kanal,{aktion:"stimme",id:id,wert:wert}).then(function(r){
+function dsStimme(id,feld,wert){
+  api("/api/darsteller?k="+S.kanal,{aktion:feld||"stimme",id:id,wert:wert||""}).then(function(r){
     if(!r||!r.ok)return melde((r&&r.fehler)||"ging nicht");
     ladeDarsteller();
   });
@@ -3260,17 +3267,36 @@ function sprachenHaken(){
       +' onchange="sprachenKlick(\''+s[0]+'\',this.checked)"> '+s[1]+'</label>';
   }).join("")+'</div>';
 }
-function stimmenFremd(li){
-  var cur=sprachenJetzt(), extra=cur.slice(1), o="";
-  if(!extra.length)return "";
-  li=li||[];
-  extra.forEach(function(code){
-    var sid=(S.einst["stimme_"+code]||"");
-    o+='<div class="szz"><span class="szh">Stimme '+sprachName(code)+'</span>'
-     +'<select onchange="setz(\'stimme_'+code+'\',this.value)">'
-     +'<option value="">Kanalstimme</option>'
-     +li.map(function(e){return '<option value="'+h(e.id)+'"'+(e.id===sid?" selected":"")+'>'+h(e.name)+'</option>'}).join("")
-     +'</select></div>';
+function stimmeTitel(id){
+  if(!id)return "Kanalstimme";
+  var li=(S.ds&&S.ds.stimmliste)||[];
+  for(var i=0;i<li.length;i++) if(li[i][0]===id)return li[i][1];
+  var st=stimmenListe();
+  for(var j=0;j<st.length;j++) if(st[j].id===id)return st[j].name;
+  return "eigene Stimme";
+}
+function werSprichtBlock(){
+  var sp=sprachenJetzt();
+  var alle=(S.ds&&S.ds.darsteller)||[];
+  var anIds=sprecherIds();
+  var leute=alle.filter(function(f){
+    return f.art==="sprecher"?anIds.indexOf(f.id)>=0:!!f.dabei;
+  });
+  if(!leute.length){
+    return '<div class="hinw" style="padding:0 0 8px">Niemand an. Dann spricht die Kanalstimme: '
+      +sp.map(function(c){return sprachName(c)+" · "+stimmeTitel(S.einst.stimme_id||"")}).join(", ")
+      +'</div>';
+  }
+  var o='<div class="szh" style="margin:4px 0 6px">Wer welche Sprache spricht</div>';
+  leute.forEach(function(f){
+    var zeilen=sp.map(function(c,i){
+      var id=i===0?(f.stimme||""):(f["stimme_"+c]||"");
+      var name=id?stimmeTitel(id):"noch keine";
+      return sprachName(c)+" · "+name;
+    }).join("<br>");
+    var art=f.art==="sprecher"?"Sprecher":"Avatar";
+    o+='<div class="r"><div><div class="lb">'+art+" · "+h(f.name)+'</div>'
+     +'<div class="hint">'+zeilen+'</div></div></div>';
   });
   return o;
 }

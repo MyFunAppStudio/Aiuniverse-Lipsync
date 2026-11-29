@@ -564,14 +564,22 @@ def laden(kanal):
 _d2_aendern_alt = aendern
 
 
+_SPRACH_CODES = ("en", "es", "pt", "fr", "it", "pl", "tr", "nl", "ar", "hi", "id")
+
+
+def _ist_sprachstimme(feld):
+    return (len(feld) == 9 and feld.startswith("stimme_")
+            and feld[7:] in _SPRACH_CODES)
+
+
 def aendern(kanal, did, feld, wert):
-    if feld not in ("stimme", "klang", "verhalten"):
+    if feld not in ("stimme", "klang", "verhalten") and not _ist_sprachstimme(feld):
         return _d2_aendern_alt(kanal, did, feld, wert)
     d = laden(kanal)
     f = _finde(d, did)
     if f is None:
         return {"ok": False, "fehler": "Eintrag unbekannt"}
-    grenze = 80 if feld == "stimme" else 160
+    grenze = 80 if feld == "stimme" or feld.startswith("stimme_") else 160
     f[feld] = " ".join(str(wert or "").split())[:grenze]
     speichern(kanal, d)
     return {"ok": True}
@@ -592,14 +600,20 @@ def sprecher_anlegen(kanal, name):
     return {"ok": True}
 
 
-def stimme_von(kanal, name):
-    """Die beim Avatar oder Sprecher hinterlegte Stimm-ID, sonst ''."""
+def stimme_von(kanal, name, code=""):
+    """Die Stimm-ID dieser Person. code ist die weitere Sprache, sonst die erste."""
     if not str(name or "").strip():
         return ""
     try:
         for f in laden(kanal).get("darsteller") or []:
-            if (f.get("name") or "").strip().lower() == str(name).strip().lower():
-                return (f.get("stimme") or "").strip()
+            if (f.get("name") or "").strip().lower() != str(name).strip().lower():
+                continue
+            if code:
+                extra = (f.get("stimme_" + code) or "").strip()
+                if extra:
+                    return extra
+                return ""
+            return (f.get("stimme") or "").strip()
     except Exception:
         pass
     return ""
@@ -654,6 +668,9 @@ def _d8_roh(kanal):
         for feld in ("stimme", "art", "klang", "verhalten"):
             if f.get(feld):
                 satz[feld] = f[feld]
+        for k, v in f.items():
+            if _ist_sprachstimme(str(k)) and v:
+                satz[k] = v
         if not satz:
             continue
         i = str(f.get("id") or "").strip()
