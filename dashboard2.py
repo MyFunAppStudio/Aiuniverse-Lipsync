@@ -1336,8 +1336,7 @@ def _p69_bild(k):
             v = "[lk]"
 
         if os.path.exists(ass):
-            teile.append("%sass='%s'[ut]"
-                         % (v, ass.replace("\\", "/").replace(":", "\\:")))
+            teile.append(sv._cap_ass_filter(v, ass, "[ut]"))
             v = "[ut]"
 
         ebp, ebx, eby = _p69_einblendung(kanal, b, h)

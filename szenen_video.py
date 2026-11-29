@@ -1249,7 +1249,7 @@ def _fertig(kanal, plan, daten, stumm, stimme, arbeit, ziel_pfad, gesamt, b, h,
         v = "[lk]"
         print("[Szenen] Bildstimmung: %s" % bildstimmung(kanal))
     if hat_ut:
-        filter_teile.append("%sass='%s'" % (v, str(ass).replace("\\", "/").replace(":", "\\:")) + "[vid]")
+        filter_teile.append(_cap_ass_filter(v, ass, "[vid]"))
         v = "[vid]"
     eb_filter, eb_ein = _einblendung_filter(kanal, gesamt, b, h, v)
     if eb_filter:
@@ -3684,20 +3684,209 @@ def _karten_zeiten(text, a, e, zeichen):
     return raus
 
 
+def _cap_schrift():
+    """Die eine fette Schrift. Liegt neben dem Programm, nicht im Menü."""
+    ordner = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schriften")
+    datei = os.path.join(ordner, "Montserrat-ExtraBold.ttf")
+    if os.path.isfile(datei):
+        return "Montserrat ExtraBold", ordner
+    import video_bauen as vb
+    return vb._tt_schrift(), ""
+
+
+def _cap_ass_filter(v, ass_pfad, aus):
+    """ffmpeg-Stück für die Untertitel, mit der mitgelieferten Schrift."""
+    def esc(p):
+        return str(p).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
+    extra = ""
+    _name, ordner = _cap_schrift()
+    if ordner:
+        extra = ":fontsdir='%s'" % esc(ordner)
+    return "%sass='%s'%s%s" % (v, esc(ass_pfad), extra, aus)
+
+
+_CAP_KLEBER = frozenset(
+    "der die das den dem des ein eine einer einem eines "
+    "und oder aber denn weil dass "
+    "für fuer vor mit von zu zur zum an auf aus in im am bei nach "
+    "über ueber ohne als vom beim ins ans durch fürs fuers".split())
+_CAP_GOLD = "{\\c&H0018C5F5&\\fscx112\\fscy112}"
+_CAP_WEISS = "{\\c&H00FFFFFF&\\fscx100\\fscy100}"
+
+
+def _cap_nackt(wort):
+    return str(wort or "").strip(".,;:!?\"'«»“”()[]").lower()
+
+
+def _cap_klebt(wort):
+    """Hinter so einem Wort darf die Karte nicht umspringen. Sonst steht '6.' allein."""
+    if re.fullmatch(r"\d+\.", str(wort or "").strip()):
+        return True
+    return _cap_nackt(wort) in _CAP_KLEBER
+
+
+def _cap_rein(text, kanal):
+    t = _m17_ohne_namen(text or "", kanal)
+    t = re.sub(r"\[[^\]]*\]", " ", t)
+    return " ".join(t.split())
+
+
+def _cap_gruppen(worte):
+    """Zwei oder drei Wörter. Ein Klebewort zieht das nächste mit."""
+    gruppen = []
+    i, n = 0, len(worte)
+    while i < n:
+        j = i
+        while j < n:
+            j += 1
+            wort = worte[j - 1][0]
+            if _cap_klebt(wort):
+                continue
+            if str(wort)[-1:] in ".!?":
+                break
+            genommen = j - i
+            if genommen >= 3:
+                break
+            if genommen >= 2 and j < n:
+                pause = worte[j][1] - worte[j - 1][2] > 0.4
+                if pause or not _cap_klebt(worte[j][0]):
+                    break
+        gruppen.append(worte[i:j])
+        i = j
+    return [g for g in gruppen if g]
+
+
+def _cap_umbruch(gruppe):
+    """Zweite Zeile nur, wenn die eine zu lang würde. Nie nach einem Klebewort."""
+    if len(gruppe) < 4 and len(" ".join(w for w, _a, _e in gruppe)) <= 22:
+        return None
+    for i in range(len(gruppe) - 1, 0, -1):
+        if i >= 2 and not _cap_klebt(gruppe[i - 1][0]):
+            return i
+    return None
+
+
+def _cap_zeile(gruppe, aktiv):
+    bruch = _cap_umbruch(gruppe)
+    teile = []
+    for i, (wort, _a, _e) in enumerate(gruppe):
+        if i == bruch:
+            teile.append("\\N")
+        elif i:
+            teile.append(" ")
+        sicher = str(wort).replace("\\", "").replace("{", "(").replace("}", ")")
+        teile.append((_CAP_GOLD if i == aktiv else _CAP_WEISS) + sicher)
+    return "".join(teile)
+
+
+def _cap_hoer_worte(s, kanal, arbeit, nummer):
+    """Was wirklich gesagt wird, Wort für Wort. Leer, wenn fal nicht mithört."""
+    pfad = s.get("ton")
+    if not pfad and s.get("typ") == "clip":
+        pfad = s.get("quelle")
+    if not pfad or not os.path.exists(str(pfad)):
+        return []
+    key = _fal_key(kanal)
+    if not key:
+        print("[Untertitel] Kein fal-Schlüssel, Zeiten bleiben geschätzt")
+        return []
+    ton = _ton_kurz(pfad, Path(arbeit) / ("hoer_%02d.mp3" % nummer))
+    if not ton:
+        return []
+    try:
+        import animation
+        import medien
+        url = animation.m18_hochladen(str(ton), key)
+        if not url:
+            return []
+        sprache = ""
+        sp = (kanal or {}).get("sprachen") or []
+        if isinstance(sp, list) and sp:
+            sprache = str(sp[0] or "")
+        elif isinstance(sp, str):
+            sprache = sp
+        daten = {"audio_url": url, "task": "transcribe", "chunk_level": "word",
+                 "version": "3"}
+        if sprache and len(sprache) <= 5:
+            daten["language"] = sprache
+        antwort = medien._fal_anfrage("fal-ai/whisper", daten, key)
+    except Exception as e:
+        print("[Untertitel] Mithören ging nicht: %s" % str(e)[:180])
+        return []
+    start = float(s.get("start") or 0)
+    worte = []
+    for c in (antwort or {}).get("chunks") or []:
+        if not isinstance(c, dict):
+            continue
+        text = " ".join(str(c.get("text") or "").split())
+        ts = c.get("timestamp") or []
+        if not text or not isinstance(ts, (list, tuple)) or len(ts) < 2 or ts[0] is None:
+            continue
+        a = float(ts[0])
+        e = float(ts[1]) if ts[1] is not None else a + 0.18
+        worte.append((text, start + a, start + max(a + 0.05, e)))
+    if worte:
+        print("[Untertitel] Szene %d gehört, %d Wörter" % (nummer + 1, len(worte)))
+    return worte
+
+
+def _cap_gemessen(s):
+    start = float(s.get("start") or 0)
+    raus = []
+    for eintrag in s.get("worte") or []:
+        if not isinstance(eintrag, (list, tuple)) or len(eintrag) < 3:
+            continue
+        wort = " ".join(str(eintrag[0]).split())
+        if not wort:
+            continue
+        raus.append((wort, start + float(eintrag[1]), start + float(eintrag[2])))
+    return raus
+
+
+def _cap_schaetz(text, s):
+    """Nur wenn niemand zugehört hat. Die letzte Karte endet mit dem Wort, nicht mit der Szene."""
+    worte = [w for w in (text or "").split() if w]
+    if not worte:
+        return []
+    start = float(s.get("start") or 0)
+    dauer = float(s.get("dauer") or 0)
+    ton = _p61_tonlaenge(s)
+    nutz = ton if ton > 0.4 else max(0.4, dauer * 0.9)
+    lauf = start + min(0.06, dauer * 0.02)
+    gew = [max(1, len(_cap_nackt(w)) or 1) for w in worte]
+    summe = float(sum(gew)) or 1.0
+    raus = []
+    for wort, g in zip(worte, gew):
+        d = max(0.12, nutz * g / summe)
+        raus.append((wort, lauf, lauf + d))
+        lauf += d
+    return raus
+
+
+def _cap_worte(s, kanal, arbeit, nummer, text):
+    gehoert = _cap_hoer_worte(s, kanal, arbeit, nummer)
+    if gehoert:
+        return gehoert
+    gemessen = _cap_gemessen(s)
+    if gemessen:
+        return gemessen
+    return _cap_schaetz(text, s)
+
+
 def _ass(plan, ziel, b, h, kanal=None):
-    """Eine Zeile, immer dieselbe Stelle unten. Nichts wird abgeschnitten."""
+    """Ein Stil. Weiß, das gesprochene Wort gold, immer unten. Kein Balken."""
     import video_bauen as vb
     k = kanal or {}
     if k.get("untertitel_an") is False:
         with open(ziel, "w", encoding="utf-8") as f:
             f.write("")
         return ziel
-    schrift = vb._tt_schrift()
-    fs = max(44, int(h * 0.058))
+    schrift, _ordner = _cap_schrift()
+    fs = max(42, int(h * 0.050))
     ml = int(b * 0.08)
-    mv = int(h * 0.16)
-    rand = max(8, int(fs * 0.18))
-    schatten = 0
+    mv = int(h * 0.18)
+    rand = max(4, int(fs * 0.08))
+    schatten = max(1, int(fs * 0.035))
     kopf = (
         "[Script Info]\n"
         "ScriptType: v4.00+\n"
@@ -3711,7 +3900,7 @@ def _ass(plan, ziel, b, h, kanal=None):
         "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, "
         "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        "Style: TT,%s,%d,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,"
+        "Style: TT,%s,%d,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,"
         "-1,0,0,0,100,100,0,0,1,%d,%d,2,%d,%d,%d,1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, "
@@ -3721,30 +3910,40 @@ def _ass(plan, ziel, b, h, kanal=None):
     arbeit = os.path.dirname(str(ziel)) or "."
     x = b // 2
     y = h - mv
+    print("[Untertitel] Stil fest: weiß, gesprochenes Wort gold")
     for nummer, s in enumerate(plan):
-        roh = _m17_ohne_namen(s.get("text") or "", kanal) if isinstance(s, dict) else ""
-        if not s.get("untertitel") or not roh.strip():
+        if not isinstance(s, dict) or not s.get("untertitel"):
+            continue
+        roh = _cap_rein(s.get("text") or "", kanal)
+        if not roh:
             continue
         start = float(s.get("start") or 0)
         ende = start + float(s.get("dauer") or 0)
-        paare = _hoeren(s, kanal, arbeit, nummer)
-        if not paare:
-            paare = _aus_gemessen(s.get("worte") or [], start, roh)
-        if not paare:
-            paare = _aus_sprache(_saetze(roh), s)
-        paare = _binden(paare)
-        nutz = max(80, b - 2 * ml)
-        zeichen = max(14, int(nutz / (fs * 0.56)))
-        roh_paare = []
-        for text, a, e in paare:
-            text = text.replace("{", "(").replace("}", ")").replace("\\", "")
-            roh_paare.extend(_karten_zeiten(text, a, e, zeichen))
-        for text, a, e in _halten(roh_paare, start, ende):
-            anf, bis = vb._tt_zeit(a), vb._tt_zeit(e)
-            zeilen.append(
-                "Dialogue: 0,%s,%s,TT,,0,0,0,,{\\an2\\pos(%d,%d)}%s\n"
-                % (anf, bis, x, y, text))
+        for gruppe in _cap_gruppen(_cap_worte(s, k, arbeit, nummer, roh)):
+            for aktiv, a, bis in _cap_scheiben(gruppe, ende):
+                text = _cap_zeile(gruppe, aktiv)
+                zeilen.append(
+                    "Dialogue: 0,%s,%s,TT,,0,0,0,,{\\an2\\pos(%d,%d)}%s\n"
+                    % (vb._tt_zeit(a), vb._tt_zeit(bis), x, y, text))
     with open(ziel, "w", encoding="utf-8") as f:
         f.write("".join(zeilen))
     return ziel
+
+
+def _cap_scheiben(gruppe, szenen_ende):
+    """Jede Scheibe ist ein Wort. Die Karte endet mit dem letzten Wort."""
+    scheiben = []
+    for j, (_w, a, e) in enumerate(gruppe):
+        a = max(0.0, float(a))
+        if j + 1 < len(gruppe):
+            bis = float(gruppe[j + 1][1])
+        else:
+            bis = float(e) + 0.06
+        if bis <= a:
+            bis = a + 0.06
+        if szenen_ende:
+            bis = min(bis, float(szenen_ende) - 0.02)
+        if bis > a:
+            scheiben.append((j, a, bis))
+    return scheiben
 

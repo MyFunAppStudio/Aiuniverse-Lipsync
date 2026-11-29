@@ -508,7 +508,7 @@ musik_ein:"Wie viele Sekunden die Musik am Anfang von still auf volle Lautstärk
 
 musik_aus:"Wie viele Sekunden die Musik am Ende ausblendet. Das passiert am Ende der letzten Szene, nicht am Ende des Abspanns. 1,5 Sekunden sind ein weicher Schluss.",
 
-untertitel_an:"Blendet den gesprochenen Text als Untertitel ein, Wort für Wort mitlaufend. Auf TikTok und Reels wird der größte Teil ohne Ton geschaut — ohne Untertitel ist das Video für die meisten stumm. Die Zeiten kommen vom Sprachmodell selbst, deshalb sitzen sie genau auf dem Wort.",
+untertitel_an:"Ein fester Stil, nicht umschaltbar. Weiße fette Schrift, das Wort das gerade gesprochen wird wird gold. Immer unten, weg sobald das Wort vorbei ist. Auf TikTok und Reels schaut der größte Teil ohne Ton.",
 
 
 
@@ -1328,12 +1328,9 @@ function p70Karte(){
    +'</div></div></div>';
 }
 function tTexte(){
-  /* Ein fester Stil, der sitzt: ein bis zwei Woerter, gross, weiss mit
-     dickem schwarzem Rand, gemischte Schreibweise, mittig im sicheren
-     Streifen ueber TikToks eigenen Knoepfen. Nichts davon ist
-     einstellbar - sitzt es nicht, wird der Stil im Code geaendert. */
   return '<div class="karte">'
-   +reihe("Untertitel",schalter("untertitel_an",S.einst.untertitel_an!==false))
+   +reihe("Untertitel",schalter("untertitel_an",S.einst.untertitel_an!==false),
+      "Ein Stil. Weiß, das gesprochene Wort gold. Nicht umschaltbar.")
    +'</div>';
 }
 
