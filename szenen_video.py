@@ -3836,46 +3836,60 @@ def _cap_rein(text, kanal):
     return " ".join(t.split())
 
 
+def _cap_satzende(wort):
+    """Punkt, Frage oder Ausrufezeichen. Nicht die 29. im Datum."""
+    w = str(wort or "").strip()
+    if not w or w[-1] not in ".!?":
+        return False
+    kern = w[:-1].strip("\"'«»“”()[]")
+    if w[-1] == "." and re.fullmatch(r"\d+", kern):
+        return False
+    if w[-1] == "." and kern.lower() in {"dr", "prof", "bzw", "usw", "ca", "nr", "st", "z"}:
+        return False
+    return True
+
+
 def _cap_gruppen(worte):
-    """Zwei oder drei Wörter. Ein Klebewort zieht das nächste mit."""
-    gruppen = []
-    i, n = 0, len(worte)
+    """Eine Karte ist ein ganzer Satz, nicht zwei Wörter."""
+    gruppen, i, n = [], 0, len(worte)
     while i < n:
         j = i
         while j < n:
             j += 1
-            wort = worte[j - 1][0]
-            if _cap_klebt(wort):
-                continue
-            if str(wort)[-1:] in ".!?":
+            if _cap_satzende(worte[j - 1][0]):
                 break
-            genommen = j - i
-            if genommen >= 3:
-                break
-            if genommen >= 2 and j < n:
-                pause = worte[j][1] - worte[j - 1][2] > 0.4
-                if pause or not _cap_klebt(worte[j][0]):
-                    break
         gruppen.append(worte[i:j])
         i = j
     return [g for g in gruppen if g]
 
 
-def _cap_umbruch(gruppe):
-    """Zweite Zeile nur, wenn die eine zu lang würde. Nie nach einem Klebewort."""
-    if len(gruppe) < 4 and len(" ".join(w for w, _a, _e in gruppe)) <= 22:
-        return None
-    for i in range(len(gruppe) - 1, 0, -1):
-        if i >= 2 and not _cap_klebt(gruppe[i - 1][0]):
-            return i
-    return None
+def _cap_umbrueche(gruppe, breite):
+    """Zeilen so lang wie das Bild. Nie nach einem Klebewort."""
+    texte = [str(w) for w, _a, _e in gruppe]
+    if len(" ".join(texte)) <= breite:
+        return set()
+    brueche = set()
+    zeile = []
+    for i, wort in enumerate(texte):
+        if zeile and len(" ".join(zeile + [wort])) > breite:
+            k = i
+            if len(zeile) > 1 and _cap_klebt(zeile[-1]):
+                k = i - 1
+                zeile = [zeile[-1], wort]
+            else:
+                zeile = [wort]
+            if 0 < k < len(texte):
+                brueche.add(k)
+        else:
+            zeile.append(wort)
+    return brueche
 
 
-def _cap_zeile(gruppe, aktiv):
-    bruch = _cap_umbruch(gruppe)
+def _cap_zeile(gruppe, aktiv, breite):
+    brueche = _cap_umbrueche(gruppe, breite)
     teile = []
     for i, (wort, _a, _e) in enumerate(gruppe):
-        if i == bruch:
+        if i in brueche:
             teile.append("\\N")
         elif i:
             teile.append(" ")
@@ -3987,11 +4001,12 @@ def _ass(plan, ziel, b, h, kanal=None):
             f.write("")
         return ziel
     schrift, _ordner = _cap_schrift()
-    fs = max(42, int(h * 0.050))
-    ml = int(b * 0.08)
-    mv = int(h * 0.18)
-    rand = max(4, int(fs * 0.08))
-    schatten = max(1, int(fs * 0.035))
+    fs = max(36, int(h * 0.032))
+    ml = int(b * 0.07)
+    mv = int(h * 0.16)
+    rand = max(3, int(fs * 0.07))
+    schatten = max(1, int(fs * 0.04))
+    breite = max(18, int((b - 2 * ml) / (fs * 0.56)))
     kopf = (
         "[Script Info]\n"
         "ScriptType: v4.00+\n"
@@ -4015,7 +4030,7 @@ def _ass(plan, ziel, b, h, kanal=None):
     arbeit = os.path.dirname(str(ziel)) or "."
     x = b // 2
     y = h - mv
-    print("[Untertitel] Stil fest: weiß, gesprochenes Wort gold")
+    print("[Untertitel] ganzer Satz, gesprochenes Wort gold")
     for nummer, s in enumerate(plan):
         if not isinstance(s, dict) or not s.get("untertitel"):
             continue
@@ -4026,7 +4041,7 @@ def _ass(plan, ziel, b, h, kanal=None):
         ende = start + float(s.get("dauer") or 0)
         for gruppe in _cap_gruppen(_cap_worte(s, k, arbeit, nummer, roh)):
             for aktiv, a, bis in _cap_scheiben(gruppe, ende):
-                text = _cap_zeile(gruppe, aktiv)
+                text = _cap_zeile(gruppe, aktiv, breite)
                 zeilen.append(
                     "Dialogue: 0,%s,%s,TT,,0,0,0,,{\\an2\\pos(%d,%d)}%s\n"
                     % (vb._tt_zeit(a), vb._tt_zeit(bis), x, y, text))
