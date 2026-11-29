@@ -3789,9 +3789,13 @@ def _karten_zeiten(text, a, e, zeichen):
     return raus
 
 
-def _cap_schrift():
-    """Die eine fette Schrift. Liegt neben dem Programm, nicht im Menü."""
+def _cap_schrift(welche="titel"):
+    """Titel bleibt Montserrat. Die Karten nutzen die schmalere Oswald."""
     ordner = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schriften")
+    if welche == "karte":
+        datei = os.path.join(ordner, "Oswald-Bold.ttf")
+        if os.path.isfile(datei):
+            return "Oswald Bold", ordner
     datei = os.path.join(ordner, "Montserrat-ExtraBold.ttf")
     if os.path.isfile(datei):
         return "Montserrat ExtraBold", ordner
@@ -3811,11 +3815,11 @@ def _cap_ass_filter(v, ass_pfad, aus):
 
 
 _CAP_KLEBER = frozenset(
-    "der die das den dem des ein eine einer einem eines "
+    "der die das den dem des ein eine einer einem eines einen "
     "und oder aber denn weil dass "
     "für fuer vor mit von zu zur zum an auf aus in im am bei nach "
     "über ueber ohne als vom beim ins ans durch fürs fuers".split())
-_CAP_GOLD = "{\\c&H0018C5F5&\\fscx112\\fscy112}"
+_CAP_GOLD = "{\\c&H0018C5F5&\\fscx104\\fscy104}"
 _CAP_WEISS = "{\\c&H00FFFFFF&\\fscx100\\fscy100}"
 
 
@@ -3844,45 +3848,69 @@ def _cap_satzende(wort):
     kern = w[:-1].strip("\"'«»“”()[]")
     if w[-1] == "." and re.fullmatch(r"\d+", kern):
         return False
-    if w[-1] == "." and kern.lower() in {"dr", "prof", "bzw", "usw", "ca", "nr", "st", "z"}:
+    if w[-1] == "." and kern.lower() in {"dr", "prof", "bzw", "usw", "ca", "nr", "st", "z", "v", "chr"}:
         return False
     return True
 
 
-def _cap_gruppen(worte):
-    """Eine Karte ist ein ganzer Satz, nicht zwei Wörter."""
+def _cap_pause(wort):
+    w = str(wort or "").strip()
+    return _cap_satzende(w) or w.endswith((",", ";", ":"))
+
+
+def _cap_packen(texte, breite):
+    """Wörter auf höchstens zwei Zeilen. Gibt die Zeilen und wie viele Wörter passten."""
+    zeilen = [[]]
+    used = 0
+    for wort in texte:
+        if not zeilen[-1] or len(" ".join(zeilen[-1] + [wort])) <= breite:
+            zeilen[-1].append(wort)
+            used += 1
+            continue
+        if len(zeilen) >= 2:
+            break
+        rueck = []
+        while len(zeilen[-1]) > 1 and _cap_klebt(zeilen[-1][-1]):
+            rueck.append(zeilen[-1].pop())
+        zeilen.append(list(reversed(rueck)))
+        if len(" ".join(zeilen[-1] + [wort])) > breite:
+            break
+        zeilen[-1].append(wort)
+        used += 1
+    return [z for z in zeilen if z], used
+
+
+def _cap_gruppen(worte, breite):
+    """Eine Karte ist höchstens zwei Zeilen. Komma und Satzende trennen früher."""
     gruppen, i, n = [], 0, len(worte)
     while i < n:
         j = i
         while j < n:
-            j += 1
-            if _cap_satzende(worte[j - 1][0]):
+            texte = [str(worte[k][0]) for k in range(i, j + 1)]
+            _zeilen, used = _cap_packen(texte, breite)
+            if used < len(texte):
                 break
+            j += 1
+            if _cap_satzende(texte[-1]):
+                break
+            if _cap_pause(texte[-1]) and len(texte) >= 2:
+                break
+        if j == i:
+            j += 1
+        elif (j - i) > 2 and _cap_klebt(worte[j - 1][0]) and not _cap_pause(worte[j - 1][0]):
+            while (j - i) > 2 and _cap_klebt(worte[j - 1][0]) and not _cap_pause(worte[j - 1][0]):
+                j -= 1
         gruppen.append(worte[i:j])
         i = j
     return [g for g in gruppen if g]
 
 
 def _cap_umbrueche(gruppe, breite):
-    """Zeilen so lang wie das Bild. Nie nach einem Klebewort."""
     texte = [str(w) for w, _a, _e in gruppe]
-    if len(" ".join(texte)) <= breite:
+    zeilen, _used = _cap_packen(texte, breite)
+    if len(zeilen) < 2:
         return set()
-    brueche = set()
-    zeile = []
-    for i, wort in enumerate(texte):
-        if zeile and len(" ".join(zeile + [wort])) > breite:
-            k = i
-            if len(zeile) > 1 and _cap_klebt(zeile[-1]):
-                k = i - 1
-                zeile = [zeile[-1], wort]
-            else:
-                zeile = [wort]
-            if 0 < k < len(texte):
-                brueche.add(k)
-        else:
-            zeile.append(wort)
-    return brueche
+    return {len(zeilen[0])}
 
 
 def _cap_zeile(gruppe, aktiv, breite):
@@ -4000,13 +4028,14 @@ def _ass(plan, ziel, b, h, kanal=None):
         with open(ziel, "w", encoding="utf-8") as f:
             f.write("")
         return ziel
-    schrift, _ordner = _cap_schrift()
-    fs = max(36, int(h * 0.032))
-    ml = int(b * 0.07)
-    mv = int(h * 0.16)
-    rand = max(3, int(fs * 0.07))
-    schatten = max(1, int(fs * 0.04))
-    breite = max(18, int((b - 2 * ml) / (fs * 0.56)))
+    schrift, _ordner = _cap_schrift("karte")
+    fs = max(40, int(h * 0.040))
+    ml = int(b * 0.08)
+    mv = int(h * 0.15)
+    rand = max(3, int(fs * 0.08))
+    schatten = max(1, int(fs * 0.05))
+    zeichen = 0.27 if "Oswald" in schrift else 0.56
+    breite = max(16, int((b - 2 * ml) / (fs * zeichen)))
     kopf = (
         "[Script Info]\n"
         "ScriptType: v4.00+\n"
@@ -4021,7 +4050,7 @@ def _ass(plan, ziel, b, h, kanal=None):
         "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
         "Style: TT,%s,%d,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,"
-        "-1,0,0,0,100,100,0,0,1,%d,%d,2,%d,%d,%d,1\n\n"
+        "-1,0,0,0,100,100,1,0,1,%d,%d,2,%d,%d,%d,1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, "
         "Effect, Text\n"
@@ -4030,7 +4059,7 @@ def _ass(plan, ziel, b, h, kanal=None):
     arbeit = os.path.dirname(str(ziel)) or "."
     x = b // 2
     y = h - mv
-    print("[Untertitel] ganzer Satz, gesprochenes Wort gold")
+    print("[Untertitel] kurze Karte, Oswald, gesprochenes Wort gold")
     for nummer, s in enumerate(plan):
         if not isinstance(s, dict) or not s.get("untertitel"):
             continue
@@ -4039,7 +4068,7 @@ def _ass(plan, ziel, b, h, kanal=None):
             continue
         start = float(s.get("start") or 0)
         ende = start + float(s.get("dauer") or 0)
-        for gruppe in _cap_gruppen(_cap_worte(s, k, arbeit, nummer, roh)):
+        for gruppe in _cap_gruppen(_cap_worte(s, k, arbeit, nummer, roh), breite):
             for aktiv, a, bis in _cap_scheiben(gruppe, ende):
                 text = _cap_zeile(gruppe, aktiv, breite)
                 zeilen.append(
