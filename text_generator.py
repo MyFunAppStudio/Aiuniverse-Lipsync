@@ -51,34 +51,25 @@ def _grok_holen(url, key, koerper):
         return json.loads(antwort.read().decode())
 
 
-def _grok_nachsehen(prompt, max_tokens, key):
-    """Geschichte erst im Netz nachschlagen. Bei Fehler None, dann der alte Weg."""
-    auftrag = (
-        "NACHSEHEN, bevor du ein Wort der Geschichte schreibst. Mehrere Suchen, nicht eine.\n"
-        "1. Das Thema: was genau passiert ist oder ueberliefert ist, in welcher Reihenfolge.\n"
-        "2. Die Personen: Name, Alter, Herkunft, Kleidung dieser Zeit, was sie in der Hand hatten, was sie in diesem Moment taten.\n"
-        "3. Die Schauplaetze: Ort, Gelaende, Jahreszeit, Licht.\n"
-        "4. Die Gebaeude dieser Zeit an diesem Ort: Material, Form, Dach, Stockwerke.\n"
-        "5. Die Fahrzeuge dieser Zeit: Schiffstyp, Wagen, Pferd. Nichts aus einem spaeteren Jahrhundert.\n"
-        "6. Die Gegenstaende: Waffe, Werkzeug, Kleidung, Material und Form, der Name von damals.\n"
-        "Nur verwenden, was die Suche hergibt. Ein Detail, das du nicht findest, weglassen. "
-        "Kein Fernrohr, keine Kanone mit Raedern, keine spaetere Flagge, kein modernes Fahrzeug, "
-        "wenn die Suche es nicht fuer dieses Jahr belegt.\n"
-        "Daraus die Geschichte: eine belegte Sache, die der Titel nicht schon sagt. "
-        "Der erste Satz ist der Anfang dieser Sache, nicht der Hoehepunkt. "
-        "Jede folgende Szene ist der naechste Moment. Kein Sprung zurueck. "
-        "Falsch: erst der Mast, dann Kirke, die das vorher erklaert hat. "
-        "Dramatisch heisst die gefundene Handlung, nah und konkret, nicht lauter und nicht blutiger. "
-        "Die Bildbeschreibung nennt die gefundenen Leute, Gebaeude, Fahrzeuge und Gegenstaende so, dass man sie erkennt.\n"
-        "Keine Links und keine Quellenangaben in der Antwort. Nur das verlangte JSON.\n\n"
-        + prompt
-    )
+def _thema_aus_prompt(prompt):
+    import re
+    m = re.search(r"=== DAS THEMA DIESES VIDEOS ===\s*(.+)", prompt or "")
+    if not m:
+        return ""
+    zeile = m.group(1).strip().split("\n")[0].strip()
+    if not zeile or "Waehle selbst" in zeile:
+        return ""
+    return zeile[:500]
+
+
+def _grok_mit_suche(auftrag, max_tokens, key):
+    """Ein Aufruf mit Netzsuche. None, wenn kein Modell mitmacht."""
     modelle = ["grok-4.20", "grok-4.1-fast", "grok-4.7"]
     letzter = None
     for modell in modelle:
         koerper = {
             "model": modell,
-            "temperature": 0.4,
+            "temperature": 0.3,
             "max_output_tokens": min(int(max_tokens or 4000), 16000),
             "input": [{"role": "user", "content": auftrag}],
             "tools": [{"type": "web_search"}],
@@ -104,6 +95,74 @@ def _grok_nachsehen(prompt, max_tokens, key):
         return text
     print("[Text] Netzsuche ging nicht. %s" % (letzter or ""))
     return None
+
+
+def _grok_drehbuch(auftrag, max_tokens, key):
+    """Drehbuch aus der Recherche, ohne neue Suche."""
+    modelle = ["grok-4.20", "grok-4.1-fast", "grok-4-1-fast-non-reasoning"]
+    for modell in modelle:
+        daten = {
+            "model": modell,
+            "temperature": 0.4,
+            "max_tokens": min(int(max_tokens or 4000), 16000),
+            "messages": [{"role": "user", "content": auftrag}],
+        }
+        try:
+            ergebnis = _grok_holen("https://api.x.ai/v1/chat/completions", key, daten)
+        except urllib.error.HTTPError as f:
+            print("[Text] Drehbuch %s %s" % (modell, f.code))
+            if f.code in (400, 404, 422):
+                continue
+            return None
+        except Exception as e:
+            print("[Text] Drehbuch:", e)
+            return None
+        text = _grok_rohtext(ergebnis)
+        if text.strip():
+            print("[Text] Drehbuch: %s" % modell)
+            return text
+    return None
+
+
+def _grok_nachsehen(prompt, max_tokens, key):
+    """Erst nachforschen und die Szenen legen, dann das Drehbuch."""
+    import re
+    thema = _thema_aus_prompt(prompt) or "das Thema im Auftrag"
+    zahl = re.search(r"genau (\d+) Szenen", prompt or "")
+    n = zahl.group(1) if zahl else "die verlangte Zahl"
+    recherche_auftrag = (
+        "Thema: %s\n\n"
+        "Drei Schritte, in dieser Reihenfolge. Noch kein Drehbuch und kein JSON.\n"
+        "1. Nachforschen. Mehrere Suchen. Was passiert ist oder ueberliefert ist, "
+        "in der echten Zeit von vorn nach hinten. Personen, Schauplatz, Gebaeude, "
+        "Fahrzeuge und Gegenstaende dieser Zeit, nur mit dem, was du findest: "
+        "Material, Form, wer was in der Hand hat. Was du nicht findest, steht unter Unbekannt.\n"
+        "2. Analysieren. Eine Sache, die ein kurzes Video traegt und die der Titel nicht schon sagt. "
+        "Die besten Momente sind sichtbar: jemand tut etwas. Keine Warnung, keine Erklaerung, keine Rede.\n"
+        "3. Szenen. Genau %s Momente, die besten, in chronologischer Reihenfolge. "
+        "Kein Sprung zurueck. Pro Moment eine Zeile: wer tut was, womit, wo. "
+        "Das Aussehen nur, wenn die Suche es hergibt. Eine Gestalt ohne beschriebenes Aussehen bekommt keins.\n"
+        "Schreibe die drei Schritte aus. Keine Links.\n"
+        % (thema, n)
+    )
+    recherche = _grok_mit_suche(recherche_auftrag, 2500, key)
+    if not recherche or len(recherche.strip()) < 200:
+        return None
+    print("[Text] Recherche da, schreibe das Drehbuch")
+    drehbuch = _grok_drehbuch(
+        prompt
+        + "\n\nRECHERCHE, DAS GILT:\n"
+        "Das Thema ist schon nachgesehen. Schreibe nur daraus. "
+        "Die Momente unten sind die Reihenfolge. Aendere sie nicht und haenge keinen Moment davor. "
+        "Erfinde keine Person, kein Aussehen, kein Gebaeude und keinen Gegenstand, der hier fehlt. "
+        "Was unter Unbekannt steht, kommt nicht vor. "
+        "Jede Szene ist eine sichtbare Handlung, nicht eine Rede. "
+        "Das Bild zeigt nur, was die Kamera sieht, ohne Satz ueber die Quelle.\n"
+        "-----\n%s\n-----\n"
+        "Antworte NUR mit dem JSON aus dem Auftrag oben.\n"
+        % recherche.strip()[:6000],
+        max_tokens, key)
+    return drehbuch or None
 
 
 def _grok_text(prompt, max_tokens, kanal, suchen=False):
@@ -616,8 +675,7 @@ Die Geschichte handelt von genau diesem Thema. Ort, Titel und Geschehen
 muessen dazu passen. Steht im Thema ein Ort - ein Moor, ein See, ein
 Bahnhof -, dann spielt die Geschichte dort und nicht woanders.
 Weiche nicht auf ein anderes Thema aus, auch nicht auf ein aehnliches.
-Faellt dir zu dem Thema wenig ein, erfinde mehr Einzelheiten dazu -
-aber bleib dabei."""
+Faellt dir zu einem Detail nichts Belegtes ein, lass es weg. Erfinde keine Einzelheit."""
 
 
 # ---------- Nachtrag p80: zwei Regeln in den Masterprompt ----------
