@@ -1105,6 +1105,12 @@ class Griff(BaseHTTPRequestHandler):
             if r.get("ok"):
                 import szenen
                 szenen.r10_alle_weg(k)
+                titel = str(r.get("titel") or "").replace("\\n", "\n").strip()
+                if titel:
+                    d = einstellungen.laden()
+                    if k in d:
+                        d[k]["geschichte_vorspann"] = titel
+                        einstellungen.speichern(d)
             return self.sende(r)
 
         if w == "/api/darsteller":

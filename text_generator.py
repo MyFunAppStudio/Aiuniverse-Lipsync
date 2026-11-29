@@ -184,6 +184,9 @@ Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT 
 
 Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700 Zeichen und beschreibt nur das Ereignis dieser Szene. Weit genug, keine Grossaufnahme eines Gesichts, keine Person, die nur in der Ecke steht. Keine Steinplatte, kein Podest. Dieselbe Person nur einmal. Beispiel: 'Das Luftschiff Hindenburg im Landeanflug ueber dem Flugplatz von Lakehurst, Abendlicht, das Anlegemast voraus, die Huelle silbern, am Boden warten Arbeiter in Jacken der dreissiger Jahre an den Tauen, weit genug dass Schiff und Platz beide zu sehen sind.' Kein Blut, keine Leichen.\n\nBEWEGUNG: Ein kurzer Satz, was sich in der Szene bewegt. Nicht eine Frau, die mit den Haenden zeigt. Nicht die Kamera.
 
+TITEL: Das Feld titel ist die Ueberschrift auf dem ersten Bild, zwei Sekunden, ohne Stimme. Zwei Zeilen, getrennt durch einen Zeilenumbruch. Zeile 1 der kurze Name des Ereignisses. Zeile 2 nur das Jahr in Ziffern, zum Beispiel 1492. Kein Satz, kein Punkt, keine Frage.
+LETZTE SZENE: Der letzte gesprochene Satz nennt das Resultat, wie es ausgegangen ist und was daraus wurde. Ein fertiger Satz, ein Punkt. Keine Frage, nichts offen lassen.
+
 Antworte NUR mit JSON, ohne Erklaerung, ohne Markdown.
 Teile die Geschichte in {anzahl_bilder} SZENEN. Jede Szene hat ihren eigenen
 Text UND das Bild das GENAU dazu passt. Das Bild zeigt was in diesem Moment
@@ -1666,6 +1669,9 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "WAS ERZAEHLT WIRD: Ein historisches Ereignis, fuer jemanden, der es nicht kennt. "
             "Szene 1 nennt das Ereignis, Jahr und Ort. "
             "Danach von vorn und in der Zeit: Anfang, Weg, Hoehepunkt, Ausgang. "
+            "Die letzte Szene nennt das Resultat in einem fertigen Satz: "
+            "wie es ausgegangen ist und was daraus wurde. Ein Punkt. "
+            "Keine Frage, nichts offen lassen. "
             "Nicht mit dem Hoehepunkt anfangen und danach zurueckspringen. "
             "Bei der Hindenburg erst der Brand in einem Satz, dann Start, Flug, "
             "Landeanflug, Taue, erst dann die Flamme. "
@@ -1704,7 +1710,8 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             k["prompt"] += (
                 "\n\nVORIGER VERSUCH BESCHREIBT NUR POSEN. "
                 "Erzaehle das historische Ereignis: Szene 1 nennt Jahr, Ort und worum es geht. "
-                "Danach der Verlauf. Die letzte Szene sagt, wie es ausgegangen ist.\n")
+                "Danach der Verlauf. Die letzte Szene nennt das Resultat in einem "
+                "fertigen Satz. Ein Punkt. Keine Frage.\n")
             paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k))))
         return _bilder_aus_saetzen(_sprechtext_heilen(
             k, _eine_stimme(k, _auf_soll(paket, szenen, max(12, int(je * _p37_wps(k)))))))

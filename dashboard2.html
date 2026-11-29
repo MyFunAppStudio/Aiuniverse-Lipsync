@@ -3339,6 +3339,7 @@ function textSchreibenLos(){
     if(r.thema&&r.thema_aus_liste)d.geschichte_thema=r.thema;
     d.geschichte_serie="";
     d.geschichte_text=r.text;
+    d.geschichte_vorspann=r.titel||"";
     S.einst.geschichte_text=r.text;
     setzViele(d).then(function(){
       if(typeof ladeSzenen==="function")ladeSzenen();

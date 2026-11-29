@@ -1012,6 +1012,77 @@ def _p52_abspann(kanal, arbeit, b, h, fps):
     return None, 0.0, None
 
 
+def _vorspann_zeilen(kanal):
+    """Zwei Zeilen fuer die Karte davor. Name, dann das Jahr."""
+    roh = str((kanal or {}).get("geschichte_vorspann") or "")
+    roh = roh.replace("\\n", "\n").replace("|", "\n")
+    zeilen = []
+    for z in roh.splitlines():
+        z = " ".join(z.replace("%", "").split()).strip(" .")
+        if z:
+            zeilen.append(z[:48])
+    if not zeilen:
+        thema = " ".join(str((kanal or {}).get("geschichte_thema") or "").replace("%", "").split())
+        if thema:
+            zeilen = [thema[:48]]
+    return zeilen[:2]
+
+
+def _vorspann_stueck(kanal, plan, arbeit, b, h, fps):
+    """Zwei Sekunden vom ersten Bild, Schrift in der Mitte, keine Stimme."""
+    zeilen = _vorspann_zeilen(kanal)
+    if not zeilen or not plan:
+        print("[Szenen] Vorspann ausgelassen, kein Titel")
+        return None
+    quelle = plan[0].get("quelle")
+    if not quelle or not os.path.exists(str(quelle)):
+        print("[Szenen] Vorspann ausgelassen, erstes Bild fehlt")
+        return None
+    bild = quelle
+    if str(quelle).lower().endswith((".mp4", ".mov", ".m4v", ".webm", ".mkv")):
+        stand = arbeit / "vorspann_bild.png"
+        if _lauf(["ffmpeg", "-y", "-loglevel", "error", "-i", str(quelle),
+                  "-frames:v", "1", str(stand)]).returncode != 0:
+            return None
+        bild = stand
+    roh = arbeit / "vorspann_roh.mp4"
+    if not _stueck_bild(bild, roh, "aus", 0, 2.0, b, h, fps, "fuellen"):
+        print("[Szenen] Vorspann-Bild ging nicht")
+        return None
+    textpfad = arbeit / "vorspann.ass"
+    schrift, ordner = _cap_schrift()
+    fs = max(64, int(int(h) * 0.062))
+    rand = max(4, int(fs * 0.07))
+    zeile = "\\N".join(
+        z.replace("\\", "").replace("{", "(").replace("}", ")") for z in zeilen)
+    kopf = (
+        "[Script Info]\nScriptType: v4.00+\nWrapStyle: 2\n"
+        "ScaledBorderAndShadow: yes\nPlayResX: %d\nPlayResY: %d\n\n"
+        "[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, "
+        "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, "
+        "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+        "Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        "Style: TT,%s,%d,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,"
+        "-1,0,0,0,100,100,0,0,1,%d,2,5,80,80,0,1\n\n"
+        "[Events]\n"
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+        "Dialogue: 0,0:00:00.00,0:00:02.00,TT,,0,0,0,,{\\an5}%s\n"
+        % (int(b), int(h), schrift, fs, rand, zeile))
+    with open(textpfad, "w", encoding="utf-8") as f:
+        f.write(kopf)
+    ziel = arbeit / "vorspann.mp4"
+    r = _lauf(["ffmpeg", "-y", "-loglevel", "error", "-i", str(roh),
+               "-vf", _cap_ass_filter("", textpfad, ""),
+               "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+               "-pix_fmt", "yuv420p", "-an", str(ziel)])
+    if r.returncode != 0 or not ziel.exists():
+        print("[Szenen] Vorspann-Schrift ging nicht:", (r.stderr or "")[-180:])
+        return None
+    print("[Szenen] Vorspann 2 s: %s" % " / ".join(zeilen))
+    return str(ziel)
+
+
 def baue(kanal, ziel_pfad, ordner=None):
     """Baut das Video aus den eigenen Szenen. Gibt den Pfad zurueck oder None."""
     import musik
@@ -1057,6 +1128,13 @@ def baue(kanal, ziel_pfad, ordner=None):
                 schnittzeiten.append(uhr)
             uhr += d
             sn += 1
+    vorspann = _vorspann_stueck(kanal, plan, arbeit, b, h, fps)
+    if vorspann:
+        teile.insert(0, Path(vorspann))
+        for s in plan:
+            s["start"] = float(s.get("start") or 0) + 2.0
+        schnittzeiten = [t + 2.0 for t in schnittzeiten]
+        gesamt += 2.0
     if len(teile) > len(plan):
         print("[Szenen] %d Einstellungen aus %d Szenen (Tempo: %s)"
               % (len(teile), len(plan), (kanal.get("tempo") or "normal")))
@@ -1070,6 +1148,10 @@ def baue(kanal, ziel_pfad, ordner=None):
 
     # 2. Sprachspur. Grok und die Sprecherstimme auf denselben Pegel.
     toene = _stimmen_angleichen(plan, arbeit)
+    if vorspann:
+        w = arbeit / "a_vorspann.wav"
+        _stille(w, 2.0)
+        toene.insert(0, w)
     musik_bis = gesamt          # Die Musik endet mit der letzten Szene
     if abspann:
         w = arbeit / "a_abspann.wav"
