@@ -1845,6 +1845,25 @@ def _bild_aus_satz(text):
     return t
 
 
+def _nur_rede(paket):
+    """Zwei Szenen, in denen nur jemand warnt oder erzaehlt, sind keine Geschichte."""
+    import re
+    rede = re.compile(
+        r"\b(warnt|erzählt|erzaehlt|erklärt|erklaert|berichtet|spricht)\b", re.I)
+    tut = re.compile(
+        r"\b(schlag|läuf|laeuf|fäll|faell|ruder|zieh|werf|bind|stopf|sing|"
+        r"stemm|tauch|schneid|pack|greif|reit|spring|stürz|stuerz|"
+        r"kämpf|kaempf|drück|drueck|hält|haelt|steck|schieb|knot|spann|"
+        r"knet|tritt|stößt|stoesst|hebt|wirft)\w*", re.I)
+    texte = [s.get("text") or "" for s in (paket or {}).get("szenen") or []
+             if isinstance(s, dict)]
+    texte = [t for t in texte if t.strip()]
+    if len(texte) < 3:
+        return False
+    schlecht = sum(1 for t in texte if rede.search(t) and not tut.search(t))
+    return schlecht >= 2
+
+
 def _bilder_aus_saetzen(paket):
     if not isinstance(paket, dict):
         return paket
@@ -1852,6 +1871,15 @@ def _bilder_aus_saetzen(paket):
         if not isinstance(s, dict):
             continue
         b = " ".join(str(s.get("bild") or "").split())
+        try:
+            import geschichte
+            rein = geschichte._bild_nur_kamera(b)
+            if rein and rein != b:
+                s["bild"] = rein
+                b = rein
+                print("[Text] Anweisung aus dem Bild gestrichen")
+        except Exception:
+            pass
         duenn = len(b) < 80
         if (not b or duenn or "nichts davor" in b or "Personen aus diesem Satz" in b
                 or "eine Augenblick" in b or "dieser eine Augenblick" in b):
@@ -1915,17 +1943,25 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "Falsch: erst der Hoehepunkt, dann jemand, der das vorher erklaert hat. "
             "Der letzte Satz ist die Folge. Ein Punkt. Keine Frage. "
             "Nicht: Die Ueberlieferung zeigt wie. Nicht: das Schicksal veraendert sich. "
-            "Jede Szene ist ein fertiger Satz und eine Handlung. "
-            "Die meisten Szenen sind Handlung: jemand schlaegt, laeuft, faellt, rudert, zieht, wirft oder geht unter. "
+            "Jede Szene ist ein fertiger Satz und eine sichtbare Handlung. "
+            "Keine Szene, in der jemand nur warnt, erzaehlt, erklaert oder berichtet. "
+            "Die meisten Szenen sind Handlung: jemand schlaegt, laeuft, faellt, rudert, zieht, wirft, stopft, bindet oder geht unter. "
             "Weit hoechstens einmal. Kein stehender Mann, der zeigt. "
             "Das Jahr nur einmal, als Wort. Nicht als eigene Szene. "
             "Keine Floskel: Schicksal, fuer immer, unangefochten. Nichts erfinden. "
+            "Kennt die Quelle das Aussehen einer Gestalt nicht, erfinde kein Kleid und keinen Ort dafuer. "
+            "Zeig die Person, die der Satz nennt, bei genau diesem Verb. "
+            "Der letzte Satz ist die sichtbare Folge, keine Lehre und kein 'er gewinnt Wissen'. "
             "Personen, Schauplatz, Gebaeude, Fahrzeuge und Gegenstaende nur so, wie die Suche sie fuer dieses Jahr belegt. "
             "Dramatisch ist diese Handlung, nah und konkret, nicht eine Floskel und nicht Blut. "
             "Ist es eine Sage oder ein Gott, sagt der erste Satz, dass es die Ueberlieferung ist.\n"
             "Keine Frau und kein Mann in der Ecke, keine Steinplatte. "
             "Dieselbe Person nur einmal im Bild.\n"
-            "BILD: 400 bis 700 Zeichen. Das Bild zeigt genau das Verb des Satzes. "
+            "BILD: 400 bis 700 Zeichen, nur was die Kamera in dieser Sekunde sieht. "
+            "Kein Satz ueber die Quelle, kein 'genau der Moment', kein 'historisch belegt', "
+            "kein 'ohne spaetere Erfindung'. "
+            "Das Bild zeigt genau das Verb des Satzes, nicht den Schritt davor. "
+            "Stopft er etwas in ein Ohr, sieht man das Ohr. Nicht das Kneten vorher. "
             "Gibt er das Signal, geht die Flagge hoch, nicht Maenner an Tauen. "
             "Ertrinkt er, ist er im Wasser. Stirbt er, stuerzt er, er liegt nicht als Leiche. "
             "Kein abgetrennter Kopf, auch nicht im Text. Kein Blut als Motiv. "
@@ -1964,6 +2000,17 @@ def erzeuge_paket(kanal, eigenes_thema=None):
                 "\n\nVORIGER VERSUCH BESCHREIBT NUR POSEN. "
                 "Jede Geschichte gleich: erst der Start, dann der Ablauf in der "
                 "Reihenfolge, zuletzt das Ziel. Ein Punkt. Keine Frage.\n")
+            paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k))))
+        if _nur_rede(paket):
+            print("[Text] Szenen sind nur Reden, nochmal als Handlung")
+            k["prompt"] += (
+                "\n\nVORIGER VERSUCH IST NUR REDE. "
+                "Keine Szene, in der jemand nur warnt, erzaehlt, erklaert oder berichtet. "
+                "Jede Szene ist eine Handlung, die man sieht. "
+                "Das Bild zeigt genau dieses Verb, nicht den Schritt davor. "
+                "Im Bild kein Satz ueber die Quelle und nichts darueber, was historisch belegt ist. "
+                "Kennt die Quelle das Aussehen nicht, erfinde es nicht. "
+                "Der letzte Satz ist die sichtbare Folge, keine Lehre.\n")
             paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k))))
         return _bilder_aus_saetzen(_sprechtext_heilen(
             k, _eine_stimme(k, _auf_soll(paket, szenen, max(12, int(je * _p37_wps(k)))))))

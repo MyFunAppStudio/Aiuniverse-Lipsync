@@ -396,7 +396,32 @@ def _zusatz_tauglich(zusatz):
     niedrig = z.lower()
     if "people charging" in niedrig or "firing or riding" in niedrig:
         return ""
-    return z
+    z = _p84_re.sub(
+        r"(?i)\b(wide establishing shot|establishing shot|wide shot|close-up|close up)\b,?",
+        "", z)
+    return " ".join(z.split()).strip(" ,")
+
+
+_META_SATZ = _p84_re.compile(
+    r"(genau der moment|genau dieser moment|nur belegte|historisch|"
+    r"keine späteren|keine spaeteren|ohne spätere|ohne spaetere|"
+    r"ohne moderne|keine erfindung|streng nach|"
+    r"wie in der überlieferung|wie in der ueberlieferung|"
+    r"wie homer|homer es beschreibt|"
+    r"ohne jede spätere|oder gewalt|"
+    r"natürliche elemente|natuerliche elemente|"
+    r"spätere zutat|spaetere zutat|späteren erfindung|spaeteren erfindung)",
+    _p84_re.I)
+
+
+def _bild_nur_kamera(text):
+    """Ins Bild gehoert nur, was die Kamera sieht. Keine Anweisung an die KI."""
+    roh = " ".join(str(text or "").split())
+    if not roh:
+        return ""
+    teile = _p84_re.split(r"(?<=[.!?])\s+", roh)
+    behalten = [t.strip() for t in teile if t.strip() and not _META_SATZ.search(t)]
+    return " ".join(behalten).strip()
 
 
 _ECKE = _p84_re.compile(
@@ -528,7 +553,7 @@ def _kamera_satz(art):
 def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz=""):
     """Die volle Szenenbeschreibung. Die Einstellung wechselt mit dem Satz."""
     rest, bild, _beweg, ohne = _p84_klammern(satz or "")
-    kern = _ohne_praesentator(_ohne_stein(", ".join(bild) or ", ".join(ohne) or ""))
+    kern = _bild_nur_kamera(_ohne_praesentator(_ohne_stein(", ".join(bild) or ", ".join(ohne) or "")))
     kern = _MEDIUM.sub("", kern).strip(" ,.")
     if not kern:
         kern = _MEDIUM.sub("", _ohne_praesentator(_ohne_stein(rest))).strip(" ,.")
@@ -558,7 +583,11 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz=""):
     ]
     if extra:
         teile.append(extra)
-    teile.append(kern)
+    if kern:
+        teile.append(kern)
+    if aktion:
+        teile.append(
+            "The frame must show this action and not the step before it: " + aktion)
     return " ".join(x for x in teile if x)
 
 
