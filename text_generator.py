@@ -10,7 +10,90 @@ import einstellungen
 ZEICHEN_PRO_SEKUNDE = 9.0  # ZPS_KORRIGIERT (vorher 15.0)  # gesprochene Zeichen pro Sekunde
 
 
-def _grok_text(prompt, max_tokens, kanal):
+def _grok_rohtext(ergebnis):
+    """Text aus Chat-Completions oder aus der Responses-Antwort."""
+    if not isinstance(ergebnis, dict):
+        return ""
+    direkt = ergebnis.get("output_text")
+    if isinstance(direkt, str) and direkt.strip():
+        return direkt
+    wahl = (((ergebnis.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
+    if isinstance(wahl, str) and wahl.strip():
+        return wahl
+    teile = []
+    for block in ergebnis.get("output") or []:
+        if not isinstance(block, dict):
+            continue
+        inhalt = block.get("content")
+        if isinstance(inhalt, str) and inhalt.strip():
+            teile.append(inhalt)
+        elif isinstance(inhalt, list):
+            for c in inhalt:
+                if isinstance(c, dict) and c.get("text"):
+                    teile.append(str(c["text"]))
+                elif isinstance(c, str) and c.strip():
+                    teile.append(c)
+        elif block.get("text"):
+            teile.append(str(block["text"]))
+    return "\n".join(teile).strip()
+
+
+def _grok_holen(url, key, koerper):
+    anfrage = urllib.request.Request(
+        url,
+        data=json.dumps(koerper).encode(),
+        headers={
+            "Authorization": "Bearer " + key,
+            "content-type": "application/json",
+        },
+    )
+    with urllib.request.urlopen(anfrage, timeout=600) as antwort:
+        return json.loads(antwort.read().decode())
+
+
+def _grok_nachsehen(prompt, max_tokens, key):
+    """Geschichte erst im Netz nachschlagen. Bei Fehler None, dann der alte Weg."""
+    auftrag = (
+        "NACHSEHEN: Schlage das Thema im Netz nach, bevor du schreibst. "
+        "Namen, Orte, Jahreszahlen und Zahlen nur, wenn die Suche sie belegt. "
+        "Was du nicht belegt findest, lass weg. Erfinde nichts. "
+        "Keine Links und keine Quellenangaben in der Antwort. Nur das verlangte JSON.\n\n"
+        + prompt
+    )
+    modelle = ["grok-4.20", "grok-4.1-fast", "grok-4.7"]
+    letzter = None
+    for modell in modelle:
+        koerper = {
+            "model": modell,
+            "temperature": 0.4,
+            "max_output_tokens": min(int(max_tokens or 4000), 16000),
+            "input": [{"role": "user", "content": auftrag}],
+            "tools": [{"type": "web_search"}],
+        }
+        try:
+            ergebnis = _grok_holen("https://api.x.ai/v1/responses", key, koerper)
+        except urllib.error.HTTPError as f:
+            letzter = "%s: %s" % (f.code, f.read().decode()[:160])
+            print("[Text] Suche %s %s" % (modell, letzter))
+            if f.code in (400, 404, 422):
+                continue
+            return None
+        except Exception as e:
+            print("[Text] Suche:", e)
+            return None
+        text = _grok_rohtext(ergebnis)
+        if not text.strip():
+            print("[Text] Suche %s lieferte keinen Text" % modell)
+            continue
+        usage = ergebnis.get("usage") or {}
+        details = usage.get("server_side_tool_usage_details") or {}
+        print("[Text] Netz: %s, Suchen %s" % (modell, details.get("web_search_calls", "?")))
+        return text
+    print("[Text] Netzsuche ging nicht. %s" % (letzter or ""))
+    return None
+
+
+def _grok_text(prompt, max_tokens, kanal, suchen=False):
     """Geschichten schreibt Grok. Claude erfindet zur selben Szene ein anderes Bild."""
     try:
         import bilder
@@ -20,27 +103,23 @@ def _grok_text(prompt, max_tokens, kanal):
         key = ""
     if not key:
         return None
+    if suchen:
+        gefunden = _grok_nachsehen(prompt, max_tokens, key)
+        if gefunden:
+            return gefunden
+        print("[Text] Schreibe ohne Nachschlagen")
     modelle = ["grok-4.20", "grok-4.1-fast", "grok-4-1-fast-non-reasoning"]
     letzter = None
     for modell in modelle:
-        daten = json.dumps({
+        daten = {
             "model": modell,
             "temperature": 0.4,
             "max_tokens": min(int(max_tokens or 4000), 16000),
             "messages": [{"role": "user", "content": prompt}],
-        }).encode()
-        anfrage = urllib.request.Request(
-            "https://api.x.ai/v1/chat/completions",
-            data=daten,
-            headers={
-                "Authorization": "Bearer " + key,
-                "content-type": "application/json",
-            },
-        )
+        }
         try:
-            with urllib.request.urlopen(anfrage, timeout=600) as antwort:
-                ergebnis = json.loads(antwort.read().decode())
-            text = (((ergebnis.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
+            ergebnis = _grok_holen("https://api.x.ai/v1/chat/completions", key, daten)
+            text = _grok_rohtext(ergebnis)
             if text.strip():
                 print("[Text] Modell: %s" % modell)
                 return text
@@ -57,9 +136,9 @@ def _grok_text(prompt, max_tokens, kanal):
     return None
 
 
-def _claude_anfrage(prompt, max_tokens=20000, kanal=None):
+def _claude_anfrage(prompt, max_tokens=20000, kanal=None, suchen=False):
     """Fragt zuerst Grok, sonst Claude. Key kommt aus dem Dashboard."""
-    grok = _grok_text(prompt, max_tokens, kanal)
+    grok = _grok_text(prompt, max_tokens, kanal, suchen=suchen)
     if grok:
         return grok
     api = einstellungen.aktive_api(kanal, "text") if kanal else None
@@ -215,7 +294,7 @@ erzaehlt wird - nicht irgendein allgemeines Motiv.
 }}"""
 
     print(f"[Text] {kanal['name']}: frage Claude...")
-    antwort = _claude_anfrage(prompt, kanal=kanal)
+    antwort = _claude_anfrage(prompt, kanal=kanal, suchen=True)
     antwort = antwort.strip()
     if "```" in antwort:
         teile = antwort.split("```")
