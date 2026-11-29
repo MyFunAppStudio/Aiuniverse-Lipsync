@@ -4201,9 +4201,9 @@ def _ass(plan, ziel, b, h, kanal=None):
             f.write("")
         return ziel
     schrift, _ordner = _cap_schrift("karte")
-    fs = max(40, int(h * 0.040))
-    ml = int(b * 0.08)
-    mv = int(h * 0.15)
+    fs = max(52, int(h * 0.052))
+    ml = int(b * 0.16)
+    mv = int(h * 0.16)
     rand = max(3, int(fs * 0.08))
     schatten = max(1, int(fs * 0.05))
     zeichen = 0.27 if "Oswald" in schrift else 0.56
