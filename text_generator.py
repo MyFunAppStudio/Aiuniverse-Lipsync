@@ -65,7 +65,9 @@ def _grok_nachsehen(prompt, max_tokens, key):
         "Kein Fernrohr, keine Kanone mit Raedern, keine spaetere Flagge, kein modernes Fahrzeug, "
         "wenn die Suche es nicht fuer dieses Jahr belegt.\n"
         "Daraus die Geschichte: eine belegte Sache, die der Titel nicht schon sagt. "
-        "Der erste Satz ist die, mitten in der Handlung. Danach nur, wie es dazu kam. "
+        "Der erste Satz ist der Anfang dieser Sache, nicht der Hoehepunkt. "
+        "Jede folgende Szene ist der naechste Moment. Kein Sprung zurueck. "
+        "Falsch: erst der Mast, dann Kirke, die das vorher erklaert hat. "
         "Dramatisch heisst die gefundene Handlung, nah und konkret, nicht lauter und nicht blutiger. "
         "Die Bildbeschreibung nennt die gefundenen Leute, Gebaeude, Fahrzeuge und Gegenstaende so, dass man sie erkennt.\n"
         "Keine Links und keine Quellenangaben in der Antwort. Nur das verlangte JSON.\n\n"
@@ -275,13 +277,13 @@ REGELN:
 AUFGABE:
 Erstelle EIN komplettes Video-Paket.
 Sprache: {_sprache}
-Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. SPRECHTEXT IST EINE BELEGTE SACHE, nicht das ganze Ereignis von vorn bis hinten. Der erste Satz ist diese Sache, mitten in der Handlung. Danach nur, wie es dazu kam, in der echten Reihenfolge. Der letzte Satz ist die Folge. Ein Punkt, keine Frage. Die meisten Bilder sind Handlung: jemand schlaegt, laeuft, faellt, rudert, zieht, wirft oder geht unter. Weit hoechstens einmal. Keine Frau und kein Mann in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal im Bild. Erfinde nichts. Ist es eine Sage oder ein Gott, sagt der erste Satz, dass es die Ueberlieferung ist. Normales {_sprache}, ganze Woerter.
+Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. SPRECHTEXT IST EINE BELEGTE SACHE, nicht das ganze Ereignis von vorn bis hinten. Der erste Satz ist der Anfang dieser Sache, die erste Handlung. Jede folgende Szene ist der naechste Moment, in der echten Zeit. Kein Sprung zurueck. Falsch: erst der Mast, dann jemand, der das vorher erklaert hat. Der letzte Satz ist die Folge. Ein Punkt, keine Frage. Die meisten Bilder sind Handlung: jemand schlaegt, laeuft, faellt, rudert, zieht, wirft oder geht unter. Das Bild zeigt genau den Satz dieser Szene, nicht den Moment davor oder danach. Weit hoechstens einmal. Keine Frau und kein Mann in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal im Bild. Erfinde nichts. Ist es eine Sage oder ein Gott, sagt der erste Satz, dass es die Ueberlieferung ist, und nennt im selben Satz die erste Handlung. Nicht: Die Ueberlieferung zeigt wie. Normales {_sprache}, ganze Woerter.
 {P49_THEMA % eigenes_thema if eigenes_thema else "Waehle selbst ein passendes Thema."}
 
 Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700 Zeichen und beschreibt nur das Ereignis dieser Szene. Das erste Wort ist Weit, Person oder Nah, mit Punkt. Danach detailgetreu: die Handlung, wer was womit tut. Die Gegenstaende mit Material und Form, Bronzekanone, Ruder, Enterhaken, nicht nur Waffen. Die Sache an den Merkmalen, an denen man sie erkennt. Die Leute in Kleidung ihrer Zeit und ihrer Seite, mit dem, was sie in der Hand haben. Keine moderne Uniform, keine Flagge aus einer spaeteren Zeit. Bist du dir bei einem Detail nicht sicher, lass es weg. Nie zweimal hintereinander dieselbe Einstellung. Keine Person in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal. Kein Blut als Motiv, kein abgetrennter Kopf, keine Leiche als Bild. Ertrinkt jemand, ist er im Wasser. Stirbt jemand, stuerzt er.\n\nBEWEGUNG: Ein kurzer Satz, was sich in der Szene bewegt. Nicht eine Frau, die mit den Haenden zeigt. Nicht die Kamera.
 
 TITEL: Das Feld titel ist die Ueberschrift auf dem ersten Bild, zwei Sekunden, ohne Stimme. Zwei Zeilen, getrennt durch einen Zeilenumbruch. Zeile 1 nennt das Ereignis in hoechstens drei Worten, so konkret wie moeglich. Schlacht von Lepanto, nicht nur Lepanto. Mount Everest bleibt Mount Everest, weil der Berg die Sache ist. Zeile 2 nur das Jahr in Ziffern, zum Beispiel 1571. Kein Satz, kein Punkt, keine Frage.
-ABLAUF: Jede neue Geschichte gleich. Eine belegte Sache, die der Titel nicht schon sagt. Der erste Satz ist die, mitten in der Handlung. Danach nur, wie es dazu kam. Zuletzt die Folge, ein Punkt, keine Frage. Sage und Goetter sind Ueberlieferung, das sagt der erste Satz.
+ABLAUF: Jede neue Geschichte gleich. Eine belegte Sache, die der Titel nicht schon sagt. Der erste Satz ist der Anfang, die erste Handlung. Danach nur der naechste Moment, kein Sprung zurueck. Zuletzt die Folge, ein Punkt, keine Frage. Sage und Goetter sind Ueberlieferung. Das sagt der erste Satz, zusammen mit der ersten Handlung. Nicht: Die Ueberlieferung zeigt wie.
 BILD: Die meisten Szenen sind Handlung, nicht Lage. Nah oder Person: jemand schlaegt, laeuft, faellt, rudert, zieht, wirft oder geht unter. Weit hoechstens einmal, nur wenn man die Sache sonst nicht erkennt. Nie zweimal hintereinander dieselbe Totale. Keine Frau und kein Mann in der Ecke.
 
 Antworte NUR mit JSON, ohne Erklaerung, ohne Markdown.
@@ -993,11 +995,11 @@ def erzeuge_paket(kanal, eigenes_thema=None):
 P88_BILD = """TON
 Kein Lexikon, kein Schulbuch. Jemand soll bleiben und nicht weiterwischen.
 Nicht das ganze Ereignis von vorn bis hinten. Eine belegte Sache, die der Titel nicht schon sagt.
-Der erste Satz ist diese Sache, mitten in der Handlung, mit einem belegten Namen.
-Danach nur die Schritte, wie es dazu kam, in der echten Reihenfolge, ohne zurueckzuspringen.
-Der letzte Satz ist die Folge dieser einen Sache. Ein Punkt. Keine Frage.
-Falsch: An diesem Morgen sollte sich das Schicksal fuer immer veraendern. Dann der Aufbau, dann das Signal, dann der Abend.
-Richtig: Der erste Satz nennt die eine Sache. Die naechsten Saetze zeigen nur, wie es dazu kam.
+Der erste Satz ist der Anfang dieser Sache, die erste Handlung, mit einem belegten Namen.
+Jede folgende Szene ist der naechste Moment, in der echten Zeit. Kein Sprung zurueck.
+Der letzte Satz ist die Folge dieser Sache. Ein Punkt. Keine Frage.
+Falsch: Erst der Hoehepunkt, dann jemand, der das vorher erklaert hat. Die Ueberlieferung zeigt wie.
+Richtig: Erst die erste Handlung, dann der naechste Moment, dann die Folge. Der erste Satz sagt bei einer Sage, dass es die Ueberlieferung ist, und nennt im selben Satz diese Handlung.
 Jede Szene ein fertiger Satz, eine Handlung, ein Punkt. Nie mitten im Satz aufhoeren. Nie das Jahr als eigene Szene.
 Nenne Leute beim Namen, wenn der Name belegt ist. Das Jahr nur einmal, als Wort.
 Keine Floskel: Schicksal, fuer immer, unangefochten. Nichts erfinden.
@@ -1908,10 +1910,11 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "und nicht drei eins zwei. Daten ebenso: siebten Oktober.\n"
             "TON: Kein Lexikon und kein Schulbuch. Nicht das ganze Ereignis von vorn bis hinten. "
             "Eine belegte Sache, die der Titel nicht schon sagt. "
-            "Der erste Satz ist diese Sache, mitten in der Handlung, mit einem belegten Namen. "
-            "Danach nur, wie es dazu kam, in der echten Reihenfolge. "
-            "Der letzte Satz ist die Folge dieser einen Sache. Ein Punkt. Keine Frage. "
-            "Nicht: An diesem Morgen sollte sich das Schicksal fuer immer veraendern. "
+            "Der erste Satz ist der Anfang dieser Sache, die erste Handlung, mit einem belegten Namen. "
+            "Jede folgende Szene ist der naechste Moment. Kein Sprung zurueck. "
+            "Falsch: erst der Hoehepunkt, dann jemand, der das vorher erklaert hat. "
+            "Der letzte Satz ist die Folge. Ein Punkt. Keine Frage. "
+            "Nicht: Die Ueberlieferung zeigt wie. Nicht: das Schicksal veraendert sich. "
             "Jede Szene ist ein fertiger Satz und eine Handlung. "
             "Die meisten Szenen sind Handlung: jemand schlaegt, laeuft, faellt, rudert, zieht, wirft oder geht unter. "
             "Weit hoechstens einmal. Kein stehender Mann, der zeigt. "
