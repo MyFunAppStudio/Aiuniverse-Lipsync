@@ -179,7 +179,7 @@ REGELN:
 AUFGABE:
 Erstelle EIN komplettes Video-Paket.
 Sprache: {', '.join(kanal.get('sprachen', ['Deutsch']))}
-Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. SPRECHTEXT IST DAS HISTORISCHE EREIGNIS, fuer jemanden, der es nicht kennt. Szene 1 nennt in einem Satz das Ereignis, Jahr und Ort. Danach wird von vorn erzaehlt, in der echten Zeit, ohne zurueckzuspringen: der Anfang, der Weg, dann der Hoehepunkt, dann der Ausgang. Bei der Hindenburg: Szene 1 der Brand bei der Landung in Lakehurst im Mai neunzehnhundertsiebenunddreissig. Szene 2 der Start in Frankfurt. Dann der Flug ueber den Atlantik, der Landeanflug, die Landetaue, erst danach die Flamme, der Absturz, die Folge. Nicht mitten im Brand anfangen und danach erst den Flug erzaehlen. Keine Pose. Das BILD ist nur das Ereignis, weit genug, dass man Schiff, Platz oder Menschenmenge erkennt. Keine Grossaufnahme eines Gesichts. Keine Frau und kein Mann in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal im Bild. Erfinde nichts. Normales Deutsch, ganze Woerter.
+Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. SPRECHTEXT IST DAS HISTORISCHE EREIGNIS, fuer jemanden, der es nicht kennt. Die Geschichte faengt da an, wo sie losgeht, und laeuft dann nur vorwaerts. Eine Reise beginnt am Start: eine Radtour zu Hause, ein Schiff im Hafen, die Hindenburg in Frankfurt, der Everest beim Aufbruch, nicht schon auf dem Gipfel. Ein Ereignis beginnt an seinem Anfang, nicht an der Katastrophe. Szene 1 ist dieser Anfang, mit Jahr und Ort, fuer jemanden der es nicht kennt. Danach der Weg, dann der Hoehepunkt, zuletzt der Ausgang. Bei der Hindenburg: Abflug in Frankfurt, Flug, Landeanflug, Taue, erst dann die Flamme, dann was daraus wurde. Nie mit dem Brand anfangen und danach zurueck zum Start springen. Keine Pose. Das BILD ist nur das Ereignis, weit genug, dass man Schiff, Platz oder Menschenmenge erkennt. Keine Grossaufnahme eines Gesichts. Keine Frau und kein Mann in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal im Bild. Erfinde nichts. Normales Deutsch, ganze Woerter.
 {P49_THEMA % eigenes_thema if eigenes_thema else "Waehle selbst ein passendes Thema."}
 
 Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700 Zeichen und beschreibt nur das Ereignis dieser Szene. Weit genug, keine Grossaufnahme eines Gesichts, keine Person, die nur in der Ecke steht. Keine Steinplatte, kein Podest. Dieselbe Person nur einmal. Beispiel: 'Das Luftschiff Hindenburg im Landeanflug ueber dem Flugplatz von Lakehurst, Abendlicht, das Anlegemast voraus, die Huelle silbern, am Boden warten Arbeiter in Jacken der dreissiger Jahre an den Tauen, weit genug dass Schiff und Platz beide zu sehen sind.' Kein Blut, keine Leichen.\n\nBEWEGUNG: Ein kurzer Satz, was sich in der Szene bewegt. Nicht eine Frau, die mit den Haenden zeigt. Nicht die Kamera.
@@ -1668,14 +1668,15 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "Jahreszahlen als ein Wort: dreihundertzwoelf, nicht drei eins zwei "
             "und nicht 312. Daten ebenso: achtundzwanzigsten Oktober.\n"
             "WAS ERZAEHLT WIRD: Ein historisches Ereignis, fuer jemanden, der es nicht kennt. "
-            "Szene 1 nennt das Ereignis, Jahr und Ort. "
-            "Danach von vorn und in der Zeit: Anfang, Weg, Hoehepunkt, Ausgang. "
+            "Die Geschichte faengt da an, wo sie losgeht, und laeuft nur vorwaerts. "
+            "Eine Reise beginnt am Start: Radtour zu Hause, Schiff im Hafen, "
+            "Hindenburg in Frankfurt, Everest beim Aufbruch, nicht schon auf dem Gipfel. "
+            "Szene 1 ist dieser Anfang, mit Jahr und Ort. "
+            "Danach der Weg, dann der Hoehepunkt, zuletzt der Ausgang. "
             "Die letzte Szene nennt das Resultat in einem fertigen Satz: "
             "wie es ausgegangen ist und was daraus wurde. Ein Punkt. "
             "Keine Frage, nichts offen lassen. "
-            "Nicht mit dem Hoehepunkt anfangen und danach zurueckspringen. "
-            "Bei der Hindenburg erst der Brand in einem Satz, dann Start, Flug, "
-            "Landeanflug, Taue, erst dann die Flamme. "
+            "Nie mit der Katastrophe anfangen und danach zum Start zurueckspringen. "
             "Das Bild ist nur das Ereignis, weit genug, keine Grossaufnahme. "
             "Man muss die Sache selbst sehen: den Berg, das Schiff, das Luftschiff, "
             "gross und erkennbar, nicht nur Leute davor. Szene 1 zeigt sie am deutlichsten. "
@@ -1712,8 +1713,9 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             print("[Text] Szenen sind nur Posen, nochmal als Geschichte")
             k["prompt"] += (
                 "\n\nVORIGER VERSUCH BESCHREIBT NUR POSEN. "
-                "Erzaehle das historische Ereignis: Szene 1 nennt Jahr, Ort und worum es geht. "
-                "Danach der Verlauf. Die letzte Szene nennt das Resultat in einem "
+                "Erzaehle das historische Ereignis von seinem Anfang an, nur vorwaerts. "
+                "Eine Reise beginnt am Start, nicht am Ziel. "
+                "Die letzte Szene nennt das Resultat in einem "
                 "fertigen Satz. Ein Punkt. Keine Frage.\n")
             paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k))))
         return _bilder_aus_saetzen(_sprechtext_heilen(
