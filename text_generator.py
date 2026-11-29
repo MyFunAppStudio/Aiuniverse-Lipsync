@@ -185,14 +185,14 @@ REGELN:
 AUFGABE:
 Erstelle EIN komplettes Video-Paket.
 Sprache: {_sprache}
-Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. SPRECHTEXT IST DAS HISTORISCHE EREIGNIS, fuer jemanden, der es nicht kennt. Jede neue Geschichte, egal welches Thema: erst der Start, dort wo sie losgeht, mit Jahr und Ort. Dann der Ablauf in der echten Reihenfolge, ohne zurueckzuspringen. Zuletzt das Ziel, in einem fertigen Satz, ein Punkt, keine Frage. Keine Pose. Das BILD ist nur das Ereignis, weit genug, dass man Schiff, Platz oder Menschenmenge erkennt. Keine Grossaufnahme eines Gesichts. Keine Frau und kein Mann in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal im Bild. Erfinde nichts. Normales {_sprache}, ganze Woerter.
+Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. SPRECHTEXT IST DAS HISTORISCHE EREIGNIS, fuer jemanden, der es nicht kennt. Jede neue Geschichte, egal welches Thema: erst der Start, dort wo sie losgeht, mit Jahr und Ort. Dann der Ablauf in der echten Reihenfolge, ohne zurueckzuspringen. Zuletzt das Ziel, in einem fertigen Satz, ein Punkt, keine Frage. Keine Pose. Das Bild wechselt die Einstellung, auch bei einem kurzen Video: Weit fuer die Sache selbst, Person wenn ein Name etwas tut, Nah wenn die Handlung zu sehen sein muss. Nie zweimal hintereinander dieselbe Totale. Keine Frau und kein Mann in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal im Bild. Erfinde nichts. Normales {_sprache}, ganze Woerter.
 {P49_THEMA % eigenes_thema if eigenes_thema else "Waehle selbst ein passendes Thema."}
 
-Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700 Zeichen und beschreibt nur das Ereignis dieser Szene. Weit genug, keine Grossaufnahme eines Gesichts, keine Person, die nur in der Ecke steht. Keine Steinplatte, kein Podest. Dieselbe Person nur einmal. Beispiel: 'Das Luftschiff Hindenburg im Landeanflug ueber dem Flugplatz von Lakehurst, Abendlicht, das Anlegemast voraus, die Huelle silbern, am Boden warten Arbeiter in Jacken der dreissiger Jahre an den Tauen, weit genug dass Schiff und Platz beide zu sehen sind.' Kein Blut, keine Leichen.\n\nBEWEGUNG: Ein kurzer Satz, was sich in der Szene bewegt. Nicht eine Frau, die mit den Haenden zeigt. Nicht die Kamera.
+Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700 Zeichen und beschreibt nur das Ereignis dieser Szene. Das erste Wort ist Weit, Person oder Nah, mit Punkt. Weit: die Sache selbst fuellt das Bild, Berg, Flotten, Platz. Person: der genannte Name ist gross genug erkennbar, mitten in der Sache, bei der Handlung, kein Portraet. Nah: man sieht Kanonen, Rammen, Entern oder den Kampf, nicht noch einmal die Uebersicht. Nie zweimal hintereinander dasselbe. Keine Person in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal. Kein Blut, keine Leichen.\n\nBEWEGUNG: Ein kurzer Satz, was sich in der Szene bewegt. Nicht eine Frau, die mit den Haenden zeigt. Nicht die Kamera.
 
 TITEL: Das Feld titel ist die Ueberschrift auf dem ersten Bild, zwei Sekunden, ohne Stimme. Zwei Zeilen, getrennt durch einen Zeilenumbruch. Zeile 1 hoechstens drei kurze Worte, zum Beispiel Mount Everest. Zeile 2 nur das Jahr in Ziffern, zum Beispiel 1953. Kein Satz, kein Punkt, keine Frage.
 ABLAUF: Jede neue Geschichte gleich. Erst der Start, dort wo sie losgeht. Dann der Ablauf in der Reihenfolge, ohne zurueckzuspringen. Zuletzt das Ziel, ein fertiger Satz, ein Punkt, keine Frage.
-BILD: Man muss die Sache selbst sehen, worum das Video geht. Beim Mount Everest den Berg, die Pyramide, weit, nicht nur zwei Leute vor irgendeinem Gipfel. Beim Schiff das Schiff. Beim Luftschiff das Luftschiff. Leute duerfen im Bild sein, aber die Sache muss gross und erkennbar sein. Szene 1 zeigt sie am deutlichsten.
+BILD: Die Einstellung wechselt, auch bis zwei Minuten. Weit, wenn die Sache selbst dran ist, und die muss man erkennen: den Berg, die beiden Flotten, das Schiff. Person, wenn ein Name etwas tut, gross genug, mitten drin, kein Portraet. Nah, wenn die Handlung dran ist. Nie zweimal hintereinander dieselbe Totale. Keine Frau und kein Mann in der Ecke.
 
 Antworte NUR mit JSON, ohne Erklaerung, ohne Markdown.
 Teile die Geschichte in {anzahl_bilder} SZENEN. Jede Szene hat ihren eigenen
@@ -929,21 +929,29 @@ Schreib sie AUSFUEHRLICH, 400 bis 700 Zeichen. Kurze Beschreibungen geben
 beliebige Bilder.
 
 DAS BILD ZEIGT NUR DIESEN AUGENBLICK
-Der gesprochene Satz und das Bild sind dasselbe. Weit genug, dass man das Ereignis erkennt: das Schiff, den Platz, die Menge. Keine Grossaufnahme eines Gesichts. Keine Person zweimal im selben Bild.
-Keine Person, die nur in der Ecke steht und in die Kamera schaut. Kein Podest, keine Steinplatte, kein Fels. Der Avatar wird nicht ins Standbild gemalt, auch wenn einer ausgewaehlt ist.
-Kein Blut, keine Leichen. Das Bild darf weit sein.
+Der gesprochene Satz und das Bild sind dasselbe. Die Einstellung wechselt, auch bei einem kurzen Video und erst recht bis zwei Minuten. Nicht jede Szene ist dieselbe Totale.
+
+Beginne die Bildbeschreibung mit genau einem Wort und einem Punkt:
+Weit. Der Satz zeigt den Ort oder die Sache: die beiden Flotten, den Berg, den Platz. Die Sache fuellt das Bild und ist eindeutig erkennbar.
+Person. Eine Person wird mit Namen genannt und tut etwas. Sie ist gross genug, dass man sie erkennt, mitten in der Sache, bei genau dieser Handlung. Kein Portraet, das das ganze Bild fuellt. Die Sache bleibt hinter ihr sichtbar.
+Nah. Der Satz ist eine Handlung: Kanonen, Rammen, Entern, Nahkampf. Nah genug, dass man die Handlung sieht, nicht noch einmal die ganze Uebersicht.
+
+Zwei Szenen hintereinander nie dieselbe Einstellung. Keine Person, die nur in der Ecke steht und in die Kamera schaut. Kein Podest, keine Steinplatte, kein Fels. Der Avatar wird nicht ins Standbild gemalt, auch wenn einer ausgewaehlt ist.
+Kein Blut, keine Leichen. Keine Grossaufnahme, die nur ein Gesicht zeigt.
 
 WAS IN DIE BESCHREIBUNG GEHOERT
 Ort, was genau passiert, Kleidung und Bauten der Zeit, Licht und Wetter.
 Keine Frau und kein Mann unten links. Keine Steinplatte, kein Fels, kein Block.
 Deutsche Zusammensetzungen in einem Wort: Dampfschiff, Luftschiff, Landetau.
-Keine Schrift, keine Zahlen, keine Karten, keine Grossaufnahme eines Gesichts.
+Keine Schrift, keine Zahlen, keine Karten. Keine Grossaufnahme, die nur ein Gesicht zeigt.
 Kein Blut, keine Leichen.
 
 BEISPIELE
-[BILD: Weit genug, das Luftschiff Hindenburg im Landeanflug ueber Lakehurst, Abendlicht, der Anlegemast voraus, Arbeiter am Boden an den Tauen, niemand in der Ecke, keine Steinplatte.]
+[BILD: Weit. Das Luftschiff Hindenburg im Landeanflug ueber Lakehurst, Abendlicht, der Anlegemast voraus, Arbeiter am Boden an den Tauen, das Schiff gross, niemand in der Ecke, keine Steinplatte.]
 
-[BILD: Weit genug, eine helle Flamme am Heck der Hindenburg, die Huelle noch ganz, Menschen am Boden schauen hoch, Abendhimmel, niemand zweimal, keine Grossaufnahme.]
+[BILD: Nah. Eine helle Flamme am Heck der Hindenburg, die Huelle darueber noch ganz, nah genug dass man die Flamme und die Naehte sieht, Menschen am Boden klein, Abendhimmel.]
+
+[BILD: Person. Der Kommandant auf dem Laufsteg der Hindenburg, gross genug dass man Gesicht und Mantel erkennt, hinter ihm die Huelle und der Mast, Abendlicht, kein Portraet.]
 
 BEWEGUNG
 Zu JEDER Szene eine Klammer [BEWEGUNG: ...]. Sie wird nicht gesprochen.
@@ -1677,9 +1685,11 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "Erst der Start, dort wo sie losgeht, mit Jahr und Ort. "
             "Dann der Ablauf in der echten Reihenfolge, ohne zurueckzuspringen. "
             "Zuletzt das Ziel, in einem fertigen Satz. Ein Punkt. Keine Frage. "
-            "Das Bild ist nur das Ereignis, weit genug, keine Grossaufnahme. "
-            "Man muss die Sache selbst sehen: den Berg, das Schiff, das Luftschiff, "
-            "gross und erkennbar, nicht nur Leute davor. Szene 1 zeigt sie am deutlichsten. "
+            "Das Bild wechselt die Einstellung, auch bis zwei Minuten. "
+            "Weit, wenn die Sache selbst dran ist: Berg, Schiff, beide Flotten, gross und erkennbar. "
+            "Person, wenn ein Name etwas tut, gross genug und mitten in der Sache, kein Portraet. "
+            "Nah, wenn die Handlung dran ist: Kanonen, Rammen, Entern, Kampf. "
+            "Nie zweimal hintereinander dieselbe Totale. "
             "Keine Frau und kein Mann in der Ecke, keine Steinplatte. "
             "Dieselbe Person nur einmal im Bild.\n"
             "BILD: 400 bis 700 Zeichen. Nur das Ereignis. Kein Avatar im Standbild.\n"
@@ -1735,10 +1745,14 @@ def _lage_satz(kanal):
     """Standbild ist nur das Ereignis. Die Figur wird nicht reingemalt."""
     return (
         "BILD, DAS GILT: Male keine Frau und keinen Mann in eine Ecke. "
-        "Keine Steinplatte, kein Podest, kein Fels, keine Figur von Kopf bis Schuh. "
-        "Das Ereignis fuellt das Bild, weit genug, dass man es erkennt. "
-        "Keine Grossaufnahme eines Gesichts. Dieselbe Person nur einmal. "
-        "Ignoriere jede aeltere Anweisung, die unten links eine Person oder eine Platte verlangt."
+        "Keine Steinplatte, kein Podest, kein Fels. "
+        "Die Einstellung steht am Anfang der Bildbeschreibung: Weit, Person oder Nah. "
+        "Weit heisst, die Sache selbst fuellt das Bild und ist erkennbar. "
+        "Person heisst, der genannte Name ist gross genug, mitten in der Sache, bei der Handlung, kein Portraet. "
+        "Nah heisst, man sieht die Handlung, nicht noch einmal die ganze Uebersicht. "
+        "Zwei Szenen hintereinander nie dieselbe Einstellung. "
+        "Dieselbe Person nur einmal. Keine Grossaufnahme, die nur ein Gesicht zeigt. "
+        "Ignoriere jede aeltere Anweisung, die jede Szene weit zeigt oder unten links eine Person verlangt."
     )
 
 

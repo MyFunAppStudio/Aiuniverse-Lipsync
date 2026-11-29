@@ -471,8 +471,58 @@ _MEDIUM = _p84_re.compile(
     _p84_re.I)
 
 
+_KAMERA_PRE = _p84_re.compile(r"^(weit|person|nah)\s*[:.\-]\s*", _p84_re.I)
+_NAH_WORT = _p84_re.compile(
+    r"\b(feuer\w*|kanone\w*|ramm\w*|enter\w*|entert\w*|nahk[aä]mpf\w*|"
+    r"k[aä]mpf\w*|erschlug|stuerzte|stürzte|sprang\w*|schoss|schies\w*|schie\w*)\b",
+    _p84_re.I)
+_SATZANFANG = {
+    "die", "der", "das", "den", "dem", "des", "ein", "eine", "einer",
+    "einem", "einen", "an", "am", "im", "in", "auf", "aus", "bei", "bis",
+    "nach", "vor", "mit", "von", "zu", "zum", "zur", "kurz", "doch", "als",
+    "viele", "wenige", "dort", "hier", "dann", "darauf", "danach",
+    "spater", "später", "spaeter", "schliesslich", "schließlich", "waehrend",
+    "während", "ueber", "über", "seine", "ihre", "so", "und", "aber",
+    "denn", "weil", "dass", "heute", "gestern", "morgen", "alle", "beide",
+}
+
+
+def _kamera(kern, gesprochen):
+    """Weit, Person oder Nah. Das erste Wort der Bildbeschreibung gewinnt."""
+    text = (kern or "").strip()
+    m = _KAMERA_PRE.match(text)
+    if m:
+        return m.group(1).lower(), text[m.end():].strip(" ,.")
+    rede = " ".join((gesprochen or "").split())
+    erst = rede.split(" ", 1)[0].strip(".,;:!?\"'").lower() if rede else ""
+    if erst and erst not in _SATZANFANG and rede[:1].isupper() and len(erst) > 2:
+        return "person", text
+    if _NAH_WORT.search(rede) or _NAH_WORT.search(text):
+        return "nah", text
+    return "weit", text
+
+
+def _kamera_satz(art):
+    if art == "person":
+        return (
+            "Vertical 9:16 photograph, medium shot. "
+            "The named person is large enough to recognize, in the middle of the event, "
+            "doing this exact action. Not a portrait filling the frame, not a tiny figure in a corner. "
+            "Costume and the place stay readable behind them. ")
+    if art == "nah":
+        return (
+            "Vertical 9:16 photograph, close enough to read the action: "
+            "the cannon, the ram, the boarding or the fight. "
+            "Not another overview of the whole place. Not a face filling the frame. ")
+    return (
+        "Vertical 9:16 photograph, wide shot. "
+        "The thing this moment is about fills the frame and is unmistakable: "
+        "the mountain, the ship, both fleets, the square. "
+        "Not a face filling the frame. ")
+
+
 def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz=""):
-    """Die volle Szenenbeschreibung. Nichts wird auf 80 Woerter gekuerzt."""
+    """Die volle Szenenbeschreibung. Die Einstellung wechselt mit dem Satz."""
     rest, bild, _beweg, ohne = _p84_klammern(satz or "")
     kern = _ohne_praesentator(_ohne_stein(", ".join(bild) or ", ".join(ohne) or ""))
     kern = _MEDIUM.sub("", kern).strip(" ,.")
@@ -480,6 +530,7 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz=""):
         kern = _MEDIUM.sub("", _ohne_praesentator(_ohne_stein(rest))).strip(" ,.")
     if not kern:
         kern = _MEDIUM.sub("", _ohne_praesentator(_ohne_stein(gesprochen or ""))).strip(" ,.")
+    art, kern = _kamera(kern, gesprochen or rest)
     look = STIL_TEXT.get((stil or "").strip().lower()) or "photorealistic, natural light, sharp detail"
     extra = _zusatz_tauglich(zusatz)
     aktion = " ".join((gesprochen or rest or "").split())
@@ -487,9 +538,8 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz=""):
         if aktion and aktion not in kern:
             kern = aktion + ". " + kern
     teile = [
-        "Vertical 9:16 photograph, eye level, wide enough to see the event. "
-        "Not a close-up, not a portrait, no face filling the frame. "
-        "No person standing in a corner, no woman or man on a stone slab, no pedestal. "
+        _kamera_satz(art)
+        + "No person standing in a corner, no woman or man on a stone slab, no pedestal. "
         "Each person appears once. Do not duplicate the same face. "
         "Natural color. One action only. "
         "No readable text, no signs, no letters, no numbers, no logo, no watermark.",

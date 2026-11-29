@@ -1086,7 +1086,7 @@ def _vorspann_jahr(zeile):
 
 
 def _schluessel_szene(plan):
-    """Die Szene vor dem Schluss. Dort liegt der Moment, nicht der Anfang."""
+    """Der Moment, in dem es knallt. Nicht der ruhige Anfang und nicht der Schluss."""
     bilder = [s for s in plan or []
               if isinstance(s, dict) and s.get("quelle") and s.get("typ") != "clip"]
     if not bilder:
@@ -1095,18 +1095,28 @@ def _schluessel_szene(plan):
         return None
     if len(bilder) == 1:
         return bilder[0]
-    return bilder[-2]
+    mitte = bilder[1:-1] if len(bilder) > 2 else bilder
+    treffer = [s for s in mitte
+               if re.search(r"feuer|kanone|ramm|enter|kampf|schlacht|traf|angriff|prall|sturm",
+                            s.get("text") or "", re.I)]
+    if treffer:
+        return treffer[len(treffer) // 2]
+    return mitte[len(mitte) // 2]
 
 
-def _titel_prompt(text):
+def _titel_prompt(text, thema=""):
     kern = " ".join(re.sub(r"\[[^\]]*\]", " ", text or "").split())
+    lage = " ".join(str(thema or "").split())
     return (
-        "Vertical 9:16 cinematic film still of the single key moment, "
-        "not the beginning and not the aftermath. "
-        "The subject is huge and unmistakable, heroic wide shot, low angle, "
-        "dust in directional light, sharp, photoreal. "
-        "No text, no letters, no numbers, no logo, no watermark. Moment: "
-        + kern[:700]
+        "Vertical 9:16 cinematic poster still, the single most spectacular second of this event. "
+        "Not the quiet opening, not the empty aftermath, not one lonely ship in fog or storm. "
+        "If it is a battle, both sides collide in the same frame, hulls and flags readable, "
+        "cannon smoke, low angle, the clash huge. "
+        "If one person decides the moment, that person is large and inside the action, "
+        "not a face filling the frame. "
+        "Sharp photoreal detail, directional light, dust or smoke in the light. "
+        "No text, no letters, no numbers, no logo, no watermark. Event: "
+        + ((lage + ". ") if lage else "") + kern[:500]
     )
 
 
@@ -1130,7 +1140,9 @@ def _titel_bild(kanal, plan):
         import time as _zeit
         ziel = os.path.join(
             szenen.ordner(kanal), "titel_%s.png" % _zeit.strftime("%H%M%S"))
-        prompt = _titel_prompt(szene.get("text") or (kanal or {}).get("geschichte_thema"))
+        prompt = _titel_prompt(
+            szene.get("text") or "",
+            (kanal or {}).get("geschichte_thema") or "")
         print("[Szenen] Titelbild wird gemalt, eine Schlüsselszene")
         p = bilder.erzeuge(kanal, prompt, ziel, seite=(kanal or {}).get("format") or "9:16")
         if p and os.path.exists(p) and os.path.getsize(p) > 1024:
