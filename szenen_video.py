@@ -4030,8 +4030,8 @@ def _cap_pause(wort):
     return _cap_satzende(w) or w.endswith((",", ";", ":"))
 
 
-def _cap_packen(texte, breite):
-    """Wörter auf höchstens zwei Zeilen. Gibt die Zeilen und wie viele Wörter passten."""
+def _cap_packen(texte, breite, zeilen_max=2):
+    """Wörter auf höchstens zeilen_max Zeilen. Gibt die Zeilen und wie viele Wörter passten."""
     zeilen = [[]]
     used = 0
     for wort in texte:
@@ -4039,7 +4039,7 @@ def _cap_packen(texte, breite):
             zeilen[-1].append(wort)
             used += 1
             continue
-        if len(zeilen) >= 2:
+        if len(zeilen) >= zeilen_max:
             break
         rueck = []
         while len(zeilen[-1]) > 1 and _cap_klebt(zeilen[-1][-1]):
@@ -4053,7 +4053,7 @@ def _cap_packen(texte, breite):
 
 
 def _cap_gruppen(worte, breite):
-    """Eine Karte ist höchstens zwei Zeilen. Komma und Satzende trennen früher."""
+    """Eine Karte ist zwei Zeilen. Ein Rest von höchstens drei Wörtern bleibt dabei."""
     gruppen, i, n = [], 0, len(worte)
     while i < n:
         j = i
@@ -4061,6 +4061,12 @@ def _cap_gruppen(worte, breite):
             texte = [str(worte[k][0]) for k in range(i, j + 1)]
             _zeilen, used = _cap_packen(texte, breite)
             if used < len(texte):
+                ende = j
+                while ende < n and not _cap_satzende(str(worte[ende][0])):
+                    ende += 1
+                ende = ende + 1 if ende < n else n
+                if 0 < ende - j <= 3:
+                    j = ende
                 break
             j += 1
             if _cap_satzende(texte[-1]):
@@ -4079,10 +4085,12 @@ def _cap_gruppen(worte, breite):
 
 def _cap_umbrueche(gruppe, breite):
     texte = [str(w) for w, _a, _e in gruppe]
-    zeilen, _used = _cap_packen(texte, breite)
-    if len(zeilen) < 2:
-        return set()
-    return {len(zeilen[0])}
+    zeilen, _used = _cap_packen(texte, breite, 3)
+    brueche, lauf = set(), 0
+    for z in zeilen[:-1]:
+        lauf += len(z)
+        brueche.add(lauf)
+    return brueche
 
 
 def _cap_zeile(gruppe, aktiv, breite):
@@ -4182,14 +4190,36 @@ def _cap_schaetz(text, s):
     return raus
 
 
+def _cap_skript_auf_zeit(skript, gehoert):
+    """Die Wörter bleiben die des Textes. Die Zeit kommt vom Gehörten."""
+    a0 = float(gehoert[0][1])
+    e1 = float(gehoert[-1][2])
+    if e1 <= a0:
+        e1 = a0 + 0.18 * len(skript)
+    gew = [max(1, len(_cap_nackt(w)) or 1) for w in skript]
+    summe = float(sum(gew)) or 1.0
+    lauf = a0
+    spanne = e1 - a0
+    raus = []
+    for wort, g in zip(skript, gew):
+        d = max(0.08, spanne * g / summe)
+        raus.append((wort, lauf, lauf + d))
+        lauf += d
+    return raus
+
+
 def _cap_worte(s, kanal, arbeit, nummer, text):
+    skript = [w for w in (text or "").split() if w]
     gehoert = _cap_hoer_worte(s, kanal, arbeit, nummer)
-    if gehoert:
-        return gehoert
+    if gehoert and skript:
+        print("[Untertitel] Szene %d nimmt den Text, nicht das Gehörte" % (nummer + 1))
+        return _cap_skript_auf_zeit(skript, gehoert)
     gemessen = _cap_gemessen(s)
-    if gemessen:
+    if gemessen and not skript:
         return gemessen
-    return _cap_schaetz(text, s)
+    if skript:
+        return _cap_schaetz(text, s)
+    return gemessen or []
 
 
 def _ass(plan, ziel, b, h, kanal=None):

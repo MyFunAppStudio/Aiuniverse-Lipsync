@@ -900,7 +900,16 @@ def erzeuge_paket(kanal, eigenes_thema=None):
 # Besetzung bleibt es beim alten Block, damit der Finanzkanal weiter
 # seine Gegenstaende bekommt.
 
-P88_BILD = """DIE SZENEN EINES EREIGNISSES
+P88_BILD = """TON
+Kein Lexikon, kein Schulbuch. Jemand soll bleiben und nicht weiterwischen.
+Der erste Satz ist mitten in der Handlung, mit einem belegten Namen und dem, was diese Person jetzt tut oder riskiert.
+Falsch: Ein Oktobermorgen sollte das Schicksal fuer immer veraendern. Die Liga war gegruendet worden. Dann gab der Oberbefehlshaber das Signal.
+Richtig: Don Juan laesst die Flagge steigen, und die Galeren nehmen Fahrt auf.
+Jede Szene ein fertiger Satz, eine Handlung, ein Punkt. Nie mitten im Satz aufhoeren. Nie das Jahr als eigene Szene.
+Nenne Leute beim Namen, wenn der Name belegt ist. Das Jahr nur einmal, als Wort.
+Keine Floskel: Schicksal, fuer immer, unangefochten. Nichts erfinden.
+
+DIE SZENEN EINES EREIGNISSES
 Bevor du schreibst, denk wie ein Regisseur. Nimm genau so viele Momente,
 wie der Auftrag Szenen verlangt, nicht eine mehr. Eine Dokumentation
 wuerde sie in dieser Reihenfolge zeigen: die Lage davor, der Ausloeser,
@@ -937,6 +946,7 @@ Person. Eine Person wird mit Namen genannt und tut etwas. Sie ist gross genug, d
 Nah. Der Satz ist eine Handlung: Kanonen, Rammen, Entern, Nahkampf. Nah genug, dass man die Handlung sieht, nicht noch einmal die ganze Uebersicht.
 
 Zwei Szenen hintereinander nie dieselbe Einstellung. Keine Person, die nur in der Ecke steht und in die Kamera schaut. Kein Podest, keine Steinplatte, kein Fels. Der Avatar wird nicht ins Standbild gemalt, auch wenn einer ausgewaehlt ist.
+Das Bild zeigt genau das Verb des Satzes und sonst nichts. Gibt er das Signal, geht die Flagge hoch. Stirbt er, stuerzt er oder liegt er, er steht nicht und zeigt mit der Hand. Nur Dinge, die es in diesem Jahr gab. Ein Fernrohr, eine Kanone mit Raedern auf dem Deck, eine Flagge aus einer spaeteren Zeit: weglassen, wenn du es nicht sicher weisst.
 Kein Blut, keine Leichen. Keine Grossaufnahme, die nur ein Gesicht zeigt.
 
 WAS IN DIE BESCHREIBUNG GEHOERT
@@ -1455,7 +1465,7 @@ def _jahrwort(n):
     return kopf + (_bis1000(r) if r else "")
 
 
-def _jahre_im_text(text):
+def _jahre_aus_worten(text):
     """'drei eins zwei' wird dreihundertzwölf. Drei Ziffernwörter hintereinander."""
     teile = (text or "").split()
     raus, i = [], 0
@@ -1482,6 +1492,132 @@ def _jahre_im_text(text):
     return " ".join(raus)
 
 
+def _jahr_sprechen(n):
+    """1571 wird fuenfzehnhunderteinundsiebzig."""
+    if 1100 <= n <= 1999:
+        h, rest = divmod(n, 100)
+        return _bis100(h) + "hundert" + (_bis100(rest) if rest else "")
+    return _jahrwort(n)
+
+
+def _ordinal(n):
+    sonder = {1: "ersten", 3: "dritten", 7: "siebten", 8: "achten"}
+    if n in sonder:
+        return sonder[n]
+    stamm = _bis100(n)
+    if not stamm:
+        return ""
+    if stamm.endswith("ig"):
+        return stamm + "sten"
+    return stamm + "ten"
+
+
+_MONATE = (
+    "januar|februar|märz|maerz|april|mai|juni|juli|august|"
+    "september|oktober|november|dezember"
+)
+
+
+def _daten_im_text(text):
+    """'am 7. Oktober' wird 'am siebten Oktober'."""
+    def tausch(m):
+        vorsilbe = m.group(1) or ""
+        try:
+            tag = int(m.group(2))
+        except ValueError:
+            return m.group(0)
+        if not 1 <= tag <= 31:
+            return m.group(0)
+        wort = _ordinal(tag)
+        if not wort:
+            return m.group(0)
+        return "%s%s %s" % (vorsilbe, wort, m.group(3))
+
+    return _clip_re.sub(
+        r"(?i)\b((?:am|den|vom)\s+)?([0-3]?\d)\.\s*(" + _MONATE + r")\b",
+        tausch, text or "")
+
+
+def _ziffern_im_text(text):
+    """'1571' im gesprochenen Satz wird ein Wort. Hinter einer Klammer bleibt die Ziffer."""
+    roh = text or ""
+    klammer = roh.find("[")
+    kopf, rest = (roh, "") if klammer < 0 else (roh[:klammer], roh[klammer:])
+    kopf = _daten_im_text(kopf)
+
+    def jahr(m):
+        n = int(m.group(1))
+        if not 1000 <= n <= 2099:
+            return m.group(0)
+        return _jahr_sprechen(n) + (m.group(2) or "")
+
+    kopf = _clip_re.sub(r"\b(1[0-9]{3}|20[0-9]{2})([.,;:!?]?)", jahr, kopf)
+    return kopf + rest
+
+
+def _jahre_im_text(text):
+    """Ziffern und 'drei eins zwei' werden ein gesprochenes Wort."""
+    return _ziffern_im_text(_jahre_aus_worten(text))
+
+
+def _gesprochen(text):
+    return _clip_re.sub(r"\[[^\]]*\]", " ", text or "").strip()
+
+
+_DATUM_FUELL = frozenset("am im jahr den der des dem um vom".split())
+_MONAT_WORT = frozenset(
+    "januar februar märz maerz april mai juni juli august "
+    "september oktober november dezember".split())
+
+
+def _datum_rest(text):
+    """Nur ein abgerissenes Datum. 'Oktober 1571.' oder das Jahr allein."""
+    worte = _clip_re.findall(r"[A-Za-zÄÖÜäöüß0-9]+", _gesprochen(text))
+    if not worte or len(worte) > 5:
+        return False
+    for w in worte:
+        wl = w.lower()
+        if wl in _DATUM_FUELL or wl in _MONAT_WORT or w.isdigit() or "hundert" in wl:
+            continue
+        return False
+    return True
+
+
+def _bricht_ab(text):
+    """Der Satz hoert auf einem Artikel oder einem Tagesdatum auf, nicht auf dem Jahr."""
+    roh = _gesprochen(text).rstrip()
+    worte = _clip_re.findall(r"[A-Za-zÄÖÜäöüß0-9]+", roh)
+    if not worte:
+        return False
+    letztes = worte[-1]
+    if letztes.lower() in _HAENGER:
+        return True
+    return letztes.isdigit() and len(letztes) <= 2
+
+
+def _brocken_kleben(paket):
+    """'am 7.' und danach 'Oktober 1571.' werden wieder ein Satz."""
+    if not isinstance(paket, dict):
+        return paket
+    szenen = [s for s in (paket.get("szenen") or []) if isinstance(s, dict)]
+    if len(szenen) < 2:
+        return paket
+    neu = [dict(szenen[0])]
+    geklebt = 0
+    for s in szenen[1:]:
+        if _datum_rest(s.get("text")) or _bricht_ab(neu[-1].get("text")):
+            alt = neu[-1]
+            alt["text"] = (str(alt.get("text") or "").rstrip() + " "
+                           + str(s.get("text") or "").lstrip()).strip()
+            geklebt += 1
+            continue
+        neu.append(dict(s))
+    if geklebt:
+        paket["szenen"] = neu
+        print("[Text] %d abgerissene Szenen an den Satz davor geklebt" % geklebt)
+    return paket
+
+
 def _satz_kaputt(text):
     """True, wenn ein Satz auf einem Artikel endet oder eine Zahl ziffernweise steht."""
     roh = _clip_re.sub(r"\[[^\]]*\]", " ", text or "")
@@ -1502,6 +1638,7 @@ def _sprechtext_heilen(kanal, paket):
     """Abgeschnittene Sätze werden zu Ende geschrieben. Fertige Sätze bleiben."""
     if not isinstance(paket, dict):
         return paket
+    _brocken_kleben(paket)
     szenen = [s for s in (paket.get("szenen") or []) if isinstance(s, dict)]
     for s in szenen:
         alt = " ".join(str(s.get("text") or "").split())
@@ -1684,8 +1821,15 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "Jeder Satz ist fertig und endet mit einem Punkt. "
             "Hoere nie mitten im Satz auf, auch nicht um die Wortzahl zu treffen. "
             "Lieber einen ganzen Satz weniger als 'vor der.' oder 'weil die.'. "
-            "Jahreszahlen als ein Wort: dreihundertzwoelf, nicht drei eins zwei "
-            "und nicht 312. Daten ebenso: achtundzwanzigsten Oktober.\n"
+            "Jahreszahlen als ein Wort: fuenfzehnhunderteinundsiebzig, nicht 1571 "
+            "und nicht drei eins zwei. Daten ebenso: siebten Oktober.\n"
+            "TON: Kein Lexikon und kein Schulbuch. Der erste Satz ist mitten in der Handlung, "
+            "mit einem belegten Namen und dem, was diese Person jetzt tut. "
+            "Nicht: Ein Morgen sollte das Schicksal fuer immer veraendern. "
+            "Nicht: war gegruendet worden. Nicht: der Oberbefehlshaber. "
+            "Jede Szene ist ein fertiger Satz und eine Handlung. "
+            "Das Jahr nur einmal, am Anfang, als Wort. Nicht als eigene Szene. "
+            "Keine Floskel: Schicksal, fuer immer, unangefochten. Nichts erfinden.\n"
             "WAS ERZAEHLT WIRD: Jede neue Geschichte gleich, egal welches Thema. "
             "Erst der Start, dort wo sie losgeht, mit Jahr und Ort. "
             "Dann der Ablauf in der echten Reihenfolge, ohne zurueckzuspringen. "
@@ -1697,7 +1841,12 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "Nie zweimal hintereinander dieselbe Totale. "
             "Keine Frau und kein Mann in der Ecke, keine Steinplatte. "
             "Dieselbe Person nur einmal im Bild.\n"
-            "BILD: 400 bis 700 Zeichen. Nur das Ereignis. Kein Avatar im Standbild.\n"
+            "BILD: 400 bis 700 Zeichen. Das Bild zeigt genau das Verb des Satzes. "
+            "Gibt er das Signal, geht die Flagge hoch, nicht Maenner an Tauen. "
+            "Stirbt er, stuerzt er. Er steht nicht und zeigt mit der Hand. "
+            "Nichts ins Bild, was der Satz nicht sagt. "
+            "Kein Fernrohr, keine Kanone mit Raedern, keine spaetere Flagge, "
+            "wenn du das nicht sicher weisst. Kein Blut, keine Leichen. Kein Avatar im Standbild.\n"
             % (gesamt, szenen, worte, je, sek, fuellen))
         print("[Text] %d Szenen, zusammen %.0f Sekunden, etwa %d Woerter"
               % (szenen, gesamt, worte))
@@ -1759,6 +1908,10 @@ def _lage_satz(kanal):
         "Material und Form des Gegenstands, das Merkmal an dem man die Sache erkennt, "
         "Kleidung der Zeit und der Seite. Keine moderne Uniform, keine Flagge aus einer spaeteren Zeit. "
         "Ein Detail, das du nicht sicher weisst, laesst du weg. "
+        "Das Bild zeigt genau das Verb des Satzes. Signal heisst die Flagge geht hoch. "
+        "Sterben heisst er stuerzt, er steht nicht und zeigt. "
+        "Kein Fernrohr, keine Kanone mit Raedern, kein Blut, keine Leiche, "
+        "wenn der Satz das nicht sagt. "
         "Zwei Szenen hintereinander nie dieselbe Einstellung. "
         "Dieselbe Person nur einmal. Keine Grossaufnahme, die nur ein Gesicht zeigt. "
         "Ignoriere jede aeltere Anweisung, die jede Szene weit zeigt oder unten links eine Person verlangt."

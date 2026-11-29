@@ -541,7 +541,11 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz=""):
         _kamera_satz(art)
         + "No person standing in a corner, no woman or man on a stone slab, no pedestal. "
         "Each person appears once. Do not duplicate the same face. "
-        "Render exactly the action, objects, materials and clothing named below. "
+        "Render exactly the verb of the sentence and nothing else. "
+        "If he gives a signal, the flag goes up. If he dies, he is falling or down, "
+        "not standing and pointing. "
+        "Do not invent a telescope, a wheeled cannon, blood, a corpse, "
+        "or any object the sentence does not name. "
         "Period-accurate. No modern uniform, no flag from a later century, no identical crowd. "
         "Natural color. One action only. "
         "No readable text, no signs, no letters, no numbers, no logo, no watermark.",
