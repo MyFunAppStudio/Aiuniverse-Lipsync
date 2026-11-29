@@ -1023,8 +1023,8 @@ function tDiesesVideo(){
       [["9:16","9:16"],["4:5","4:5"],["1:1","1:1"],["16:9","16:9"]]))
    +reihe("Auflösung",knoepfe("aufloesung",w.auf,[["480","480"],["768","768"]]),
       "480 reicht fürs Handy. 768 ist schärfer. Grok bekommt dafür 720.")
-   +reihe("Sprache",sprachenHaken(),"Bis zu drei: Deutsch, Englisch, Spanisch. Dieselben Bilder.")
-   +sprachenExtra()
+   +reihe("Sprache",sprachenJetzt().map(sprachName).join(", "),
+      "Wählst du unter Einstellungen, bei Video und Ton. Die Stimme dazu bei den Stimmen.")
    +'<div class="r"><div><div class="lb">Wer redet</div>'
    +'<div class="hint">'+(an.length&&sp.length
       ?"Beides an ist richtig. Avatare reden in einer Szene nacheinander, Grok spricht. Eine Szene nur mit dem Sprecher-Namen hat niemand im Bild, fal.ai spricht."
@@ -1175,6 +1175,11 @@ function tVideo(){
   /* "Bilder pro Minute" und "Serie: Teile" sind raus: die Zahl der Szenen
      ergibt sich aus Laenge und Satzlaenge, und Serien schneidet das
      Drehbuch selbst. */
+  o+='<div class="karte p"><h2 class="kt">Sprachen</h2>'
+   +'<div class="hinw" style="padding:0 0 8px">Bis zu drei gleichzeitig. Dieselben Bilder, '
+   +'eigener Text je Szene, eigene Stimme. Selber eintippen geht nicht: Stimme und Untertitel '
+   +'brauchen eine echte Sprache aus der Liste.</div>'
+   +sprachenHaken()+'</div>';
   o+='<div class="karte">'
    +reihe("Bewegung im Bild",schalter("bewegung_an",S.einst.bewegung_an!==false),"aus = Standbilder stehen still, nur echte Clips bewegen sich")
    +reihe("Stärke",knoepfe("bewegung_staerke",S.einst.bewegung_staerke||"sanft",[["sanft","sanft"],["mittel","mittel"],["stark","stark"]]),"sanft ist ruhig, mittel sieht man")
@@ -2306,6 +2311,7 @@ function tSzenen(){
   else o+='<div style="display:flex;gap:7px;margin:-2px 0 10px">'
    +'<button class="knopf" onclick="ladeSzenen()">Neu laden</button>'
    +'<button class="knopf" onclick="fragAlleSzenenWeg('+li.length+')">Alle Szenen löschen</button></div>';
+  o+=titelFremd();
   li.forEach(function(s,i){
     var vor=(s.typ==="clip")
       ? '<video class="bildchen" controls preload="metadata" playsinline src="/eigen/'+encodeURIComponent(s.datei)+'?k='+S.kanal+'"></video>'
@@ -2434,6 +2440,7 @@ function stimmenKarte(){
              +'onclick="stimmProbe(\''+h(aktiv)+'\',this)">▶</button>':'')
      +'</div></div>';
   }
+  o+=stimmenFremd(li);
   o+=reihe("Grundstimmung",knoepfeStimmung(stimmungName(S.einst.stimme_energie)),
            "wie lebendig gesprochen wird — gilt für alle Stimmen")
    +'<button class="knopf or" style="width:100%;margin:9px 0 7px" onclick="stimmenHolen(this,\'fal\')">'
@@ -3222,50 +3229,58 @@ function artSetzen(n){
 }
 
 var SPRACHEN=[["de","Deutsch"],["en","Englisch"],["es","Spanisch"],["fr","Französisch"],["it","Italienisch"]];
-var SPRACH_WAHL=[["de","Deutsch"],["en","Englisch"],["es","Spanisch"]];
-function sprachName(c){for(var i=0;i<SPRACHEN.length;i++)if(SPRACHEN[i][0]===c)return SPRACHEN[i][1];return c||"—"}
+var SPRACH_WAHL=[["de","Deutsch"],["en","Englisch"],["es","Spanisch"],["pt","Portugiesisch"],
+ ["fr","Französisch"],["it","Italienisch"],["pl","Polnisch"],["tr","Türkisch"],
+ ["nl","Niederländisch"],["ar","Arabisch"],["hi","Hindi"],["id","Indonesisch"]];
+function sprachName(c){for(var i=0;i<SPRACH_WAHL.length;i++)if(SPRACH_WAHL[i][0]===c)return SPRACH_WAHL[i][1];
+ for(var j=0;j<SPRACHEN.length;j++)if(SPRACHEN[j][0]===c)return SPRACHEN[j][1];return c||"—"}
 function sprachenJetzt(){
-  var erlaubt={de:1,en:1,es:1};
+  var erlaubt={};
+  SPRACH_WAHL.forEach(function(s){erlaubt[s[0]]=1});
   var cur=((S.einst&&S.einst.sprachen)||["de"]).filter(function(x){return erlaubt[x]});
   if(!cur.length)cur=["de"];
-  return ["de","en","es"].filter(function(x){return cur.indexOf(x)>=0});
+  return SPRACH_WAHL.map(function(s){return s[0]}).filter(function(x){return cur.indexOf(x)>=0});
 }
 function sprachenKlick(code,an){
   var cur=sprachenJetzt();
-  if(an){if(cur.indexOf(code)<0)cur.push(code)}
-  else cur=cur.filter(function(x){return x!==code});
-  cur=["de","en","es"].filter(function(x){return cur.indexOf(x)>=0});
-  if(!cur.length){melde("Mindestens eine Sprache.");return}
+  if(an){
+    if(cur.indexOf(code)<0&&cur.length>=3){melde("Höchstens drei gleichzeitig.");zeichne();return}
+    if(cur.indexOf(code)<0)cur.push(code);
+  }else cur=cur.filter(function(x){return x!==code});
+  cur=SPRACH_WAHL.map(function(s){return s[0]}).filter(function(x){return cur.indexOf(x)>=0});
+  if(!cur.length){melde("Mindestens eine Sprache.");zeichne();return}
   S.einst.sprachen=cur; S.ok=false;
   setzViele({sprachen:cur});
 }
 function sprachenHaken(){
   var cur=sprachenJetzt();
-  return SPRACH_WAHL.map(function(s){
-    return '<label class="hak" style="display:inline-flex;margin:0 12px 0 0"><input type="checkbox"'
+  return '<div style="display:flex;flex-wrap:wrap;gap:8px 14px">'+SPRACH_WAHL.map(function(s){
+    return '<label class="hak" style="display:inline-flex;margin:0"><input type="checkbox"'
       +(cur.indexOf(s[0])>=0?" checked":"")
       +' onchange="sprachenKlick(\''+s[0]+'\',this.checked)"> '+s[1]+'</label>';
-  }).join("");
+  }).join("")+'</div>';
 }
-function sprachenExtra(){
-  var cur=sprachenJetzt(), haupt=cur[0];
-  var extra=cur.filter(function(x){return x!==haupt});
+function stimmenFremd(li){
+  var cur=sprachenJetzt(), extra=cur.slice(1), o="";
   if(!extra.length)return "";
-  var li=stimmenListe();
-  var o='<div class="hinw" style="padding:0 0 8px">'+sprachName(haupt)+' ist die Vorlage. '
-    +'Die anderen Sprachen sprechen denselben Film mit eigenem Text.</div>';
+  li=li||[];
   extra.forEach(function(code){
-    var name=sprachName(code);
-    var titel=(S.einst["geschichte_vorspann_"+code]||"");
     var sid=(S.einst["stimme_"+code]||"");
-    o+='<div class="szz"><span class="szh">Überschrift '+name+', mit | zwischen Name und Jahr</span>'
-     +'<input type="text" class="breit" value="'+h(titel)+'" placeholder="Thermopylae | 480 BC" '
-     +'onchange="setz(\'geschichte_vorspann_'+code+'\',this.value)"></div>'
-     +'<div class="szz"><span class="szh">Stimme '+name+'</span>'
+    o+='<div class="szz"><span class="szh">Stimme '+sprachName(code)+'</span>'
      +'<select onchange="setz(\'stimme_'+code+'\',this.value)">'
      +'<option value="">Kanalstimme</option>'
      +li.map(function(e){return '<option value="'+h(e.id)+'"'+(e.id===sid?" selected":"")+'>'+h(e.name)+'</option>'}).join("")
      +'</select></div>';
+  });
+  return o;
+}
+function titelFremd(){
+  var cur=sprachenJetzt(), extra=cur.slice(1), o="";
+  extra.forEach(function(code){
+    var titel=(S.einst["geschichte_vorspann_"+code]||"");
+    o+='<div class="szz"><span class="szh">Überschrift '+sprachName(code)+', mit | zwischen Name und Jahr</span>'
+     +'<input type="text" class="breit" value="'+h(titel)+'" placeholder="Thermopylae | 480 BC" '
+     +'onchange="setz(\'geschichte_vorspann_'+code+'\',this.value)"></div>';
   });
   return o;
 }

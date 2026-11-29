@@ -174,7 +174,9 @@ def erzeuge_paket(kanal, eigenes_thema=None):
     _codes = kanal.get("sprachen") or ["de"]
     _code = str(_codes[0] if isinstance(_codes, list) and _codes else "de")
     _sprache = {"de": "Deutsch", "en": "Englisch", "es": "Spanisch",
-                "fr": "Franzoesisch", "it": "Italienisch"}.get(_code, _code)
+                "pt": "Portugiesisch", "fr": "Franzoesisch", "it": "Italienisch",
+                "pl": "Polnisch", "tr": "Tuerkisch", "nl": "Niederlaendisch",
+                "ar": "Arabisch", "hi": "Hindi", "id": "Indonesisch"}.get(_code, _code)
     prompt = f"""{lade_prompt(kanal)}
 
 REGELN:

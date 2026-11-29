@@ -248,7 +248,10 @@ def _sz_weitere(kanal, daten, ordner, titel):
     if not isinstance(sp, list):
         return
     haupt = str(sp[0] or "de")
-    namen = {"en": "Englisch", "es": "Spanisch"}
+    namen = {"en": "Englisch", "es": "Spanisch", "pt": "Portugiesisch",
+             "fr": "Franzoesisch", "it": "Italienisch", "pl": "Polnisch",
+             "tr": "Tuerkisch", "nl": "Niederlaendisch", "ar": "Arabisch",
+             "hi": "Hindi", "id": "Indonesisch"}
     for code in sp:
         if code == haupt or code not in namen:
             continue

@@ -31,6 +31,7 @@ FIGUR_BEW_NAMEN = [a[0] for a in FIGUR_BEWEGUNGEN]
 FELDER = ["text", "gesprochen", "untertitel", "sekunden", "bewegung", "figur",
           "ki_animation", "musik", "passen", "stimmung", "pose", "platz",
           "figur_groesse", "figur_bewegung"]
+ZUSATZ_SPRACHEN = ("en", "es", "pt", "fr", "it", "pl", "tr", "nl", "ar", "hi", "id")
 
 
 def _key(kanal):
@@ -212,7 +213,7 @@ def aendern(kanal, sid, feld, wert):
         except Exception:
             d["szenen"][i]["sekunden"] = 0
             d["szenen"][i]["laenge_fest"] = False
-    elif feld in ("text_en", "text_es"):
+    elif len(feld) == 7 and feld.startswith("text_") and feld[5:] in ZUSATZ_SPRACHEN:
         d["szenen"][i][feld] = str(wert or "")
     elif feld == "fest":
         d["szenen"][i]["fest"] = wert is True or str(wert).strip().lower() in ("1", "true", "ja", "on")
@@ -944,8 +945,8 @@ def fuer_anzeige(kanal):
     roh = {s["id"]: s for s in laden(kanal)["szenen"]}
     for s in d["szenen"]:
         s["bild"] = (roh.get(s["id"]) or {}).get("bild", "")
-        s["text_en"] = (roh.get(s["id"]) or {}).get("text_en", "")
-        s["text_es"] = (roh.get(s["id"]) or {}).get("text_es", "")
+        for code in ZUSATZ_SPRACHEN:
+            s["text_" + code] = (roh.get(s["id"]) or {}).get("text_" + code, "")
     return d
 
 
