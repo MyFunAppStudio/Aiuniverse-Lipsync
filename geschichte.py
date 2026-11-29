@@ -274,6 +274,7 @@ def aufbauen(kanal, text, melde=None):
     # alte Szenen weg, damit nichts durcheinander geht
     d = szenen.laden(kanal)
     d["szenen"] = []
+    d["titelbild"] = ""
     szenen.speichern(kanal, d)
 
     gemacht, fehlend = 0, 0

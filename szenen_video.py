@@ -1049,35 +1049,91 @@ def _vorspann_zeilen(kanal):
     return zeilen[:3]
 
 
-def _vorspann_stueck(kanal, plan, arbeit, b, h, fps):
-    """Zwei Sekunden vom ersten Bild, Schrift in der Mitte, keine Stimme."""
-    zeilen = _vorspann_zeilen(kanal)
-    if not zeilen or not plan:
-        print("[Szenen] Vorspann ausgelassen, kein Titel")
+def _vorspann_jahr(zeile):
+    z = str(zeile or "").strip()
+    return bool(re.search(r"\d", z)) and len(z) <= 18
+
+
+def _schluessel_szene(plan):
+    """Die Szene vor dem Schluss. Dort liegt der Moment, nicht der Anfang."""
+    bilder = [s for s in plan or []
+              if isinstance(s, dict) and s.get("quelle") and s.get("typ") != "clip"]
+    if not bilder:
+        bilder = [s for s in plan or [] if isinstance(s, dict) and s.get("quelle")]
+    if not bilder:
         return None
-    quelle = plan[0].get("quelle")
-    if not quelle or not os.path.exists(str(quelle)):
-        print("[Szenen] Vorspann ausgelassen, erstes Bild fehlt")
+    if len(bilder) == 1:
+        return bilder[0]
+    return bilder[-2]
+
+
+def _titel_prompt(text):
+    kern = " ".join(re.sub(r"\[[^\]]*\]", " ", text or "").split())
+    return (
+        "Vertical 9:16 cinematic film still of the single key moment, "
+        "not the beginning and not the aftermath. "
+        "The subject is huge and unmistakable, heroic wide shot, low angle, "
+        "dust in directional light, sharp, photoreal. "
+        "No text, no letters, no numbers, no logo, no watermark. Moment: "
+        + kern[:700]
+    )
+
+
+def _titel_bild(kanal, plan):
+    """Eigenes Bild der Schlüsselszene. Einmal malen, dann wiederverwenden."""
+    try:
+        d = szenen.laden(kanal)
+        gespeichert = str(d.get("titelbild") or "")
+        if gespeichert:
+            pf = szenen.datei_pfad(kanal, gespeichert)
+            if os.path.exists(pf) and os.path.getsize(pf) > 1024:
+                return pf
+    except Exception as e:
+        print("[Szenen] Titelbild nicht lesbar: %s" % str(e)[:120])
+        d = {}
+    szene = _schluessel_szene(plan)
+    if not szene:
         return None
-    bild = quelle
-    if str(quelle).lower().endswith((".mp4", ".mov", ".m4v", ".webm", ".mkv")):
-        stand = arbeit / "vorspann_bild.png"
-        if _lauf(["ffmpeg", "-y", "-loglevel", "error", "-i", str(quelle),
-                  "-frames:v", "1", str(stand)]).returncode != 0:
-            return None
-        bild = stand
-    roh = arbeit / "vorspann_roh.mp4"
-    if not _stueck_bild(bild, roh, "aus", 0, 2.0, b, h, fps, "fuellen"):
-        print("[Szenen] Vorspann-Bild ging nicht")
-        return None
-    textpfad = arbeit / "vorspann.ass"
-    schrift, ordner = _cap_schrift()
-    lang = max(len(z) for z in zeilen)
-    fs = int((int(b) * 0.82) / max(1.0, lang * 0.62))
-    fs = max(36, min(fs, int(int(h) * 0.05)))
-    rand = max(4, int(fs * 0.07))
-    zeile = "\\N".join(
-        z.replace("\\", "").replace("{", "(").replace("}", ")") for z in zeilen)
+    try:
+        import bilder
+        import time as _zeit
+        ziel = os.path.join(
+            szenen.ordner(kanal), "titel_%s.png" % _zeit.strftime("%H%M%S"))
+        prompt = _titel_prompt(szene.get("text") or (kanal or {}).get("geschichte_thema"))
+        print("[Szenen] Titelbild wird gemalt, eine Schlüsselszene")
+        p = bilder.erzeuge(kanal, prompt, ziel, seite=(kanal or {}).get("format") or "9:16")
+        if p and os.path.exists(p) and os.path.getsize(p) > 1024:
+            d = szenen.laden(kanal)
+            d["titelbild"] = os.path.basename(p)
+            szenen.speichern(kanal, d)
+            return p
+    except Exception as e:
+        print("[Szenen] Titelbild nicht gemalt: %s" % str(e)[:160])
+    quelle = szene.get("quelle")
+    if quelle and os.path.exists(str(quelle)):
+        print("[Szenen] Titelbild: Schlüsselszene aus dem Film, ohne neues Bild")
+        return quelle
+    return None
+
+
+def _vorspann_ass(pfad, zeilen, b, h):
+    """Plakatschrift. Name groß und weiß, Jahr kleiner und gold, dazwischen ein Strich."""
+    schrift, _ordner = _cap_schrift("karte")
+    namen, jahr = list(zeilen), ""
+    if len(zeilen) > 1 and _vorspann_jahr(zeilen[-1]):
+        namen, jahr = zeilen[:-1], zeilen[-1]
+    namen = [z.upper() for z in namen]
+    lang = max([len(z) for z in namen] or [1])
+    fs = int((int(b) * 0.86) / max(1.0, lang * 0.30))
+    fs = max(64, min(fs, int(int(h) * 0.105)))
+    jf = max(36, int(fs * 0.40))
+    rand = max(4, int(fs * 0.055))
+    jrand = max(3, int(jf * 0.08))
+    abstand = int(fs * 1.02)
+    block = abstand * max(0, len(namen) - 1) + fs
+    if jahr:
+        block += int(jf * 1.6)
+    y = int(h * 0.50) - block // 2
     kopf = (
         "[Script Info]\nScriptType: v4.00+\nWrapStyle: 2\n"
         "ScaledBorderAndShadow: yes\nPlayResX: %d\nPlayResY: %d\n\n"
@@ -1087,16 +1143,57 @@ def _vorspann_stueck(kanal, plan, arbeit, b, h, fps):
         "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
         "Style: TT,%s,%d,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,"
-        "-1,0,0,0,100,100,0,0,1,%d,2,5,80,80,0,1\n\n"
+        "-1,0,0,0,100,100,1,0,1,%d,2,5,40,40,0,1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
-        "Dialogue: 0,0:00:00.00,0:00:02.00,TT,,0,0,0,,{\\an5}%s\n"
-        % (int(b), int(h), schrift, fs, rand, zeile))
-    with open(textpfad, "w", encoding="utf-8") as f:
-        f.write(kopf)
+        % (int(b), int(h), schrift, fs, rand))
+    zeilen_ass = [kopf]
+    for i, z in enumerate(namen):
+        sicher = z.replace("\\", "").replace("{", "(").replace("}", ")")
+        zeilen_ass.append(
+            "Dialogue: 0,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
+            "{\\an5\\pos(%d,%d)}%s\n" % (int(b) // 2, y + i * abstand, sicher))
+    if jahr:
+        yy = y + max(0, len(namen) - 1) * abstand + int(fs * 0.72)
+        sicher = jahr.replace("\\", "").replace("{", "(").replace("}", ")")
+        zeilen_ass.append(
+            "Dialogue: 0,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
+            "{\\an5\\pos(%d,%d)\\fs%d\\c&H0018C5F5&\\bord0\\fsp-6}————————\n"
+            % (int(b) // 2, yy, max(28, jf // 2)))
+        zeilen_ass.append(
+            "Dialogue: 0,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
+            "{\\an5\\pos(%d,%d)\\fs%d\\c&H0018C5F5&\\bord%d\\fsp6}%s\n"
+            % (int(b) // 2, yy + int(jf * 0.85), jf, jrand, sicher))
+    with open(pfad, "w", encoding="utf-8") as f:
+        f.write("".join(zeilen_ass))
+
+
+def _vorspann_stueck(kanal, plan, arbeit, b, h, fps):
+    """Zwei Sekunden, eigenes Bild der Schlüsselszene, keine Stimme."""
+    zeilen = _vorspann_zeilen(kanal)
+    if not zeilen or not plan:
+        print("[Szenen] Vorspann ausgelassen, kein Titel")
+        return None
+    quelle = _titel_bild(kanal, plan)
+    if not quelle or not os.path.exists(str(quelle)):
+        print("[Szenen] Vorspann ausgelassen, kein Titelbild")
+        return None
+    bild = quelle
+    if str(quelle).lower().endswith((".mp4", ".mov", ".m4v", ".webm", ".mkv")):
+        stand = arbeit / "vorspann_bild.png"
+        if _lauf(["ffmpeg", "-y", "-loglevel", "error", "-i", str(quelle),
+                  "-frames:v", "1", str(stand)]).returncode != 0:
+            return None
+        bild = stand
+    roh = arbeit / "vorspann_roh.mp4"
+    if not _stueck_bild(bild, roh, "rein", 0, 2.0, b, h, fps, "fuellen", None, "mittel"):
+        print("[Szenen] Vorspann-Bild ging nicht")
+        return None
+    textpfad = arbeit / "vorspann.ass"
+    _vorspann_ass(textpfad, zeilen, b, h)
     ziel = arbeit / "vorspann.mp4"
     r = _lauf(["ffmpeg", "-y", "-loglevel", "error", "-i", str(roh),
-               "-vf", _cap_ass_filter("", textpfad, ""),
+               "-vf", "vignette=angle=PI/5," + _cap_ass_filter("", textpfad, ""),
                "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
                "-pix_fmt", "yuv420p", "-an", str(ziel)])
     if r.returncode != 0 or not ziel.exists():
