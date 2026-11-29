@@ -1012,20 +1012,41 @@ def _p52_abspann(kanal, arbeit, b, h, fps):
     return None, 0.0, None
 
 
+def _vorspann_brechen(text, breite=16):
+    """Lange Ueberschrift in kurze Zeilen, sonst laeuft sie aus dem Bild."""
+    zeilen, akt = [], ""
+    for w in text.split():
+        probe = (akt + " " + w).strip()
+        if akt and len(probe) > breite:
+            zeilen.append(akt)
+            akt = w
+        else:
+            akt = probe
+    if akt:
+        zeilen.append(akt)
+    return zeilen
+
+
 def _vorspann_zeilen(kanal):
-    """Zwei Zeilen fuer die Karte davor. Name, dann das Jahr."""
+    """Kurze Zeilen. Name, darunter das Jahr. Nichts laenger als das Bild."""
     roh = str((kanal or {}).get("geschichte_vorspann") or "")
     roh = roh.replace("\\n", "\n").replace("|", "\n")
-    zeilen = []
+    roh_zeilen = []
     for z in roh.splitlines():
         z = " ".join(z.replace("%", "").split()).strip(" .")
         if z:
-            zeilen.append(z[:48])
-    if not zeilen:
+            roh_zeilen.append(z)
+    if not roh_zeilen:
         thema = " ".join(str((kanal or {}).get("geschichte_thema") or "").replace("%", "").split())
         if thema:
-            zeilen = [thema[:48]]
-    return zeilen[:2]
+            roh_zeilen = [thema]
+    zeilen = []
+    for z in roh_zeilen:
+        if len(z) <= 16:
+            zeilen.append(z)
+        else:
+            zeilen.extend(_vorspann_brechen(z, 16))
+    return zeilen[:3]
 
 
 def _vorspann_stueck(kanal, plan, arbeit, b, h, fps):
@@ -1051,7 +1072,9 @@ def _vorspann_stueck(kanal, plan, arbeit, b, h, fps):
         return None
     textpfad = arbeit / "vorspann.ass"
     schrift, ordner = _cap_schrift()
-    fs = max(64, int(int(h) * 0.062))
+    lang = max(len(z) for z in zeilen)
+    fs = int((int(b) * 0.82) / max(1.0, lang * 0.62))
+    fs = max(36, min(fs, int(int(h) * 0.05)))
     rand = max(4, int(fs * 0.07))
     zeile = "\\N".join(
         z.replace("\\", "").replace("{", "(").replace("}", ")") for z in zeilen)

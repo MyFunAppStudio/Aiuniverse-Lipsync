@@ -184,8 +184,9 @@ Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT 
 
 Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700 Zeichen und beschreibt nur das Ereignis dieser Szene. Weit genug, keine Grossaufnahme eines Gesichts, keine Person, die nur in der Ecke steht. Keine Steinplatte, kein Podest. Dieselbe Person nur einmal. Beispiel: 'Das Luftschiff Hindenburg im Landeanflug ueber dem Flugplatz von Lakehurst, Abendlicht, das Anlegemast voraus, die Huelle silbern, am Boden warten Arbeiter in Jacken der dreissiger Jahre an den Tauen, weit genug dass Schiff und Platz beide zu sehen sind.' Kein Blut, keine Leichen.\n\nBEWEGUNG: Ein kurzer Satz, was sich in der Szene bewegt. Nicht eine Frau, die mit den Haenden zeigt. Nicht die Kamera.
 
-TITEL: Das Feld titel ist die Ueberschrift auf dem ersten Bild, zwei Sekunden, ohne Stimme. Zwei Zeilen, getrennt durch einen Zeilenumbruch. Zeile 1 der kurze Name des Ereignisses. Zeile 2 nur das Jahr in Ziffern, zum Beispiel 1492. Kein Satz, kein Punkt, keine Frage.
+TITEL: Das Feld titel ist die Ueberschrift auf dem ersten Bild, zwei Sekunden, ohne Stimme. Zwei Zeilen, getrennt durch einen Zeilenumbruch. Zeile 1 hoechstens drei kurze Worte, zum Beispiel Mount Everest. Zeile 2 nur das Jahr in Ziffern, zum Beispiel 1953. Kein Satz, kein Punkt, keine Frage.
 LETZTE SZENE: Der letzte gesprochene Satz nennt das Resultat, wie es ausgegangen ist und was daraus wurde. Ein fertiger Satz, ein Punkt. Keine Frage, nichts offen lassen.
+BILD: Man muss die Sache selbst sehen, worum das Video geht. Beim Mount Everest den Berg, die Pyramide, weit, nicht nur zwei Leute vor irgendeinem Gipfel. Beim Schiff das Schiff. Beim Luftschiff das Luftschiff. Leute duerfen im Bild sein, aber die Sache muss gross und erkennbar sein. Szene 1 zeigt sie am deutlichsten.
 
 Antworte NUR mit JSON, ohne Erklaerung, ohne Markdown.
 Teile die Geschichte in {anzahl_bilder} SZENEN. Jede Szene hat ihren eigenen
@@ -1676,6 +1677,8 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "Bei der Hindenburg erst der Brand in einem Satz, dann Start, Flug, "
             "Landeanflug, Taue, erst dann die Flamme. "
             "Das Bild ist nur das Ereignis, weit genug, keine Grossaufnahme. "
+            "Man muss die Sache selbst sehen: den Berg, das Schiff, das Luftschiff, "
+            "gross und erkennbar, nicht nur Leute davor. Szene 1 zeigt sie am deutlichsten. "
             "Keine Frau und kein Mann in der Ecke, keine Steinplatte. "
             "Dieselbe Person nur einmal im Bild.\n"
             "BILD: 400 bis 700 Zeichen. Nur das Ereignis. Kein Avatar im Standbild.\n"
