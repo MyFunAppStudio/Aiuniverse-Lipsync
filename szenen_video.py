@@ -656,6 +656,26 @@ def _regie_trennen(text):
     return rest, anweisung
 
 
+def _sprech_aus(s, kanal):
+    """Weitere Sprache nimmt ihren eigenen Text. Sonst den normalen."""
+    code = str((kanal or {}).get("_bau_sprache") or "").strip()
+    sp = (kanal or {}).get("sprachen") or ["de"]
+    haupt = str(sp[0]) if isinstance(sp, list) and sp else "de"
+    if code and code != haupt:
+        fremd = str((s or {}).get("text_" + code) or "").strip()
+        if fremd:
+            return fremd
+        print("[Sprache] Szene ohne Text fuer %s, nehme die Hauptsprache" % code)
+    return (s or {}).get("text") or ""
+
+
+def _fremd_stimme(kanal):
+    code = str((kanal or {}).get("_bau_sprache") or "").strip()
+    if not code:
+        return ""
+    return str((kanal or {}).get("stimme_" + code) or "").strip()
+
+
 def plan_bauen(kanal, ordner):
     """Pro Szene: Stimme erzeugen, Dauer messen, Startzeit festlegen."""
     import medien
@@ -678,7 +698,7 @@ def plan_bauen(kanal, ordner):
         if not os.path.exists(quelle):
             print("[Szenen] uebersprungen, Datei fehlt: %s" % s["datei"])
             continue
-        text, regie = _regie_trennen(s["text"])
+        text, regie = _regie_trennen(_sprech_aus(s, kanal))
         ton, dauer, teile_info = None, 0.0, []
         grok_behaelt = False
         try:
@@ -701,6 +721,9 @@ def plan_bauen(kanal, ordner):
                 k2["stimme_energie"] = szenen.ENERGIE[s["stimmung"]]
             figur_name = _r7_sprecher(kanal, s)
             eigene = _stimme_fuer(kanal, figur_name) or _gewaehlte_sprecherstimme(kanal)
+            fremd = _fremd_stimme(kanal)
+            if fremd:
+                eigene = fremd
 
             def _sprich(wort, stimme, wohin):
                 try:
@@ -1029,7 +1052,13 @@ def _vorspann_brechen(text, breite=16):
 
 def _vorspann_zeilen(kanal):
     """Kurze Zeilen. Name, darunter das Jahr. Nichts laenger als das Bild."""
-    roh = str((kanal or {}).get("geschichte_vorspann") or "")
+    code = str((kanal or {}).get("_bau_sprache") or "").strip()
+    sp = (kanal or {}).get("sprachen") or ["de"]
+    haupt = str(sp[0]) if isinstance(sp, list) and sp else "de"
+    if code and code != haupt:
+        roh = str((kanal or {}).get("geschichte_vorspann_" + code) or "")
+    else:
+        roh = str((kanal or {}).get("geschichte_vorspann") or "")
     roh = roh.replace("\\n", "\n").replace("|", "\n")
     roh_zeilen = []
     for z in roh.splitlines():
@@ -1037,6 +1066,9 @@ def _vorspann_zeilen(kanal):
         if z:
             roh_zeilen.append(z)
     if not roh_zeilen:
+        if code and code != haupt:
+            print("[Szenen] Vorspann %s ohne Ueberschrift" % code)
+            return []
         thema = " ".join(str((kanal or {}).get("geschichte_thema") or "").replace("%", "").split())
         if thema:
             roh_zeilen = [thema]
@@ -1218,7 +1250,10 @@ def baue(kanal, ziel_pfad, ordner=None):
         return None
     gesamt = sum(s["dauer"] for s in plan)
     print("[Szenen] %d Szenen, zusammen %.1f Sekunden" % (len(plan), gesamt))
-    plan = _ki_animieren(kanal, plan, arbeit)
+    if (kanal or {}).get("_bau_sprache"):
+        print("[Szenen] Weitere Sprache, Bilder bleiben, keine neue Animation")
+    else:
+        plan = _ki_animieren(kanal, plan, arbeit)
 
     # 1. Videostuecke. Lange Bilder werden in mehrere Einstellungen geteilt,
     #    damit das Schnitttempo stimmt.
@@ -3810,12 +3845,13 @@ def _hoeren(s, kanal, arbeit, nummer):
         url = animation.m18_hochladen(str(ton), key)
         if not url:
             return None
-        sprache = ""
-        sp = (kanal or {}).get("sprachen") or []
-        if isinstance(sp, list) and sp:
-            sprache = str(sp[0] or "")
-        elif isinstance(sp, str):
-            sprache = sp
+        sprache = str((kanal or {}).get("_bau_sprache") or "").strip()
+        if not sprache:
+            sp = (kanal or {}).get("sprachen") or []
+            if isinstance(sp, list) and sp:
+                sprache = str(sp[0] or "")
+            elif isinstance(sp, str):
+                sprache = sp
         daten = {"audio_url": url, "task": "transcribe", "chunk_level": "word",
                  "version": "3"}
         if sprache and len(sprache) <= 5:

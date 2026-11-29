@@ -1023,7 +1023,8 @@ function tDiesesVideo(){
       [["9:16","9:16"],["4:5","4:5"],["1:1","1:1"],["16:9","16:9"]]))
    +reihe("Auflösung",knoepfe("aufloesung",w.auf,[["480","480"],["768","768"]]),
       "480 reicht fürs Handy. 768 ist schärfer. Grok bekommt dafür 720.")
-   +reihe("Sprache",wahl("sprachen_eins",(S.einst.sprachen||["de"])[0],SPRACHEN))
+   +reihe("Sprache",sprachenHaken(),"Bis zu drei: Deutsch, Englisch, Spanisch. Dieselben Bilder.")
+   +sprachenExtra()
    +'<div class="r"><div><div class="lb">Wer redet</div>'
    +'<div class="hint">'+(an.length&&sp.length
       ?"Beides an ist richtig. Avatare reden in einer Szene nacheinander, Grok spricht. Eine Szene nur mit dem Sprecher-Namen hat niemand im Bild, fal.ai spricht."
@@ -2318,7 +2319,7 @@ function tSzenen(){
      +'<div class="szf">'+szHinweis("Sprechtext","szene_sprech")
      +'<textarea placeholder="Was gesagt wird. In Anführungszeichen spricht der Avatar." '
      +'oninput="satzZeigen(this)" onchange="szeneSetz(\''+s.id+'\',\'text\',this.value)">'+h(s.text||"")+'</textarea>'
-     +satzHtml(s.text||"", s)+'</div>'
+     +satzHtml(s.text||"", s)+szeneFremd(s)+'</div>'
      +'<div class="szf">'+szHinweis("Bildbeschreibung","szene_bild")
      +'<textarea placeholder="Was auf dem Bild zu sehen ist, in der Sprache des Videos." onchange="szeneSetz(\''+s.id+'\',\'bild\',this.value)">'+h(s.bild||"")+'</textarea></div>'
      +'<div class="szf">'+szHinweis("Animationsanweisung","szene_regie")
@@ -3221,7 +3222,64 @@ function artSetzen(n){
 }
 
 var SPRACHEN=[["de","Deutsch"],["en","Englisch"],["es","Spanisch"],["fr","Französisch"],["it","Italienisch"]];
+var SPRACH_WAHL=[["de","Deutsch"],["en","Englisch"],["es","Spanisch"]];
 function sprachName(c){for(var i=0;i<SPRACHEN.length;i++)if(SPRACHEN[i][0]===c)return SPRACHEN[i][1];return c||"—"}
+function sprachenJetzt(){
+  var erlaubt={de:1,en:1,es:1};
+  var cur=((S.einst&&S.einst.sprachen)||["de"]).filter(function(x){return erlaubt[x]});
+  if(!cur.length)cur=["de"];
+  return ["de","en","es"].filter(function(x){return cur.indexOf(x)>=0});
+}
+function sprachenKlick(code,an){
+  var cur=sprachenJetzt();
+  if(an){if(cur.indexOf(code)<0)cur.push(code)}
+  else cur=cur.filter(function(x){return x!==code});
+  cur=["de","en","es"].filter(function(x){return cur.indexOf(x)>=0});
+  if(!cur.length){melde("Mindestens eine Sprache.");return}
+  S.einst.sprachen=cur; S.ok=false;
+  setzViele({sprachen:cur});
+}
+function sprachenHaken(){
+  var cur=sprachenJetzt();
+  return SPRACH_WAHL.map(function(s){
+    return '<label class="hak" style="display:inline-flex;margin:0 12px 0 0"><input type="checkbox"'
+      +(cur.indexOf(s[0])>=0?" checked":"")
+      +' onchange="sprachenKlick(\''+s[0]+'\',this.checked)"> '+s[1]+'</label>';
+  }).join("");
+}
+function sprachenExtra(){
+  var cur=sprachenJetzt(), haupt=cur[0];
+  var extra=cur.filter(function(x){return x!==haupt});
+  if(!extra.length)return "";
+  var li=stimmenListe();
+  var o='<div class="hinw" style="padding:0 0 8px">'+sprachName(haupt)+' ist die Vorlage. '
+    +'Die anderen Sprachen sprechen denselben Film mit eigenem Text.</div>';
+  extra.forEach(function(code){
+    var name=sprachName(code);
+    var titel=(S.einst["geschichte_vorspann_"+code]||"");
+    var sid=(S.einst["stimme_"+code]||"");
+    o+='<div class="szz"><span class="szh">Überschrift '+name+', mit | zwischen Name und Jahr</span>'
+     +'<input type="text" class="breit" value="'+h(titel)+'" placeholder="Thermopylae | 480 BC" '
+     +'onchange="setz(\'geschichte_vorspann_'+code+'\',this.value)"></div>'
+     +'<div class="szz"><span class="szh">Stimme '+name+'</span>'
+     +'<select onchange="setz(\'stimme_'+code+'\',this.value)">'
+     +'<option value="">Kanalstimme</option>'
+     +li.map(function(e){return '<option value="'+h(e.id)+'"'+(e.id===sid?" selected":"")+'>'+h(e.name)+'</option>'}).join("")
+     +'</select></div>';
+  });
+  return o;
+}
+function szeneFremd(s){
+  var cur=sprachenJetzt(), haupt=cur[0], o="";
+  cur.forEach(function(code){
+    if(code===haupt)return;
+    var feld="text_"+code, name=sprachName(code);
+    o+='<div class="szf"><span class="szh">Sprechtext '+name+'</span>'
+     +'<textarea placeholder="Derselbe Inhalt auf '+name+'." '
+     +'onchange="szeneSetz(\''+s.id+'\',\''+feld+'\',this.value)">'+h(s[feld]||"")+'</textarea></div>';
+  });
+  return o;
+}
 
 function geschichteAbbrechen(){
   frage("Lauf stoppen?","Die schon fertigen Bilder bleiben erhalten. Die restlichen werden nicht mehr erzeugt.","Stoppen",

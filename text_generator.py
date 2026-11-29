@@ -171,6 +171,10 @@ def erzeuge_paket(kanal, eigenes_thema=None):
              if _grok else
              "Der Clip ist 10 Sekunden und kann nicht laenger. ")
 
+    _codes = kanal.get("sprachen") or ["de"]
+    _code = str(_codes[0] if isinstance(_codes, list) and _codes else "de")
+    _sprache = {"de": "Deutsch", "en": "Englisch", "es": "Spanisch",
+                "fr": "Franzoesisch", "it": "Italienisch"}.get(_code, _code)
     prompt = f"""{lade_prompt(kanal)}
 
 REGELN:
@@ -178,8 +182,8 @@ REGELN:
 
 AUFGABE:
 Erstelle EIN komplettes Video-Paket.
-Sprache: {', '.join(kanal.get('sprachen', ['Deutsch']))}
-Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. SPRECHTEXT IST DAS HISTORISCHE EREIGNIS, fuer jemanden, der es nicht kennt. Jede neue Geschichte, egal welches Thema: erst der Start, dort wo sie losgeht, mit Jahr und Ort. Dann der Ablauf in der echten Reihenfolge, ohne zurueckzuspringen. Zuletzt das Ziel, in einem fertigen Satz, ein Punkt, keine Frage. Keine Pose. Das BILD ist nur das Ereignis, weit genug, dass man Schiff, Platz oder Menschenmenge erkennt. Keine Grossaufnahme eines Gesichts. Keine Frau und kein Mann in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal im Bild. Erfinde nichts. Normales Deutsch, ganze Woerter.
+Sprache: {_sprache}
+Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. SPRECHTEXT IST DAS HISTORISCHE EREIGNIS, fuer jemanden, der es nicht kennt. Jede neue Geschichte, egal welches Thema: erst der Start, dort wo sie losgeht, mit Jahr und Ort. Dann der Ablauf in der echten Reihenfolge, ohne zurueckzuspringen. Zuletzt das Ziel, in einem fertigen Satz, ein Punkt, keine Frage. Keine Pose. Das BILD ist nur das Ereignis, weit genug, dass man Schiff, Platz oder Menschenmenge erkennt. Keine Grossaufnahme eines Gesichts. Keine Frau und kein Mann in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal im Bild. Erfinde nichts. Normales {_sprache}, ganze Woerter.
 {P49_THEMA % eigenes_thema if eigenes_thema else "Waehle selbst ein passendes Thema."}
 
 Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700 Zeichen und beschreibt nur das Ereignis dieser Szene. Weit genug, keine Grossaufnahme eines Gesichts, keine Person, die nur in der Ecke steht. Keine Steinplatte, kein Podest. Dieselbe Person nur einmal. Beispiel: 'Das Luftschiff Hindenburg im Landeanflug ueber dem Flugplatz von Lakehurst, Abendlicht, das Anlegemast voraus, die Huelle silbern, am Boden warten Arbeiter in Jacken der dreissiger Jahre an den Tauen, weit genug dass Schiff und Platz beide zu sehen sind.' Kein Blut, keine Leichen.\n\nBEWEGUNG: Ein kurzer Satz, was sich in der Szene bewegt. Nicht eine Frau, die mit den Haenden zeigt. Nicht die Kamera.

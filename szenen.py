@@ -212,6 +212,8 @@ def aendern(kanal, sid, feld, wert):
         except Exception:
             d["szenen"][i]["sekunden"] = 0
             d["szenen"][i]["laenge_fest"] = False
+    elif feld in ("text_en", "text_es"):
+        d["szenen"][i][feld] = str(wert or "")
     elif feld == "fest":
         d["szenen"][i]["fest"] = wert is True or str(wert).strip().lower() in ("1", "true", "ja", "on")
     else:
@@ -942,6 +944,8 @@ def fuer_anzeige(kanal):
     roh = {s["id"]: s for s in laden(kanal)["szenen"]}
     for s in d["szenen"]:
         s["bild"] = (roh.get(s["id"]) or {}).get("bild", "")
+        s["text_en"] = (roh.get(s["id"]) or {}).get("text_en", "")
+        s["text_es"] = (roh.get(s["id"]) or {}).get("text_es", "")
     return d
 
 

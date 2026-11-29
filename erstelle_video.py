@@ -237,8 +237,41 @@ def _sz_erstelle(kanal, eigenes_thema=None):
         telegram_sender.sende_video(kanal, str(video), titel)
     except Exception as e:
         print("Telegram:", e)
+    _sz_weitere(kanal, daten, ordner, titel)
     print("FERTIG:", video)
     return str(video)
+
+
+def _sz_weitere(kanal, daten, ordner, titel):
+    """Dieselben Bilder, eigene Stimme und eigener Text. Hoechstens drei Sprachen."""
+    sp = (kanal or {}).get("sprachen") or ["de"]
+    if not isinstance(sp, list):
+        return
+    haupt = str(sp[0] or "de")
+    namen = {"en": "Englisch", "es": "Spanisch"}
+    for code in sp:
+        if code == haupt or code not in namen:
+            continue
+        if not any(str(s.get("text_" + code) or "").strip() for s in daten.get("szenen") or []):
+            print("[Sprache] %s ausgelassen, in den Szenen steht noch kein Text" % namen[code])
+            continue
+        if not str((kanal or {}).get("stimme_" + code) or "").strip():
+            print("[Sprache] %s ohne eigene Stimme, es spricht die Kanalstimme" % namen[code])
+        kd = dict(kanal)
+        kd["_bau_sprache"] = code
+        print("[Sprache] %s, gleiche Bilder" % namen[code])
+        try:
+            v2 = _szv.baue(kd, ordner / ("video_%s.mp4" % code), ordner)
+        except Exception as e:
+            print("[Sprache] %s ging nicht: %s" % (namen[code], str(e)[:180]))
+            continue
+        if not v2:
+            print("[Sprache] %s ohne Video" % namen[code])
+            continue
+        try:
+            telegram_sender.sende_video(kanal, str(v2), (titel or "Video") + " · " + namen[code])
+        except Exception as e:
+            print("Telegram:", e)
 
 
 def erstelle(kanal, eigenes_thema=None):
