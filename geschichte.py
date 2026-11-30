@@ -280,17 +280,16 @@ def aufbauen(kanal, text, melde=None):
     gemacht, fehlend = 0, 0
     stempel = time.strftime("%H%M%S")
     vorher = ""
+    letzte_art = ""
     for i, satz in enumerate(saetze):
         if melde:
             melde(i + 1, len(saetze), "Bild %d von %d" % (i + 1, len(saetze)))
         name = "gs_%s_%02d.png" % (stempel, i + 1)
         ziel = os.path.join(ordner, name)
-        prompt = flux_anweisung(kanal, satz, stil=stil, zusatz=zusatz)
-        if vorher:
-            prompt += (
-                " The previous image already showed this, so do not repeat that framing: "
-                + vorher
-                + ". Different distance, or a different thing in the foreground. Not the same pose.")
+        gesprochen = " ".join(satz.split("[")[0].split())
+        art = _shot_wechseln(satz, gesprochen, letzte_art)
+        prompt = flux_anweisung(
+            kanal, satz, stil=stil, zusatz=zusatz, vorher=vorher, art_fest=art)
         print("[Bild] Szene %d malt: %s" % (i + 1, " ".join(prompt.split())[:140]))
         p = bilder.erzeuge(kanal, prompt, ziel,
                            referenz=referenz, seite=seite)
@@ -303,6 +302,7 @@ def aufbauen(kanal, text, melde=None):
             continue
         szenen.hinzufuegen(kanal, name, satz)
         vorher = " ".join(satz.split("[")[0].split())[:160]
+        letzte_art = art
         if figur:
             d = szenen.laden(kanal)
             if d["szenen"]:
@@ -546,10 +546,10 @@ def _kamera_satz(art):
             "Costume and the place stay readable behind them. ")
     if art == "nah":
         return (
-            "Vertical 9:16 photograph, close enough to read the action. "
-            "A body in motion: the strike, the fall, the oar, the hands on the rope. "
-            "Not another overview of the whole place. Not a face filling the frame. "
-            "Not a man standing still and pointing. ")
+            "Vertical 9:16 photograph, close view of the one thing doing the action. "
+            "Hands, rope, oar, weapon or the object in the sentence fill the frame. "
+            "Not a full man standing at a post. Not the same overview as the last shot. "
+            "Not a face filling the frame. ")
     return (
         "Vertical 9:16 photograph, wide shot. "
         "The thing this moment is about fills the frame and is unmistakable: "
@@ -557,7 +557,17 @@ def _kamera_satz(art):
         "Not a face filling the frame. ")
 
 
-def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz=""):
+def _shot_wechseln(satz, gesprochen, letzte_art):
+    """Dieselbe Entfernung nicht zweimal hintereinander. Sonst sehen fuenf Szenen gleich aus."""
+    rest, bild, _beweg, ohne = _p84_klammern(satz or "")
+    kern = _bild_nur_kamera(_ohne_praesentator(_ohne_stein(", ".join(bild) or ", ".join(ohne) or "")))
+    art, _kern = _kamera(kern, gesprochen or rest)
+    if art == (letzte_art or ""):
+        art = "nah" if letzte_art != "nah" else "person"
+    return art
+
+
+def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz="", vorher="", art_fest=""):
     """Die volle Szenenbeschreibung. Die Einstellung wechselt mit dem Satz."""
     rest, bild, _beweg, ohne = _p84_klammern(satz or "")
     kern = _bild_nur_kamera(_ohne_praesentator(_ohne_stein(", ".join(bild) or ", ".join(ohne) or "")))
@@ -567,14 +577,24 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz=""):
     if not kern:
         kern = _MEDIUM.sub("", _ohne_praesentator(_ohne_stein(gesprochen or ""))).strip(" ,.")
     art, kern = _kamera(kern, gesprochen or rest)
+    if art_fest in ("nah", "person", "weit"):
+        art = art_fest
     look = STIL_TEXT.get((stil or "").strip().lower()) or "photorealistic, natural light, sharp detail"
     extra = _zusatz_tauglich(zusatz)
     aktion = " ".join((gesprochen or rest or "").split())
     if kern and _p84_re.search(r"\b(liegt|liegen|hängt|haengt)\b", kern, _p84_re.I):
         if aktion and aktion not in kern:
             kern = aktion + ". " + kern
+    anders = ""
+    if vorher:
+        anders = (
+            "A different photograph, not a copy of the last one. "
+            "The last photograph already showed: " + vorher + ". "
+            "Different distance and a different thing in the foreground. "
+            "Do not repeat that pose or that framing. ")
     teile = [
-        _kamera_satz(art)
+        anders
+        + _kamera_satz(art)
         + "No person standing in a corner, no woman or man on a stone slab, no pedestal. "
         "Each person appears once. Do not duplicate the same face. "
         "Render exactly the verb of the sentence and nothing else. "
@@ -598,9 +618,10 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz=""):
     return " ".join(x for x in teile if x)
 
 
-def flux_anweisung(kanal, satz, gesprochen="", stil="", zusatz=""):
+def flux_anweisung(kanal, satz, gesprochen="", stil="", zusatz="", vorher="", art_fest=""):
     """Bildauftrag. Frueher hat ein zweiter Claude-Aufruf auf 40 bis 80 Woerter gekuerzt."""
-    return grok_bild_anweisung(kanal, satz, gesprochen, stil, zusatz)
+    return grok_bild_anweisung(
+        kanal, satz, gesprochen, stil, zusatz, vorher=vorher, art_fest=art_fest)
 
 
 # ---------- Nachtrag g2: Thema abhaken ----------
