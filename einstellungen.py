@@ -669,14 +669,16 @@ _e3_laden_alt = laden
 def laden():
     d = _e3_laden_alt()
     _erfunden_sicherstellen()
+    _erfunden_kopieren()
     _erfunden_schluessel()
     try:
         platte = _p54_auf_platte().get("erfunden")
-        if isinstance(platte, dict) and isinstance(d.get("erfunden"), dict):
-            if platte.get("apis"):
-                d["erfunden"]["apis"] = platte.get("apis")
-            if platte.get("stimme_id") and not (d["erfunden"].get("stimme_id") or "").strip():
-                d["erfunden"]["stimme_id"] = platte.get("stimme_id")
+        if isinstance(platte, dict) and "erfunden" not in _p54_geloescht():
+            platte = dict(platte)
+            platte["id"] = "erfunden"
+            platte["_key"] = "erfunden"
+            platte.pop("geschichte_figur", None)
+            d["erfunden"] = platte
     except Exception:
         pass
     try:
@@ -685,13 +687,6 @@ def laden():
                 v.pop("geschichte_figur", None)
     except Exception:
         pass
-    if "erfunden" not in d and "erfunden" not in _p54_geloescht():
-        extra = _p54_auf_platte().get("erfunden")
-        if isinstance(extra, dict):
-            extra = dict(extra)
-            extra["id"] = "erfunden"
-            extra["_key"] = "erfunden"
-            d["erfunden"] = extra
     return d
 
 
@@ -752,6 +747,86 @@ def _erfunden_schluessel():
     ziel["apis"] = json.loads(json.dumps(quelle.get("apis") or {}))
     if not (ziel.get("stimme_id") or "").strip() and (quelle.get("stimme_id") or "").strip():
         ziel["stimme_id"] = quelle.get("stimme_id")
+    speichern(roh)
+
+
+def _erfunden_quelle(roh):
+    """Der Kanal, von dem Stimme und Einstellungen kommen. Deutsch, mit Sprecher."""
+    beste, rang = None, None
+    for k, v in roh.items():
+        if k == "erfunden" or not isinstance(v, dict):
+            continue
+        if (v.get("name") or "").strip() == "Erfunden":
+            continue
+        sprecher = v.get("sprecher_an") or []
+        if not isinstance(sprecher, list):
+            sprecher = []
+        sprachen = v.get("sprachen") or []
+        de = 0 if (isinstance(sprachen, list) and ("de" in sprachen or "Deutsch" in sprachen)) else 1
+        geschwister = 1 if v.get("geschwister_von") else 0
+        ohne = 0 if sprecher else 1
+        dieser = (ohne, geschwister, de, -len(sprecher), k)
+        if rang is None or dieser < rang:
+            rang, beste = dieser, k
+    return beste
+
+
+def _kopiere_ordner(quelle, ziel):
+    import os
+    import shutil
+    if not os.path.isdir(quelle):
+        return
+    os.makedirs(ziel, exist_ok=True)
+    for name in os.listdir(quelle):
+        s = os.path.join(quelle, name)
+        z = os.path.join(ziel, name)
+        if os.path.isdir(s):
+            _kopiere_ordner(s, z)
+        elif not os.path.exists(z):
+            shutil.copy2(s, z)
+
+
+def _erfunden_kopieren():
+    """Leeren Kanal durch eine Kopie ersetzen. Einmal. Suche bleibt aus."""
+    import os
+    import shutil
+    if "erfunden" in _p54_geloescht():
+        return
+    roh = _p54_auf_platte()
+    ziel = roh.get("erfunden")
+    if isinstance(ziel, dict) and ziel.get("kopiert_von"):
+        return
+    key = _erfunden_quelle(roh)
+    if not key:
+        return
+    basis = os.path.dirname(os.path.abspath(__file__))
+    regeln = os.path.join(basis, "regeln")
+    eigene = os.path.join(basis, "eigene")
+    for datei in ("darsteller_%s.json", "abspann_%s.json"):
+        s = os.path.join(regeln, datei % key)
+        z = os.path.join(regeln, datei % "erfunden")
+        if os.path.isfile(s) and not os.path.isfile(z):
+            shutil.copy2(s, z)
+    for ordner in ("darsteller", "abspann"):
+        _kopiere_ordner(
+            os.path.join(eigene, key, ordner),
+            os.path.join(eigene, "erfunden", ordner))
+    neu = json.loads(json.dumps(roh[key]))
+    neu.pop("_key", None)
+    neu.pop("geschwister_von", None)
+    for feld in ("geschichte_text", "geschichte_thema", "geschichte_quelle",
+                 "geschichte_quelle_thema", "geschichte_vorspann"):
+        neu.pop(feld, None)
+    for feld in list(neu):
+        if str(feld).startswith("geschichte_vorspann_"):
+            neu.pop(feld, None)
+    neu["id"] = "erfunden"
+    neu["name"] = "Erfunden"
+    neu["frei_erfunden"] = True
+    neu["automatik_an"] = False
+    neu["modus"] = "geschichte"
+    neu["kopiert_von"] = key
+    roh["erfunden"] = neu
     speichern(roh)
 
 
