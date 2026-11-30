@@ -255,14 +255,20 @@ def _bild_passt(kanal, pfad, gesprochen):
             roh = base64.b64encode(f.read()).decode("ascii")
     except Exception:
         return True
-    frage = (
-        "Satz: %s\n"
-        "Zeigt das Bild genau diesen Moment, am richtigen Ort, ohne erfundene "
-        "Landschaft und ohne Gegenstand, den der Satz nicht nennt? "
-        "Nein, wenn es der Moment davor oder danach ist. "
-        "Antworte nur JA oder NEIN."
-        % (gesprochen or "")[:500]
-    )
+    if (kanal or {}).get("frei_erfunden"):
+        frage = (
+            "Ist eine ganze Person, eine Frau oder ein Nachthemd das Hauptmotiv? "
+            "Nur Haende zaehlen nicht als Person. Antworte nur JA oder NEIN."
+        )
+    else:
+        frage = (
+            "Satz: %s\n"
+            "Zeigt das Bild genau diesen Moment, am richtigen Ort, ohne erfundene "
+            "Landschaft und ohne Gegenstand, den der Satz nicht nennt? "
+            "Nein, wenn es der Moment davor oder danach ist. "
+            "Antworte nur JA oder NEIN."
+            % (gesprochen or "")[:500]
+        )
     daten = json.dumps({
         "model": "grok-4-1-fast-non-reasoning",
         "temperature": 0,
@@ -285,6 +291,8 @@ def _bild_passt(kanal, pfad, gesprochen):
         return True
     urteil = " ".join(str(text).split()).strip()
     print("[Bild] Pruefung: %s" % urteil[:80])
+    if (kanal or {}).get("frei_erfunden"):
+        return not urteil.upper().startswith("JA")
     return not urteil.upper().startswith("NEIN")
 
 
@@ -348,10 +356,16 @@ def aufbauen(kanal, text, melde=None):
             p = bilder.erzeuge(kanal, prompt, ziel, referenz=None, seite=seite)
         if p and not _bild_passt(kanal, ziel, gesprochen):
             print("[Bild] Szene %d zeigt nicht den Satz, male sie neu" % (i + 1))
-            p = bilder.erzeuge(
-                kanal,
-                prompt + " Wrong picture rejected. Show only this moment and this place, nothing added: " + gesprochen,
-                ziel, referenz=referenz, seite=seite)
+            if kanal.get("frei_erfunden"):
+                nochmal = (
+                    "Vertical 9:16 expressionist horror illustration, not a photograph. "
+                    "No person, no woman, no face, no body, no nightgown. "
+                    "Only the object or the place, huge, one poisonous color on black. "
+                    + _erfunden_sicht(gesprochen))
+            else:
+                nochmal = (prompt + " Wrong picture rejected. Show only this moment "
+                           "and this place, nothing added: " + gesprochen)
+            p = bilder.erzeuge(kanal, nochmal, ziel, referenz=referenz, seite=seite)
         if not p:
             fehlend += 1
             print("[Geschichte] Szene %d ohne Bild uebersprungen" % (i + 1))
@@ -623,6 +637,24 @@ def _shot_wechseln(satz, gesprochen, letzte_art):
     return art
 
 
+_ERFUNDEN_PERSON = {
+    "frau", "frauen", "mädchen", "maedchen", "madchen", "mann", "männer", "maenner",
+    "sie", "ihr", "ihre", "ihrem", "ihren", "nachthemd", "nachthemds", "kleid",
+    "hemd", "nachthemd",
+}
+
+
+def _erfunden_sicht(text):
+    """Was die Augen sehen. Keine Person, die fuer den Erzaehler im Bild steht."""
+    woerter = []
+    for w in (text or "").split():
+        nackt = w.strip(".,;:!?\"'«»“”()[]").lower()
+        if nackt in _ERFUNDEN_PERSON:
+            continue
+        woerter.append(w.strip())
+    return " ".join(woerter)[:320]
+
+
 def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz="", vorher="", art_fest=""):
     """Die volle Szenenbeschreibung. Die Einstellung wechselt mit dem Satz."""
     rest, bild, _beweg, ohne = _p84_klammern(satz or "")
@@ -670,9 +702,12 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz="", vorher="
             "No readable text, no letters, no numbers, no logo, no watermark.",
         ]
         if kern:
+            kern = _erfunden_sicht(kern)
+        sicht = _erfunden_sicht(aktion)
+        if kern:
             teile.append(kern)
-        if aktion:
-            teile.append("The frame must show this action, the place full: " + aktion)
+        elif sicht:
+            teile.append(sicht)
         return " ".join(x for x in teile if x)
     teile = [
         anders
