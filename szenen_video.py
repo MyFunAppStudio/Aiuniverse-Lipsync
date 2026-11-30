@@ -4346,26 +4346,38 @@ def _ass(plan, ziel, b, h, kanal=None):
             continue
         start = float(s.get("start") or 0)
         ende = start + float(s.get("dauer") or 0)
-        for gruppe in _cap_gruppen(_cap_worte(s, k, arbeit, nummer, roh), breite):
-            for aktiv, a, bis in _cap_scheiben(gruppe, ende):
+        gruppen = _cap_gruppen(_cap_worte(s, k, arbeit, nummer, roh), breite)
+        for gi, gruppe in enumerate(gruppen):
+            danach = None
+            if gi + 1 < len(gruppen) and gruppen[gi + 1]:
+                danach = float(gruppen[gi + 1][0][1])
+            for aktiv, a, bis in _cap_scheiben(gruppe, ende, danach):
                 text = _cap_zeile(gruppe, aktiv, breite)
-                zeilen.append(
-                    "Dialogue: 0,%s,%s,TT,,0,0,0,,{\\an2\\pos(%d,%d)}%s\n"
-                    % (vb._tt_zeit(a), vb._tt_zeit(bis), x, y, text))
+                lagen = text.split("\\N")
+                schritt = int(fs * 1.35)
+                for li, lage in enumerate(lagen):
+                    yy = y - (len(lagen) - 1 - li) * schritt
+                    zeilen.append(
+                        "Dialogue: 0,%s,%s,TT,,0,0,0,,{\\an2\\pos(%d,%d)}%s\n"
+                        % (vb._tt_zeit(a), vb._tt_zeit(bis), x, yy, lage))
     with open(ziel, "w", encoding="utf-8") as f:
         f.write("".join(zeilen))
     return ziel
 
 
-def _cap_scheiben(gruppe, szenen_ende):
-    """Jede Scheibe ist ein Wort. Die Karte endet mit dem letzten Wort."""
+def _cap_scheiben(gruppe, szenen_ende, naechster=None):
+    """Jede Scheibe ist ein Wort. Die Karte endet, bevor die nächste anfängt."""
     scheiben = []
     for j, (_w, a, e) in enumerate(gruppe):
         a = max(0.0, float(a))
         if j + 1 < len(gruppe):
             bis = float(gruppe[j + 1][1])
         else:
-            bis = float(e) + 0.06
+            bis = float(e)
+            if naechster is not None:
+                bis = min(bis, float(naechster))
+            else:
+                bis = bis + 0.04
         if bis <= a:
             bis = a + 0.06
         if szenen_ende:

@@ -657,13 +657,15 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz="", vorher="
                 "Different angle and a different thing huge in front. ")
         teile = [
             wechsel
-            + "Vertical 9:16 expressionist horror illustration, not a photograph, "
-            "not a stock photo, not a realistic face, not 35mm, not a portrait. "
-            "The frightening thing is huge and close. Extreme angle, dutch or from the floor. "
-            "One poisonous color against black, hard light, deep shadow. "
-            "You can almost hear it, smell it or feel the cold: breath, wet, a sound made visible. "
-            "The place is crowded with that dread, never an empty gray hallway. "
-            "Nobody stands calmly looking into the camera. Nobody poses. "
+            + "Vertical 9:16 expressionist horror illustration, not a photograph. "
+            "The camera is the narrator's eyes. Draw only what those eyes see. "
+            "Do not draw a woman, a nightgown, or any person standing in for the narrator. "
+            "The narrator's own body appears only as hands, if the sentence says they touch something. "
+            "The one thing named in this sentence is huge and close. "
+            "Not the same hole from the same angle as the last picture. "
+            "A smell is the rotten thing itself, not a person holding their nose. "
+            "Invisible fingers are the mark on the skin, not a woman touching her neck. "
+            "One poisonous color against black. "
             "No blood, no corpse, no severed head, no gore. "
             "No readable text, no letters, no numbers, no logo, no watermark.",
         ]

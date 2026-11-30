@@ -380,11 +380,12 @@ erzaehlt wird - nicht irgendein allgemeines Motiv.
             "Kein Blut, keine Leiche, kein abgetrennter Koerperteil. Die Angst kommt ohne das. "
             "Der Titel ist die Ueberschrift, zwei bis vier Worte, kein Satz, kein Jahr. "
             "Beispiele: Das Klopfen in der Wand. Stimme im Kissen. "
-            "Der gesprochene Text beginnt nie mit Eine Frau oder Ein Mann. "
-            "Nicht abwechselnd eine Frau und ein Mann. Eine Stimme erzaehlt. "
-            "Keine Zeile beginnt mit einem Namen. "
-            "Die Bildbeschreibung ist kein Foto: der Schrecken gross im Bild, der Ort voll, "
-            "giftige Farbe, hartes Licht. Nicht ein Mensch, der ruhig in die Kamera schaut.\n"
+            "Der gesprochene Text ist Ich. Das Bild ist, was Ich sieht: "
+            "die eigenen Haende, das Loch, die Augen, der Geruch als das Ding selbst. "
+            "Nie eine fremde Frau und nie ein Nachthemd, das fuer Ich im Bild steht. "
+            "Nicht zweimal derselbe Blick in dasselbe Loch. Jede Szene ein anderes Ding, gross. "
+            "Die letzte Szene ist die schlimmste sichtbare Sekunde, danach ist Schluss. "
+            "Kein Satz, der nur weiterredet. "
         )
     print(f"[Text] {kanal['name']}: frage Claude...")
     antwort = _claude_anfrage(
