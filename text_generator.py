@@ -137,10 +137,12 @@ def _grok_nachsehen(prompt, max_tokens, key):
         "in der echten Zeit von vorn nach hinten. Personen, Schauplatz, Gebaeude, "
         "Fahrzeuge und Gegenstaende dieser Zeit, nur mit dem, was du findest: "
         "Material, Form, wer was in der Hand hat. Was du nicht findest, steht unter Unbekannt.\n"
-        "2. Analysieren. Eine Sache, die ein kurzes Video traegt und die der Titel nicht schon sagt. "
-        "Die besten Momente sind sichtbar: jemand tut etwas. Keine Warnung, keine Erklaerung, keine Rede.\n"
-        "3. Szenen. Genau %s Momente, an denen sich etwas entscheidet, in chronologischer Reihenfolge. "
-        "Nicht jeden Handgriff. Eine Vorbereitung ist eine Szene, nicht drei. "
+        "2. Analysieren. Das ist eine Geschichte, keine Anleitung. "
+        "Jemand will etwas. Etwas steht ihm im Weg. Er tut das eine, worauf es ankommt. "
+        "Am Ende hat er es, oder es kostet ihn etwas. "
+        "Keine Reihenfolge von Handgriffen an demselben Gegenstand.\n"
+        "3. Szenen. Genau %s Momente dieser Geschichte, chronologisch. "
+        "Die Vorbereitung ist hoechstens eine Szene. Der Rest ist der Konflikt und die Folge. "
         "Kein Sprung zurueck. Pro Moment eine Zeile: wer tut was, womit, wo. "
         "Das Aussehen nur, wenn die Suche es hergibt. Eine Gestalt ohne beschriebenes Aussehen bekommt keins.\n"
         "Schreibe die drei Schritte aus. Keine Links.\n"
@@ -154,7 +156,8 @@ def _grok_nachsehen(prompt, max_tokens, key):
         prompt
         + "\n\nRECHERCHE, DAS GILT:\n"
         "Das Thema ist schon nachgesehen. Schreibe nur daraus. "
-        "Die Momente unten sind die Reihenfolge. Aendere sie nicht und haenge keinen Moment davor. "
+        "Wirf Handgriffe weg, die nur vorbereiten. Behalte, was jemand will, was ihm im Weg steht, und was es ihn kostet. "
+        "Die Vorbereitung ist hoechstens eine Szene. "
         "Erfinde keine Person, kein Aussehen, kein Gebaeude und keinen Gegenstand, der hier fehlt. "
         "Was unter Unbekannt steht, kommt nicht vor. "
         "Jede Szene ist eine sichtbare Handlung, nicht eine Rede. "
@@ -1055,13 +1058,13 @@ def erzeuge_paket(kanal, eigenes_thema=None):
 # seine Gegenstaende bekommt.
 
 P88_BILD = """TON
-Kein Lexikon, kein Schulbuch. Jemand soll bleiben und nicht weiterwischen.
-Nicht das ganze Ereignis von vorn bis hinten. Eine belegte Sache, die der Titel nicht schon sagt.
-Der erste Satz ist der Anfang dieser Sache, die erste Handlung, mit einem belegten Namen.
-Jede folgende Szene ist der naechste Moment, in der echten Zeit. Kein Sprung zurueck.
-Der letzte Satz ist die Folge dieser Sache. Ein Punkt. Keine Frage.
-Falsch: Erst der Hoehepunkt, dann jemand, der das vorher erklaert hat. Die Ueberlieferung zeigt wie.
-Richtig: Erst die erste Handlung, dann der naechste Moment, dann die Folge. Der erste Satz sagt bei einer Sage, dass es die Ueberlieferung ist, und nennt im selben Satz diese Handlung.
+Kein Lexikon, kein Schulbuch, keine Anleitung. Jemand soll bleiben und nicht weiterwischen.
+Es ist eine Geschichte. Jemand will etwas. Etwas steht ihm im Weg. Die Szenen sind dieser Weg, in der echten Zeit. Der letzte Satz ist, was er bekommt oder was es ihn kostet.
+Nicht das ganze Ereignis. Eine belegte Sache, die der Titel nicht schon sagt.
+Die Vorbereitung eines Werkzeugs ist hoechstens eine Szene. Nicht schneiden, dann kneten, dann stopfen.
+Kein Sprung zurueck. Ein Punkt, keine Frage.
+Falsch: Erst schneiden, dann kneten, dann stopfen. Eine Anleitung.
+Richtig: Jemand will etwas, etwas steht im Weg, am Ende hat er es oder es kostet ihn etwas. Bei einer Sage sagt der erste Satz, dass es die Ueberlieferung ist.
 Jede Szene ein fertiger Satz, eine Handlung, ein Punkt. Nie mitten im Satz aufhoeren. Nie das Jahr als eigene Szene.
 Nenne Leute beim Namen, wenn der Name belegt ist. Das Jahr nur einmal, als Wort.
 Keine Floskel: Schicksal, fuer immer, unangefochten. Nichts erfinden.
@@ -1069,7 +1072,7 @@ Steinzeit, altes Griechenland, roemisches Reich, Mittelalter, fruehe und juenger
 Ist es eine Sage oder ein Gott, sagt der erste Satz, dass es die Ueberlieferung ist, nicht ein Ereignis, das so passiert ist. Erfinde keine neue Sage.
 
 DIE SZENEN
-Die meisten Szenen sind Handlung, nicht Lage. Jemand schlaegt, laeuft, faellt, rudert, zieht, wirft oder geht unter.
+Die meisten Szenen sind der Konflikt, nicht die Vorbereitung. Jemand will etwas und stoesst auf das, was ihm im Weg steht.
 Weit hoechstens einmal, und nur wenn man die Sache sonst nicht erkennt. Kein stehender Mann, der mit der Hand zeigt.
 Steht im Thema nur ein Stichwort, nimm die eine belegte Sache, die der Titel nicht schon sagt.
 Bist du dir bei einer Einzelheit nicht sicher, lass sie weg. Erfinde keine Zahlen, keine Namen und keine Zitate.
@@ -1907,6 +1910,25 @@ def _bild_aus_satz(text):
     return t
 
 
+def _ist_anleitung(paket):
+    """Mehrere Szenen nur am Werkzeug, und kaum ein Konflikt: das ist keine Geschichte."""
+    import re
+    hand = re.compile(
+        r"\b(schneid\w*|knet\w*|stopf\w*|bind\w*|lös\w*|loes\w*|bereit\w*|"
+        r"misch\w*|form\w*|wickel\w*)\b", re.I)
+    konflikt = re.compile(
+        r"\b(will|wollte|hört|hoert|sing\w*|bitt\w*|droh\w*|lock\w*|"
+        r"versprich\w*|wehr\w*|weig\w*|stirb\w*|stürz\w*|stuerz\w*|"
+        r"siegt|verliert|schrei\w*|ruft|fällt|faellt)\b", re.I)
+    texte = [s.get("text") or "" for s in (paket or {}).get("szenen") or []
+             if isinstance(s, dict)]
+    texte = [t for t in texte if t.strip()]
+    if len(texte) < 4:
+        return False
+    return (sum(1 for t in texte if hand.search(t)) >= max(3, len(texte) // 2)
+            and sum(1 for t in texte if konflikt.search(t)) < 2)
+
+
 def _nur_rede(paket):
     """Zwei Szenen, in denen nur jemand warnt oder erzaehlt, sind keine Geschichte."""
     import re
@@ -1998,16 +2020,10 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "Lieber einen ganzen Satz weniger als 'vor der.' oder 'weil die.'. "
             "Jahreszahlen als ein Wort: fuenfzehnhunderteinundsiebzig, nicht 1571 "
             "und nicht drei eins zwei. Daten ebenso: siebten Oktober.\n"
-            "TON: Kein Lexikon und kein Schulbuch. Nicht das ganze Ereignis von vorn bis hinten. "
-            "Eine belegte Sache, die der Titel nicht schon sagt. "
-            "Der erste Satz ist der Anfang dieser Sache, die erste Handlung, mit einem belegten Namen. "
-            "Jede folgende Szene ist der naechste Moment. Kein Sprung zurueck. "
-            "Falsch: erst der Hoehepunkt, dann jemand, der das vorher erklaert hat. "
-            "Der letzte Satz ist die Folge. Ein Punkt. Keine Frage. "
-            "Nicht: Die Ueberlieferung zeigt wie. Nicht: das Schicksal veraendert sich. "
-            "Jede Szene ist ein fertiger Satz und eine sichtbare Handlung. "
-            "Keine Szene, in der jemand nur warnt, erzaehlt, erklaert oder berichtet. "
-            "Die meisten Szenen sind Handlung: jemand schlaegt, laeuft, faellt, rudert, zieht, wirft, stopft, bindet oder geht unter. "
+            "TON: Kein Lexikon, kein Schulbuch, keine Anleitung. "
+            "Jemand will etwas. Etwas steht ihm im Weg. Die Szenen sind dieser Weg. "
+            "Der letzte Satz ist, was er bekommt oder was es ihn kostet. "
+            "Die Vorbereitung eines Werkzeugs ist hoechstens eine Szene, nicht die halbe Geschichte. "
             "Weit hoechstens einmal. Kein stehender Mann, der zeigt. "
             "Das Jahr nur einmal, als Wort. Nicht als eigene Szene. "
             "Keine Floskel: Schicksal, fuer immer, unangefochten. Nichts erfinden. "
@@ -2077,6 +2093,14 @@ def erzeuge_paket(kanal, eigenes_thema=None):
                 "Im Bild kein Satz ueber die Quelle und nichts darueber, was historisch belegt ist. "
                 "Kennt die Quelle das Aussehen nicht, erfinde es nicht. "
                 "Der letzte Satz ist die sichtbare Folge, keine Lehre.\n")
+            paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k))))
+        if _ist_anleitung(paket):
+            print("[Text] Das ist eine Anleitung, nochmal als Geschichte")
+            k["prompt"] += (
+                "\n\nVORIGER VERSUCH IST EINE ANLEITUNG. "
+                "Schreib eine Geschichte. Jemand will etwas, etwas steht ihm im Weg, "
+                "am Ende hat er es oder es kostet ihn etwas. "
+                "Die Vorbereitung des Werkzeugs ist eine Szene, nicht die halbe Geschichte.\n")
             paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k))))
         return _bilder_aus_saetzen(_sprechtext_heilen(
             k, _eine_stimme(k, _auf_soll(paket, szenen, max(12, int(je * _p37_wps(k)))))))
