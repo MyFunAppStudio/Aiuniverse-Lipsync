@@ -35,6 +35,34 @@ def speichern(kanal, d):
         json.dump(d, f, ensure_ascii=False, indent=2)
 
 
+def ist_ueberschrift(text):
+    """Eine Ueberschrift, kein Personenwechsel und kein angefangener Satz."""
+    import re
+    t = " ".join(str(text or "").replace("\n", " ").split()).strip(" .,-;:")
+    if not t or len(t) < 8 or len(t) > 48:
+        return False
+    woerter = t.split()
+    if len(woerter) < 2 or len(woerter) > 5:
+        return False
+    niedrig = t.lower()
+    if re.search(r"\b(eine frau|ein mann|frau und mann|manner und frauen)\b", niedrig):
+        return False
+    if niedrig.startswith("eine ") or niedrig.startswith("ein "):
+        return False
+    return True
+
+
+def muell_weg(kanal):
+    """Wirft Themen weg, die keine Ueberschrift sind."""
+    d = laden(kanal)
+    offen = [x for x in d.get("offen") or [] if ist_ueberschrift(x)]
+    if offen == list(d.get("offen") or []):
+        return d
+    d["offen"] = offen
+    speichern(kanal, d)
+    return d
+
+
 def naechstes(kanal):
     d = laden(kanal)
     return d["offen"][0] if d["offen"] else None

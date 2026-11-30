@@ -378,7 +378,11 @@ erzaehlt wird - nicht irgendein allgemeines Motiv.
             "Jede Szene laesst einen Sinn mit: was man hoert, riecht, spuert oder falsch sieht. "
             "Die letzte Szene ist die schlimmste Sekunde, kein Lehrsatz, keine Moral. "
             "Kein Blut, keine Leiche, kein abgetrennter Koerperteil. Die Angst kommt ohne das. "
-            "Der Titel ist eine Zeile, hoechstens drei Worte, kein Jahr. "
+            "Der Titel ist die Ueberschrift, zwei bis vier Worte, kein Satz, kein Jahr. "
+            "Beispiele: Das Klopfen in der Wand. Stimme im Kissen. "
+            "Der gesprochene Text beginnt nie mit Eine Frau oder Ein Mann. "
+            "Nicht abwechselnd eine Frau und ein Mann. Eine Stimme erzaehlt. "
+            "Keine Zeile beginnt mit einem Namen. "
             "Die Bildbeschreibung ist kein Foto: der Schrecken gross im Bild, der Ort voll, "
             "giftige Farbe, hartes Licht. Nicht ein Mensch, der ruhig in die Kamera schaut.\n"
         )
@@ -1046,6 +1050,15 @@ _t4_erzeuge_alt = erzeuge_paket
 
 
 def erzeuge_paket(kanal, eigenes_thema=None):
+    if (kanal or {}).get("frei_erfunden"):
+        k2 = dict(kanal or {})
+        k2["prompt"] = (k2.get("prompt") or "") + (
+            "\n\nEINE STIMME. Der Sprecher erzaehlt. "
+            "Keine Avatare reden abwechselnd. Keine Zeile beginnt mit einem Namen. "
+            "Nicht Eine Frau, nicht Ein Mann, nicht Frau und Mann im Wechsel. "
+            "Das Feld wer ist immer leer. "
+            "Zuerst die Ueberschrift, zwei bis vier Worte, dann die Geschichte.\n")
+        return _t4_erzeuge_alt(k2, eigenes_thema)
     namen = _t4_besetzung(kanal)
     stimmen = _t4_sprecher(kanal)
     if not namen and not stimmen:

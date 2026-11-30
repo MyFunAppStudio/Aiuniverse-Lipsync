@@ -733,6 +733,9 @@ class Griff(BaseHTTPRequestHandler):
             return self.sende(vorlagen.alle())
 
         if w == "/api/themen":
+            kanal = einstellungen.laden().get(k) or {}
+            if kanal.get("frei_erfunden"):
+                return self.sende(themen.muell_weg(k))
             return self.sende(themen.laden(k))
 
         if w == "/api/videos":
@@ -2182,12 +2185,13 @@ def themen_vorschlagen(key, wieviel=G4_WIEVIEL):
     if d.get("frei_erfunden"):
         prompt = (
             "Du planst die Themenliste fuer einen Gruselkanal. Alles ist frei erfunden.\n\n"
-            "Schlage genau %d Themen vor. Jedes ist eine Gruselgeschichte, "
-            "kein echtes Ereignis, keine echte Person, kein Kriminalfall.\n"
-            "Ab dem ersten Satz ist etwas falsch. Man hoert, riecht oder spuert es. "
-            "Nicht alltaeglich, nicht ruhig, nicht eine kleine Wendung am Ende. "
-            "Kein Blut, keine Leiche, kein abgetrennter Koerperteil.\n"
-            "Jedes Thema ist eine Zeile, konkret und kurz. Keine Nummerierung, keine Erklaerung.\n"
+            "Schlage genau %d Ueberschriften vor. Jede ist ein Filmtitel, zwei bis vier Worte.\n"
+            "Beispiele: Das Klopfen in der Wand. Die Treppe nach oben. Stimme im Kissen. "
+            "Das Licht im Schacht. Fenster zur falschen Seite.\n"
+            "Verboten: Eine Frau. Ein Mann. Eine Frau, ein Mann. Jeder Satz, der mit "
+            "Eine oder Ein anfaengt. Jede Aufzaehlung von Personen. Punkte am Anfang. Erklaerungen.\n"
+            "Kein echtes Ereignis, keine echte Person, kein Blut, keine Leiche.\n"
+            "Antworte NUR mit einer JSON-Liste von Zeichenketten, sonst nichts.\n"
             "%s\n"
             "Antworte NUR mit einer JSON-Liste von Zeichenketten, sonst nichts."
             % (wieviel,
@@ -2242,10 +2246,14 @@ def themen_vorschlagen(key, wieviel=G4_WIEVIEL):
 
     kleine = set(x.strip().lower() for x in schon)
     dazu = []
+    nur_titel = bool(d.get("frei_erfunden"))
     for x in neu:
-        if x.lower() not in kleine:
-            kleine.add(x.lower())
-            dazu.append(x)
+        zeile = " ".join(str(x).replace("\n", " ").split()).strip(" .,-;:")
+        if nur_titel and not themen.ist_ueberschrift(zeile):
+            continue
+        if zeile.lower() not in kleine:
+            kleine.add(zeile.lower())
+            dazu.append(zeile)
     for x in dazu:
         themen.hinzufuegen(key, x)
     return {"ok": True, "dazu": len(dazu), "themen": themen.laden(key)}
