@@ -1164,7 +1164,7 @@ def _schluessel_szene(plan):
     return mitte[len(mitte) // 2]
 
 
-def _titel_prompt(text, thema=""):
+def _titel_prompt(text, thema="", erfunden=False):
     kern = " ".join(re.sub(r"\[[^\]]*\]", " ", text or "").split())
     lage = " ".join(str(thema or "").split())
     kampf = re.search(r"schlacht|kanone|flotte|enter|ramm", kern + " " + lage, re.I)
@@ -1173,6 +1173,16 @@ def _titel_prompt(text, thema=""):
     else:
         art = ("The one decisive action, large in the frame. "
                "Not a battle, no cannon, no war flag, no ship from another story. ")
+    if erfunden:
+        return (
+            "Vertical 9:16 painted cinematic story poster, not a photograph, "
+            "not a stock portrait. The single most striking second. "
+            "The place is full, the person is inside the action, "
+            "not standing still and looking at the camera, not an empty room. "
+            "Rich color, hard light, deep shadow. "
+            "No text, no letters, no numbers, no logo, no watermark. Story: "
+            + ((lage + ". ") if lage else "") + kern[:500]
+        )
     return (
         "Vertical 9:16 cinematic poster still, the single most spectacular second of this event. "
         "Not the quiet opening and not the empty aftermath. "
@@ -1207,7 +1217,8 @@ def _titel_bild(kanal, plan):
             szenen.ordner(kanal), "titel_%s.png" % _zeit.strftime("%H%M%S"))
         prompt = _titel_prompt(
             szene.get("text") or "",
-            (kanal or {}).get("geschichte_thema") or "")
+            (kanal or {}).get("geschichte_thema") or "",
+            bool((kanal or {}).get("frei_erfunden")))
         print("[Szenen] Titelbild wird gemalt, eine Schlüsselszene")
         p = bilder.erzeuge(kanal, prompt, ziel, seite=(kanal or {}).get("format") or "9:16")
         if p and os.path.exists(p) and os.path.getsize(p) > 1024:

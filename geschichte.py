@@ -648,6 +648,24 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz="", vorher="
             "The last photograph already showed: " + vorher + ". "
             "Different distance and a different thing in the foreground. "
             "Do not repeat that pose or that framing. ")
+    if (kanal or {}).get("frei_erfunden"):
+        teile = [
+            anders
+            + "Vertical 9:16 painted cinematic story frame, not a photograph, "
+            "not a stock photo, not a portrait of a real person. "
+            "Rich color, hard light, deep shadow. The place is full: "
+            "furniture, weather, one foreground object that belongs to this second. "
+            "The person is inside the action, turned toward what they do, "
+            "never standing still and looking into the camera. "
+            "Not an empty hallway, not a gray room, not catalog clothes. "
+            "One clear action. No blood, no corpse, no severed head. "
+            "No readable text, no letters, no numbers, no logo, no watermark.",
+        ]
+        if kern:
+            teile.append(kern)
+        if aktion:
+            teile.append("The frame must show this action, the place full: " + aktion)
+        return " ".join(x for x in teile if x)
     teile = [
         anders
         + _kamera_satz(art)

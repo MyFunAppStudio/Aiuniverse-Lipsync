@@ -375,7 +375,9 @@ erzaehlt wird - nicht irgendein allgemeines Motiv.
             "Kein Jahr, wenn die Geschichte keins hat. "
             "Eine Lage, was dann passiert, am Ende eine Wendung. "
             "Kein Blut, kein abgetrennter Kopf. "
-            "Der Titel ist eine Zeile, hoechstens drei Worte, kein Jahr.\n"
+            "Der Titel ist eine Zeile, hoechstens drei Worte, kein Jahr. "
+            "Jedes Bild ist voll: Ort, Licht, ein Gegenstand im Vordergrund, die Handlung gross. "
+            "Nicht eine Person, die in einem leeren Flur in die Kamera schaut.\n"
         )
     print(f"[Text] {kanal['name']}: frage Claude...")
     antwort = _claude_anfrage(
