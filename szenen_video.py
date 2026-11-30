@@ -1107,14 +1107,19 @@ def _schluessel_szene(plan):
 def _titel_prompt(text, thema=""):
     kern = " ".join(re.sub(r"\[[^\]]*\]", " ", text or "").split())
     lage = " ".join(str(thema or "").split())
+    kampf = re.search(r"schlacht|kanone|flotte|enter|ramm", kern + " " + lage, re.I)
+    if kampf:
+        art = "Both sides are in the same frame, the clash huge, low angle. "
+    else:
+        art = ("The one decisive action, large in the frame. "
+               "Not a battle, no cannon, no war flag, no ship from another story. ")
     return (
         "Vertical 9:16 cinematic poster still, the single most spectacular second of this event. "
-        "Not the quiet opening, not the empty aftermath, not one lonely ship in fog or storm. "
-        "If it is a battle, both sides collide in the same frame, hulls and flags readable, "
-        "cannon smoke, low angle, the clash huge. "
-        "If one person decides the moment, that person is large and inside the action, "
+        "Not the quiet opening and not the empty aftermath. "
+        + art
+        + "If one person decides the moment, that person is large and inside the action, "
         "not a face filling the frame. "
-        "Sharp photoreal detail, directional light, dust or smoke in the light. "
+        "Sharp photoreal detail, directional light. "
         "No text, no letters, no numbers, no logo, no watermark. Event: "
         + ((lage + ". ") if lage else "") + kern[:500]
     )

@@ -279,12 +279,18 @@ def aufbauen(kanal, text, melde=None):
 
     gemacht, fehlend = 0, 0
     stempel = time.strftime("%H%M%S")
+    vorher = ""
     for i, satz in enumerate(saetze):
         if melde:
             melde(i + 1, len(saetze), "Bild %d von %d" % (i + 1, len(saetze)))
         name = "gs_%s_%02d.png" % (stempel, i + 1)
         ziel = os.path.join(ordner, name)
         prompt = flux_anweisung(kanal, satz, stil=stil, zusatz=zusatz)
+        if vorher:
+            prompt += (
+                " The previous image already showed this, so do not repeat that framing: "
+                + vorher
+                + ". Different distance, or a different thing in the foreground. Not the same pose.")
         print("[Bild] Szene %d malt: %s" % (i + 1, " ".join(prompt.split())[:140]))
         p = bilder.erzeuge(kanal, prompt, ziel,
                            referenz=referenz, seite=seite)
@@ -296,6 +302,7 @@ def aufbauen(kanal, text, melde=None):
             print("[Geschichte] Szene %d ohne Bild uebersprungen" % (i + 1))
             continue
         szenen.hinzufuegen(kanal, name, satz)
+        vorher = " ".join(satz.split("[")[0].split())[:160]
         if figur:
             d = szenen.laden(kanal)
             if d["szenen"]:
