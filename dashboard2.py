@@ -2179,7 +2179,22 @@ def themen_vorschlagen(key, wieviel=G4_WIEVIEL):
     schon += [(x.get("thema") or "") for x in (liste.get("erledigt") or [])]
     schon = [x for x in schon if x][-80:]
 
-    prompt = (
+    if d.get("frei_erfunden"):
+        prompt = (
+            "Du planst die Themenliste fuer einen Kurzvideo-Kanal mit frei erfundenen Geschichten.\n\n"
+            "Schlage genau %d Themen vor. Jedes ist eine erfundene Geschichte, kein echtes Ereignis, "
+            "keine echte Person, kein echter Kriminalfall.\n"
+            "Eine Lage, die man in zwei Minuten erzaehlen kann, mit einer Wendung. "
+            "Unheimlich darf es sein. Kein Blut, keine Leiche, kein abgetrennter Koerperteil.\n"
+            "Jedes Thema ist eine Zeile, konkret und kurz. Keine Nummerierung, keine Erklaerung.\n"
+            "%s\n"
+            "Antworte NUR mit einer JSON-Liste von Zeichenketten, sonst nichts."
+            % (wieviel,
+               ("Diese sind schon vergeben, nimm andere:\n- " + "\n- ".join(schon))
+               if schon else "")
+        )
+    else:
+        prompt = (
         "Du planst die Themenliste fuer einen Kurzvideo-Kanal.\n\n"
         "KANALNAME: %s\n\n"
         "SO BESCHREIBT SICH DER KANAL:\n%s\n\n"
@@ -2203,7 +2218,7 @@ def themen_vorschlagen(key, wieviel=G4_WIEVIEL):
            wieviel,
            ("Diese sind schon vergeben, nimm andere:\n- " + "\n- ".join(schon))
            if schon else "")
-    )
+        )
     try:
         antwort = text_generator._claude_anfrage(prompt, max_tokens=2000, kanal=d)
     except Exception as e:

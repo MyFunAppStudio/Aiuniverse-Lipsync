@@ -669,6 +669,16 @@ _e3_laden_alt = laden
 def laden():
     d = _e3_laden_alt()
     _erfunden_sicherstellen()
+    _erfunden_schluessel()
+    try:
+        platte = _p54_auf_platte().get("erfunden")
+        if isinstance(platte, dict) and isinstance(d.get("erfunden"), dict):
+            if platte.get("apis"):
+                d["erfunden"]["apis"] = platte.get("apis")
+            if platte.get("stimme_id") and not (d["erfunden"].get("stimme_id") or "").strip():
+                d["erfunden"]["stimme_id"] = platte.get("stimme_id")
+    except Exception:
+        pass
     try:
         for v in d.values():
             if isinstance(v, dict):
@@ -706,6 +716,42 @@ def _erfunden_sicherstellen():
         "frei_erfunden": True,
         "automatik_an": False,
     }
+    speichern(roh)
+
+
+def _kanal_hat_schluessel(v):
+    apis = (v or {}).get("apis") or {}
+    if not isinstance(apis, dict):
+        return False
+    for liste in apis.values():
+        for x in liste or []:
+            if isinstance(x, dict) and (x.get("key") or "").strip():
+                return True
+    return False
+
+
+def _erfunden_schluessel():
+    """Neuer Kanal ohne eigene Schluessel nimmt die eines Kanals, der welche hat."""
+    if "erfunden" in _p54_geloescht():
+        return
+    roh = _p54_auf_platte()
+    ziel = roh.get("erfunden")
+    if not isinstance(ziel, dict) or not ziel.get("frei_erfunden"):
+        return
+    if _kanal_hat_schluessel(ziel):
+        return
+    quelle = None
+    for k, v in roh.items():
+        if k == "erfunden" or not isinstance(v, dict):
+            continue
+        if _kanal_hat_schluessel(v):
+            quelle = v
+            break
+    if not quelle:
+        return
+    ziel["apis"] = json.loads(json.dumps(quelle.get("apis") or {}))
+    if not (ziel.get("stimme_id") or "").strip() and (quelle.get("stimme_id") or "").strip():
+        ziel["stimme_id"] = quelle.get("stimme_id")
     speichern(roh)
 
 
