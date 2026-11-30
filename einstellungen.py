@@ -668,13 +668,45 @@ _e3_laden_alt = laden
 
 def laden():
     d = _e3_laden_alt()
+    _erfunden_sicherstellen()
     try:
         for v in d.values():
             if isinstance(v, dict):
                 v.pop("geschichte_figur", None)
     except Exception:
         pass
+    if "erfunden" not in d and "erfunden" not in _p54_geloescht():
+        extra = _p54_auf_platte().get("erfunden")
+        if isinstance(extra, dict):
+            extra = dict(extra)
+            extra["id"] = "erfunden"
+            extra["_key"] = "erfunden"
+            d["erfunden"] = extra
     return d
+
+
+def _erfunden_sicherstellen():
+    """Ein Kanal fuer frei erfundene Geschichten. Einmal, nicht nach dem Loeschen."""
+    if "erfunden" in _p54_geloescht():
+        return
+    roh = _p54_auf_platte()
+    for v in roh.values():
+        if isinstance(v, dict) and (v.get("frei_erfunden") or (v.get("name") or "").strip() == "Erfunden"):
+            return
+    roh["erfunden"] = {
+        "id": "erfunden",
+        "emoji": "\U0001F3AC",
+        "name": "Erfunden",
+        "sprachen": ["de"],
+        "prompt": "",
+        "laenge": 90,
+        "laenge_einheit": "Sek",
+        "untertitel_an": True,
+        "format": "9:16",
+        "frei_erfunden": True,
+        "automatik_an": False,
+    }
+    speichern(roh)
 
 
 # ---------- Nachtrag m16: Slot fuer zwei Sprechende ----------

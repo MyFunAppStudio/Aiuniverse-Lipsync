@@ -367,8 +367,19 @@ erzaehlt wird - nicht irgendein allgemeines Motiv.
   "pinned_comment": "..."
 }}"""
 
+    if (kanal or {}).get("frei_erfunden"):
+        prompt += (
+            "\n\nDIESER KANAL IST FREI ERFUNDEN. Das steht ueber jeder Regel oben, "
+            "die eine belegte Sache, eine Quelle, eine Uniform der Zeit oder ein Jahr verlangt. "
+            "Erfinde die Geschichte. Nicht nachschlagen. Keine Ueberlieferung. "
+            "Kein Jahr, wenn die Geschichte keins hat. "
+            "Eine Lage, was dann passiert, am Ende eine Wendung. "
+            "Kein Blut, kein abgetrennter Kopf. "
+            "Der Titel ist eine Zeile, hoechstens drei Worte, kein Jahr.\n"
+        )
     print(f"[Text] {kanal['name']}: frage Claude...")
-    antwort = _claude_anfrage(prompt, kanal=kanal, suchen=True)
+    antwort = _claude_anfrage(
+        prompt, kanal=kanal, suchen=not (kanal or {}).get("frei_erfunden"))
     antwort = antwort.strip()
     if "```" in antwort:
         teile = antwort.split("```")
