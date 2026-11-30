@@ -27,6 +27,66 @@ def _hat_ton(pfad):
     return bool((r.stdout or "").strip())
 
 
+def _jahr_ziffer(text):
+    """Gesprochen bleibt das Jahr ein Wort. Im Untertitel steht 1969."""
+    einer = {
+        "null": 0, "ein": 1, "eins": 1, "zwei": 2, "drei": 3, "vier": 4,
+        "funf": 5, "fuenf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9,
+        "zehn": 10, "elf": 11, "zwoelf": 12, "zwolf": 12,
+        "dreizehn": 13, "vierzehn": 14, "fuenfzehn": 15, "funfzehn": 15,
+        "sechzehn": 16, "siebzehn": 17, "achtzehn": 18, "neunzehn": 19,
+    }
+    zehner = {
+        "zwanzig": 20, "dreissig": 30, "vierzig": 40, "fuenfzig": 50, "funfzig": 50,
+        "sechzig": 60, "siebzig": 70, "achtzig": 80, "neunzig": 90,
+    }
+
+    def bis99(s):
+        if not s:
+            return 0
+        if s in einer:
+            return einer[s]
+        if s in zehner:
+            return zehner[s]
+        for name, wert in (("ein", 1), ("zwei", 2), ("drei", 3), ("vier", 4),
+                           ("fuenf", 5), ("funf", 5), ("sechs", 6), ("sieben", 7),
+                           ("acht", 8), ("neun", 9)):
+            if s.startswith(name + "und") and s[len(name) + 3:] in zehner:
+                return wert + zehner[s[len(name) + 3:]]
+        return None
+
+    def bis999(s):
+        if "hundert" not in s:
+            return bis99(s)
+        links, rechts = s.split("hundert", 1)
+        a = bis99(links) if links else 1
+        b = bis99(rechts) if rechts else 0
+        if a is None or b is None or not (1 <= a <= 99):
+            return None
+        return a * 100 + b
+
+    def token(wort):
+        kern = wort.strip(".,;:!?\"'“”„")
+        s = (kern.lower().replace("ä", "ae").replace("ö", "oe")
+             .replace("ü", "ue").replace("ß", "ss"))
+        if len(s) < 10 or not s.isalpha():
+            return None
+        if "tausend" in s:
+            links, rechts = s.split("tausend", 1)
+            a = bis99(links) if links else 1
+            b = bis999(rechts) if rechts else 0
+            n = None if a is None or b is None else a * 1000 + b
+        elif "hundert" in s:
+            n = bis999(s)
+        else:
+            return None
+        if n is None or not (100 <= n <= 2099):
+            return None
+        return wort.replace(kern, str(n))
+
+    return " ".join(token(w) or w for w in (text or "").split(" "))
+
+
 def _masse(kanal):
     import video_bauen as vb
     try:
@@ -776,7 +836,7 @@ def plan_bauen(kanal, ordner):
             else:
                 dauer = float(s["sekunden"] or s["vorschlag"] or 3.0)
         dauer = max(0.8, min(120.0, dauer))
-        plan.append({"nr": nr, "quelle": quelle, "typ": s["typ"], "text": text,
+        plan.append({"nr": nr, "quelle": quelle, "typ": s["typ"], "text": _jahr_ziffer(text),
                      "stuecke": teile_info, "regie": regie,
                      "untertitel": bool(s["untertitel"]), "stimme": ton is not None,
                      "ton": ton, "bewegung": _m1_bewegung(s), "musik": s.get("musik", "auto"),

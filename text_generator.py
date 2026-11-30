@@ -1928,7 +1928,8 @@ def _nur_rede(paket):
     """Zwei Szenen, in denen nur jemand warnt oder erzaehlt, sind keine Geschichte."""
     import re
     rede = re.compile(
-        r"\b(warnt|erzählt|erzaehlt|erklärt|erklaert|berichtet|spricht)\b", re.I)
+        r"\b(warnt|erzählt|erzaehlt|erklärt|erklaert|berichtet|spricht|"
+        r"sagte|sagt|meldete|meldet|bemerkte|bemerkt|rief|ruft)\b", re.I)
     tut = re.compile(
         r"\b(schlag|läuf|laeuf|fäll|faell|ruder|zieh|werf|bind|stopf|sing|"
         r"stemm|tauch|schneid|pack|greif|reit|spring|stürz|stuerz|"
@@ -2036,7 +2037,11 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "BILD: 400 bis 700 Zeichen, nur was die Kamera in dieser Sekunde sieht. "
             "Kein Satz ueber die Quelle, kein 'genau der Moment', kein 'historisch belegt', "
             "kein 'ohne spaetere Erfindung'. "
-            "Das Bild zeigt genau das Verb des Satzes, nicht den Schritt davor. "
+            "Das Bild ist dieser Moment, nicht der naechste und nicht der vorige. "
+            "Steigt jemand ein, bevor er unten ist, ist er noch oben, nicht schon am Boden. "
+            "Ein Zitat ist keine eigene Szene. Es steht in dem Satz, bei dem es gesagt wird. "
+            "Erfinde keine Landschaft. Was flach ist, bleibt flach. Kein Berg, den die Quelle nicht nennt. "
+            "Der letzte Satz zeigt das Ergebnis, das man sieht, nicht nur dass jemand zurueckkehrte. "
             "Stopft er etwas in ein Ohr, sieht man das Ohr. Nicht das Kneten vorher. "
             "Gibt er das Signal, geht die Flagge hoch, nicht Maenner an Tauen. "
             "Ertrinkt er, ist er im Wasser. Stirbt er, stuerzt er, er liegt nicht als Leiche. "

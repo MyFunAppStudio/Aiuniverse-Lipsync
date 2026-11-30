@@ -238,6 +238,56 @@ def vorschlag(kanal, thema=""):
             "szenen": len(zerlege(text))}
 
 
+def _bild_passt(kanal, pfad, gesprochen):
+    """Vor dem Video: zeigt das Bild diesen Satz, oder wird es noch einmal gemalt."""
+    import base64
+    import json
+    import urllib.request
+    import bilder
+    try:
+        key = bilder._xai_key(kanal)
+    except Exception:
+        return True
+    if not isinstance(key, str) or not key or not os.path.exists(pfad):
+        return True
+    try:
+        with open(pfad, "rb") as f:
+            roh = base64.b64encode(f.read()).decode("ascii")
+    except Exception:
+        return True
+    frage = (
+        "Satz: %s\n"
+        "Zeigt das Bild genau diesen Moment, am richtigen Ort, ohne erfundene "
+        "Landschaft und ohne Gegenstand, den der Satz nicht nennt? "
+        "Nein, wenn es der Moment davor oder danach ist. "
+        "Antworte nur JA oder NEIN."
+        % (gesprochen or "")[:500]
+    )
+    daten = json.dumps({
+        "model": "grok-4-1-fast-non-reasoning",
+        "temperature": 0,
+        "max_tokens": 20,
+        "messages": [{"role": "user", "content": [
+            {"type": "text", "text": frage},
+            {"type": "image_url", "image_url": {"url": "data:image/png;base64," + roh}},
+        ]}],
+    }).encode("utf-8")
+    anfrage = urllib.request.Request(
+        "https://api.x.ai/v1/chat/completions",
+        data=daten,
+        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(anfrage, timeout=60) as r:
+            antwort = json.loads(r.read().decode("utf-8"))
+        text = (((antwort.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
+    except Exception as e:
+        print("[Bild] Pruefung uebersprungen:", e)
+        return True
+    urteil = " ".join(str(text).split()).strip()
+    print("[Bild] Pruefung: %s" % urteil[:80])
+    return not urteil.upper().startswith("NEIN")
+
+
 def aufbauen(kanal, text, melde=None):
     """Zerlegt den Text, erzeugt die Bilder, legt die Szenen an.
 
@@ -296,6 +346,12 @@ def aufbauen(kanal, text, melde=None):
         if not p:
             print("[Bild] Szene %d noch einmal, gleiche Beschreibung" % (i + 1))
             p = bilder.erzeuge(kanal, prompt, ziel, referenz=None, seite=seite)
+        if p and not _bild_passt(kanal, ziel, gesprochen):
+            print("[Bild] Szene %d zeigt nicht den Satz, male sie neu" % (i + 1))
+            p = bilder.erzeuge(
+                kanal,
+                prompt + " Wrong picture rejected. Show only this moment and this place, nothing added: " + gesprochen,
+                ziel, referenz=referenz, seite=seite)
         if not p:
             fehlend += 1
             print("[Geschichte] Szene %d ohne Bild uebersprungen" % (i + 1))
@@ -598,6 +654,9 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz="", vorher="
         + "No person standing in a corner, no woman or man on a stone slab, no pedestal. "
         "Each person appears once. Do not duplicate the same face. "
         "Render exactly the verb of the sentence and nothing else. "
+        "This moment only, not the next moment and not the one before. "
+        "Do not add a mountain, a tool, a second control or a color the sentence does not name. "
+        "If the place is a flat plain, it stays flat. "
         "If he gives a signal, the flag goes up. If he drowns, he is in the water, going under. "
         "If he dies, he is falling, not a corpse lying as the picture. "
         "No blood as the subject, no severed head, no mutilation, no corpse as the subject. "
