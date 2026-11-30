@@ -187,7 +187,7 @@ def _grok_text(prompt, max_tokens, kanal, suchen=False):
     for modell in modelle:
         daten = {
             "model": modell,
-            "temperature": 0.4,
+            "temperature": 0.9 if (kanal or {}).get("frei_erfunden") else 0.4,
             "max_tokens": min(int(max_tokens or 4000), 16000),
             "messages": [{"role": "user", "content": prompt}],
         }
@@ -369,15 +369,18 @@ erzaehlt wird - nicht irgendein allgemeines Motiv.
 
     if (kanal or {}).get("frei_erfunden"):
         prompt += (
-            "\n\nDIESER KANAL IST FREI ERFUNDEN. Das steht ueber jeder Regel oben, "
-            "die eine belegte Sache, eine Quelle, eine Uniform der Zeit oder ein Jahr verlangt. "
-            "Erfinde die Geschichte. Nicht nachschlagen. Keine Ueberlieferung. "
-            "Kein Jahr, wenn die Geschichte keins hat. "
-            "Eine Lage, was dann passiert, am Ende eine Wendung. "
-            "Kein Blut, kein abgetrennter Kopf. "
+            "\n\nDIESER KANAL IST GRUSEL, FREI ERFUNDEN. Das steht ueber jedem Text oben "
+            "ueber Geschichte, Quellen, Uniformen, Jahre und belegte Ereignisse. "
+            "Ignoriere den Masterprompt, wenn er von echten Ereignissen redet. "
+            "Erfinde eine Gruselgeschichte. Nicht nachschlagen. Keine echte Person, kein echter Fall. "
+            "Kein Jahr. "
+            "Nicht alltaeglich und nicht ruhig. Ab der ersten Szene ist etwas falsch und macht Angst. "
+            "Jede Szene laesst einen Sinn mit: was man hoert, riecht, spuert oder falsch sieht. "
+            "Die letzte Szene ist die schlimmste Sekunde, kein Lehrsatz, keine Moral. "
+            "Kein Blut, keine Leiche, kein abgetrennter Koerperteil. Die Angst kommt ohne das. "
             "Der Titel ist eine Zeile, hoechstens drei Worte, kein Jahr. "
-            "Jedes Bild ist voll: Ort, Licht, ein Gegenstand im Vordergrund, die Handlung gross. "
-            "Nicht eine Person, die in einem leeren Flur in die Kamera schaut.\n"
+            "Die Bildbeschreibung ist kein Foto: der Schrecken gross im Bild, der Ort voll, "
+            "giftige Farbe, hartes Licht. Nicht ein Mensch, der ruhig in die Kamera schaut.\n"
         )
     print(f"[Text] {kanal['name']}: frage Claude...")
     antwort = _claude_anfrage(

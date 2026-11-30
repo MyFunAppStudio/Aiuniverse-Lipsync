@@ -649,16 +649,22 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz="", vorher="
             "Different distance and a different thing in the foreground. "
             "Do not repeat that pose or that framing. ")
     if (kanal or {}).get("frei_erfunden"):
+        wechsel = ""
+        if vorher:
+            wechsel = (
+                "A different frame, not a copy of the last one. "
+                "The last one already showed: " + vorher + ". "
+                "Different angle and a different thing huge in front. ")
         teile = [
-            anders
-            + "Vertical 9:16 painted cinematic story frame, not a photograph, "
-            "not a stock photo, not a portrait of a real person. "
-            "Rich color, hard light, deep shadow. The place is full: "
-            "furniture, weather, one foreground object that belongs to this second. "
-            "The person is inside the action, turned toward what they do, "
-            "never standing still and looking into the camera. "
-            "Not an empty hallway, not a gray room, not catalog clothes. "
-            "One clear action. No blood, no corpse, no severed head. "
+            wechsel
+            + "Vertical 9:16 expressionist horror illustration, not a photograph, "
+            "not a stock photo, not a realistic face, not 35mm, not a portrait. "
+            "The frightening thing is huge and close. Extreme angle, dutch or from the floor. "
+            "One poisonous color against black, hard light, deep shadow. "
+            "You can almost hear it, smell it or feel the cold: breath, wet, a sound made visible. "
+            "The place is crowded with that dread, never an empty gray hallway. "
+            "Nobody stands calmly looking into the camera. Nobody poses. "
+            "No blood, no corpse, no severed head, no gore. "
             "No readable text, no letters, no numbers, no logo, no watermark.",
         ]
         if kern:

@@ -1175,11 +1175,11 @@ def _titel_prompt(text, thema="", erfunden=False):
                "Not a battle, no cannon, no war flag, no ship from another story. ")
     if erfunden:
         return (
-            "Vertical 9:16 painted cinematic story poster, not a photograph, "
-            "not a stock portrait. The single most striking second. "
-            "The place is full, the person is inside the action, "
-            "not standing still and looking at the camera, not an empty room. "
-            "Rich color, hard light, deep shadow. "
+            "Vertical 9:16 expressionist horror poster, not a photograph, "
+            "not a realistic face. The frightening second, huge and close. "
+            "Extreme angle, one poisonous color against black, hard light. "
+            "You can almost hear or feel it. Not an empty room, not a calm portrait. "
+            "No blood, no corpse, no gore. "
             "No text, no letters, no numbers, no logo, no watermark. Story: "
             + ((lage + ". ") if lage else "") + kern[:500]
         )

@@ -2181,11 +2181,12 @@ def themen_vorschlagen(key, wieviel=G4_WIEVIEL):
 
     if d.get("frei_erfunden"):
         prompt = (
-            "Du planst die Themenliste fuer einen Kurzvideo-Kanal mit frei erfundenen Geschichten.\n\n"
-            "Schlage genau %d Themen vor. Jedes ist eine erfundene Geschichte, kein echtes Ereignis, "
-            "keine echte Person, kein echter Kriminalfall.\n"
-            "Eine Lage, die man in zwei Minuten erzaehlen kann, mit einer Wendung. "
-            "Unheimlich darf es sein. Kein Blut, keine Leiche, kein abgetrennter Koerperteil.\n"
+            "Du planst die Themenliste fuer einen Gruselkanal. Alles ist frei erfunden.\n\n"
+            "Schlage genau %d Themen vor. Jedes ist eine Gruselgeschichte, "
+            "kein echtes Ereignis, keine echte Person, kein Kriminalfall.\n"
+            "Ab dem ersten Satz ist etwas falsch. Man hoert, riecht oder spuert es. "
+            "Nicht alltaeglich, nicht ruhig, nicht eine kleine Wendung am Ende. "
+            "Kein Blut, keine Leiche, kein abgetrennter Koerperteil.\n"
             "Jedes Thema ist eine Zeile, konkret und kurz. Keine Nummerierung, keine Erklaerung.\n"
             "%s\n"
             "Antworte NUR mit einer JSON-Liste von Zeichenketten, sonst nichts."
