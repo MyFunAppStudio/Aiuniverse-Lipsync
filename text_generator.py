@@ -374,18 +374,19 @@ erzaehlt wird - nicht irgendein allgemeines Motiv.
             "Ignoriere den Masterprompt, wenn er von echten Ereignissen redet. "
             "Erfinde eine Gruselgeschichte. Nicht nachschlagen. Keine echte Person, kein echter Fall. "
             "Kein Jahr. "
-            "Nicht alltaeglich und nicht ruhig. Ab der ersten Szene ist etwas falsch und macht Angst. "
-            "Jede Szene laesst einen Sinn mit: was man hoert, riecht, spuert oder falsch sieht. "
-            "Die letzte Szene ist die schlimmste Sekunde, kein Lehrsatz, keine Moral. "
-            "Kein Blut, keine Leiche, kein abgetrennter Koerperteil. Die Angst kommt ohne das. "
+            "Jede Geschichte hat dieselbe Form, egal welches Thema. "
+            "Der erste Satz zeigt schon, was falsch ist, und man sieht es. "
+            "Danach tut die Person eine Sache. Die naechste Szene ist ein anderer Ort "
+            "oder ein anderer Gegenstand, nicht noch einmal derselbe Blick. "
+            "Der letzte Satz ist der Preis. Die Sache laesst sich nicht rueckgaengig machen. Danach ist Schluss. "
+            "Ein Satz, in dem nur die Stimme lauter wird, die Furcht waechst, ein Geruch kommt, "
+            "etwas lockt, eine unsichtbare Kraft zieht, jemand fluestert oder jemand starrt, ist verboten. "
+            "Jede Szene aendert etwas, das man anfassen kann. "
+            "Kein Blut, keine Leiche, kein abgetrennter Koerperteil. "
             "Der Titel ist die Ueberschrift, zwei bis vier Worte, kein Satz, kein Jahr. "
-            "Beispiele: Das Klopfen in der Wand. Stimme im Kissen. "
-            "Der gesprochene Text ist Ich. Das Bild ist, was Ich sieht: "
-            "die eigenen Haende, das Loch, die Augen, der Geruch als das Ding selbst. "
-            "Nie eine fremde Frau und nie ein Nachthemd, das fuer Ich im Bild steht. "
-            "Nicht zweimal derselbe Blick in dasselbe Loch. Jede Szene ein anderes Ding, gross. "
-            "Die letzte Szene ist die schlimmste sichtbare Sekunde, danach ist Schluss. "
-            "Kein Satz, der nur weiterredet. "
+            "Der gesprochene Text ist Ich. Das Bild ist, was Ich sieht. "
+            "Nie eine fremde Frau und nie ein Nachthemd. "
+            "Nichts erfinden gilt hier nicht.\n"
         )
     print(f"[Text] {kanal['name']}: frage Claude...")
     antwort = _claude_anfrage(
@@ -2017,6 +2018,56 @@ def _zu_viele_bildunterschriften(paket):
     return schlecht >= max(3, len(texte) // 2)
 
 
+_GRUSEL_STOP = set("""
+ich und der die das ein eine in im am auf mit von zu den dem des nicht sich aus ist war wurde
+sie er es man nur dann aber wie nach vor mein meine mir mich dass wenn weil noch schon wieder
+dort hier zum zur bis oder auch hat hatte seine seiner ihren einer einem eines dieser dieses
+diese beim vom fuer durch ohne ueber unter zwischen alle alles keine kein keinen keiner nacht
+abend morgen zimmer haende eigenen eigene meinen meiner nichts etwas immer draussen erste ersten
+sein seine seinen seinem wird worden kann konnte muss musste soll sollte sehr ganz ganz
+""".split())
+_GRUSEL_TAT = __import__("re").compile(
+    r"(nagel|oeffn|öffn|schloss|schlie|riss|warf|lief|fiel|schnitt|dreh|fand|klingel|"
+    r"nahm|liess|ließ|brach|zog|hielt|trat|schlug|drueck|drück|steck|fehl|ging|rief|"
+    r"schrieb|loesch|lösch|brann|kipp|sprang|kroch|schob|wickel|band|kratz|klopf|"
+    r"verlor|vergass|vergaß|hob|griff|loest|löst|fuhr|schwamm|klemm|sass|saß|deckte|"
+    r"stiess|stieß|rollte|malte|haemmer|hämmer|schraub)")
+_GRUSEL_STIMMUNG = __import__("re").compile(
+    r"(fluester|flüster|lockte|lockt|furcht|geruch|unsichtbar|draeng|dräng|versprach|"
+    r"schien|starrt|lehnte|wehte|klang|naeher|näher)")
+
+
+def _grusel_langweilig(paket):
+    """True, wenn die Szenen nur Stimmung sind oder immer dasselbe Ding zeigen."""
+    texte = []
+    for s in (paket or {}).get("szenen") or []:
+        t = s.get("text") if isinstance(s, dict) else s
+        t = " ".join(str(t or "").split()).lower()
+        if t and t != "###":
+            texte.append(t)
+    if len(texte) < 4:
+        return False
+    taten = sum(1 for t in texte if _GRUSEL_TAT.search(t))
+    if taten * 2 < len(texte):
+        return True
+    letzter = texte[-1]
+    if _GRUSEL_STIMMUNG.search(letzter) and not _GRUSEL_TAT.search(letzter):
+        return True
+    zaehler = {}
+    for t in texte:
+        gesehen = set()
+        for w in t.replace(",", " ").replace(".", " ").split():
+            w = w.strip(".,;:!?\"'«»“”()[]")
+            if len(w) < 5 or w in _GRUSEL_STOP:
+                continue
+            gesehen.add(w)
+        for w in gesehen:
+            zaehler[w] = zaehler.get(w, 0) + 1
+    if zaehler and max(zaehler.values()) * 2 > len(texte):
+        return True
+    return False
+
+
 def erzeuge_paket(kanal, eigenes_thema=None):
     try:
         k = dict(kanal or {})
@@ -2129,6 +2180,16 @@ def erzeuge_paket(kanal, eigenes_thema=None):
                 "VORIGER VERSUCH ERZAEHLT DIE ARBEITSSCHRITTE. "
                 "Erzaehl das Ereignis: der Anfang, was dann passiert, wie es ausgeht. "
                 "Die Vorbereitung ist eine Szene, nicht die halbe Geschichte.\n")
+            paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k))))
+        if k.get("frei_erfunden") and _grusel_langweilig(paket):
+            print("[Text] Geschichte ist nur Stimmung, nochmal mit einem Preis")
+            k["prompt"] += (
+                "\n\nVORIGER VERSUCH IST LANGWEILIG. Das gilt fuer jede Geschichte, nicht nur fuer diese. "
+                "Nicht noch einmal dieselbe Nacht und dasselbe Loch. "
+                "Der erste Satz zeigt, was falsch ist. "
+                "Die Person tut eine Sache. Danach ein anderer Ort oder ein anderer Gegenstand. "
+                "Der letzte Satz ist der Preis, und man sieht ihn. "
+                "Kein Satz, in dem nur gefluestert, gestarrt, gerochen oder gelockt wird.\n")
             paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k))))
         return _bilder_aus_saetzen(_sprechtext_heilen(
             k, _eine_stimme(k, _auf_soll(paket, szenen, max(12, int(je * _p37_wps(k)))))))
