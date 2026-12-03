@@ -3171,7 +3171,7 @@ function tGeschichte(){
    +'<div style="display:flex;gap:7px;margin-bottom:9px">'
    +'<input type="text" id="gsthema" class="breit" placeholder="Thema — leer nimmt das nächste aus der Liste" value="'
    +h(S.einst.geschichte_thema||"")+'" onchange="themaFeld(this.value)">'
-   +'<button class="knopf or" id="gsknopf" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault()" onclick="textSchreiben()"'
+   +'<button class="knopf or" id="gsknopf" onclick="textSchreiben()"'
    +(S.schreibt?' disabled':'')+'>'+(S.schreibt?'schreibt…':'Schreiben')+'</button></div>'
    +'<textarea id="gsquelle" style="min-height:120px;margin-bottom:9px" '
    +'placeholder="Quelle nur zum jetzigen Thema. Ein neues Thema leert dieses Feld."'
