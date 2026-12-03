@@ -676,11 +676,11 @@ function utStandard(welche){
   if(welche==="rand")return Math.min(30,rand);
   return Math.min(40,scha);
 }
-function setzViele(d){
+function setzViele(d, still){
   var text=false;
   for(var f in d){S.einst[f]=d[f]; if(f==="geschichte_text")text=true}
-  if(text)setTimeout(function(){S.gs=null;ladeGeschichte()},260);
-  return api("/api/kanal?k="+S.kanal,d).then(function(){zeichne()});
+  if(text && !still)setTimeout(function(){S.gs=null;ladeGeschichte()},260);
+  return api("/api/kanal?k="+S.kanal,d).then(function(){if(!still)zeichne()});
 }
 function setz(feld,wert,zahlFeld){
   var anfang=["format","aufloesung","sprachen_eins","podest_an","podest_art","podest_text","figur_stand","figur_sicht"];
@@ -1564,13 +1564,13 @@ function quelleAltWeg(){
   if(String(e.geschichte_quelle_thema||"")===th && e.geschichte_quelle_thema) return;
   S.einst.geschichte_quelle="";
   S.einst.geschichte_quelle_thema=th;
-  setzViele({geschichte_quelle:"", geschichte_quelle_thema:th});
+  setzViele({geschichte_quelle:"", geschichte_quelle_thema:th}, true);
 }
 function quelleFeld(wert){
   var th=String((S.einst||{}).geschichte_thema||"");
   S.einst.geschichte_quelle=wert;
   S.einst.geschichte_quelle_thema=th;
-  setzViele({geschichte_quelle:wert, geschichte_quelle_thema:th});
+  setzViele({geschichte_quelle:wert, geschichte_quelle_thema:th}, true);
 }
 function themaFeld(wert){
   var neu=String(wert||"");
@@ -1579,7 +1579,7 @@ function themaFeld(wert){
   var q=el("gsquelle");
   if(q) q.value="";
   S.einst.geschichte_quelle="";
-  setzViele({geschichte_thema:neu, geschichte_quelle:"", geschichte_quelle_thema:neu});
+  setzViele({geschichte_thema:neu, geschichte_quelle:"", geschichte_quelle_thema:neu}, true);
 }
 function themaWaehlen(t){
   var f=el("thema"); if(f)f.value=t;
@@ -3171,7 +3171,7 @@ function tGeschichte(){
    +'<div style="display:flex;gap:7px;margin-bottom:9px">'
    +'<input type="text" id="gsthema" class="breit" placeholder="Thema — leer nimmt das nächste aus der Liste" value="'
    +h(S.einst.geschichte_thema||"")+'" onchange="themaFeld(this.value)">'
-   +'<button class="knopf or" id="gsknopf" onclick="textSchreiben()"'
+   +'<button class="knopf or" id="gsknopf" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault()" onclick="textSchreiben()"'
    +(S.schreibt?' disabled':'')+'>'+(S.schreibt?'schreibt…':'Schreiben')+'</button></div>'
    +'<textarea id="gsquelle" style="min-height:120px;margin-bottom:9px" '
    +'placeholder="Quelle nur zum jetzigen Thema. Ein neues Thema leert dieses Feld."'
@@ -3417,15 +3417,18 @@ function textSchreiben(){
   else weiter();
 }
 function textSchreibenLos(){
-  var thema=(el("gsthema")||{}).value||"";
+  var thema=((el("gsthema")||{}).value||"").trim();
   var bisher=(el("gstext")||{}).value||"";
   var quelle=(el("gsquelle")||{}).value||"";
   S.schreibt={thema:thema,bisher:bisher};
   S.einst.geschichte_text="";
+  if(thema) S.einst.geschichte_thema=thema;
   if(S.gs){S.gs.drehbuch=[];S.gs.saetze=0;S.gs.kosten=0;S.gs.drehbuch_mehr=0}
   if(S.szenen)S.szenen.szenen=[];
   zeichne();
-  api("/api/kanal?k="+S.kanal,{geschichte_text:""});
+  var merken={geschichte_text:""};
+  if(thema) merken.geschichte_thema=thema;
+  api("/api/kanal?k="+S.kanal,merken);
   api("/api/szenen?k="+S.kanal,{aktion:"alle_weg"});
   api("/api/vorschlag?k="+S.kanal,{thema:thema,bisher:bisher,quelle:quelle}).then(function(r){
     S.schreibt=null;
@@ -3436,7 +3439,8 @@ function textSchreibenLos(){
     }
     var d={geschichte_teil:0,geschichte_quelle:quelle,
       geschichte_quelle_thema:thema||(S.einst.geschichte_thema||"")};
-    if(r.thema&&r.thema_aus_liste)d.geschichte_thema=r.thema;
+    if(thema) d.geschichte_thema=thema;
+    else if(r.thema&&r.thema_aus_liste) d.geschichte_thema=r.thema;
     d.geschichte_serie="";
     d.geschichte_text=r.text;
     d.geschichte_vorspann=r.titel||"";
