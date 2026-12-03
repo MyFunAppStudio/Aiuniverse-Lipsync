@@ -340,8 +340,10 @@ function api(w,d){
 }
 function el(id){return document.getElementById(id)}
 
+var _dialogAb=0;
 function frage(titel,text,knopf,fn,gefahr){
-  el("dialog").innerHTML='<div class="dim" onclick="if(event.target===this)zu()"><div class="dlg">'
+  _dialogAb=Date.now()+700;
+  el("dialog").innerHTML='<div class="dim" onclick="if(Date.now()<_dialogAb)return;if(event.target===this)zu()"><div class="dlg">'
    +'<h2>'+h(titel)+'</h2><p>'+text+'</p><div class="zw">'
    +'<button class="knopf" onclick="zu()">Abbrechen</button>'
    +'<button class="knopf '+(gefahr?"":"or")+'" id="ja" style="'+(gefahr?"background:#9B2C3B;border-color:#9B2C3B;color:#fff;font-weight:700":"")+'">'+h(knopf)+'</button>'
@@ -3171,7 +3173,7 @@ function tGeschichte(){
    +'<div style="display:flex;gap:7px;margin-bottom:9px">'
    +'<input type="text" id="gsthema" class="breit" placeholder="Thema — leer nimmt das nächste aus der Liste" value="'
    +h(S.einst.geschichte_thema||"")+'" onchange="themaFeld(this.value)">'
-   +'<button class="knopf or" id="gsknopf" onclick="textSchreiben()"'
+   +'<button type="button" class="knopf or" id="gsknopf" onpointerdown="textSchreibenJetzt(event)" ontouchstart="textSchreibenJetzt(event)" onclick="textSchreibenJetzt(event)"'
    +(S.schreibt?' disabled':'')+'>'+(S.schreibt?'schreibt…':'Schreiben')+'</button></div>'
    +'<textarea id="gsquelle" style="min-height:120px;margin-bottom:9px" '
    +'placeholder="Quelle nur zum jetzigen Thema. Ein neues Thema leert dieses Feld."'
@@ -3395,6 +3397,19 @@ function ankerVorschlag(){
 /* Die Szenen der letzten Geschichte stehen sonst unter der neuen weiter -
    samt Clips, fuer die schon bezahlt wurde. Vor dem Schreiben wird
    deshalb gefragt, und dann werden sie geleert. */
+var _schreibUm=0;
+function textSchreibenJetzt(ev){
+  if(S.schreibt) return;
+  var jetzt=Date.now();
+  if(jetzt-_schreibUm<1500) return;
+  _schreibUm=jetzt;
+  var f=el("gsthema"), q=el("gsquelle"), t=el("gstext");
+  if(f) S._tippThema=f.value;
+  if(q) S._tippQuelle=q.value;
+  if(t) S._tippText=t.value;
+  try{ textSchreiben(); }
+  catch(e){ melde("Schreiben ging nicht: "+(e&&e.message?e.message:e)); }
+}
 function textSchreiben(){
   if(!erstBestaetigt()) return;
   var weiter=function(){
@@ -3417,9 +3432,12 @@ function textSchreiben(){
   else weiter();
 }
 function textSchreibenLos(){
-  var thema=((el("gsthema")||{}).value||"").trim();
-  var bisher=(el("gstext")||{}).value||"";
-  var quelle=(el("gsquelle")||{}).value||"";
+  var feld=el("gsthema");
+  var thema=String(feld?feld.value:(S._tippThema||"")).trim();
+  var textfeld=el("gstext");
+  var bisher=textfeld?textfeld.value:(S._tippText||"");
+  var quellfeld=el("gsquelle");
+  var quelle=quellfeld?quellfeld.value:(S._tippQuelle||"");
   S.schreibt={thema:thema,bisher:bisher};
   S.einst.geschichte_text="";
   if(thema) S.einst.geschichte_thema=thema;
