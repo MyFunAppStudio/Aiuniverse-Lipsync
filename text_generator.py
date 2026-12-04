@@ -121,15 +121,10 @@ def _grok_nachsehen(prompt, max_tokens, key):
     n = zahl.group(1) if zahl else "die verlangte Zahl"
     recherche_auftrag = (
         "Thema: %s\n\n"
-        "Erst suchen, dann das Ereignis erzaehlen. Noch kein Drehbuch und kein JSON.\n"
-        "Suche, was passiert ist oder ueberliefert ist, in der echten Reihenfolge. "
-        "Leute, Ort, Gebaeude, Fahrzeuge, Gegenstaende nur, wenn du sie findest. "
-        "Was du nicht findest, weglassen.\n"
-        "Dann erzaehlst du es in normalen Saetzen, so wie man es jemandem erzaehlt. "
-        "Der Anfang, was dann passiert, wie es ausgeht. "
-        "Das ist das Ereignis, nicht die Arbeit an einem Gegenstand. "
-        "Eine Vorbereitung hoechstens ein Satz. Genau %s Saetze, einer pro Szene. "
-        "Kein Sprung zurueck. Keine Links.\n"
+        "Schlage nach, was zu diesem Thema sicher bekannt ist. Noch kein Drehbuch und kein JSON.\n"
+        "Der Auftrag des Kanals bestimmt, was davon gebraucht wird. "
+        "Ist der Auftrag eine erfundene Geschichte, antworte nur mit dem Wort ERFUNDEN.\n"
+        "Sonst die belegten Angaben in normalen Saetzen, etwa %s Stuecke. Keine Links.\n"
         % (thema, n)
     )
     recherche = _grok_mit_suche(recherche_auftrag, 2500, key)
@@ -138,17 +133,10 @@ def _grok_nachsehen(prompt, max_tokens, key):
     print("[Text] Recherche da, schreibe das Drehbuch")
     drehbuch = _grok_drehbuch(
         prompt
-        + "\n\nRECHERCHE, DAS GILT:\n"
-        "Das Thema ist schon nachgesehen. Schreibe nur daraus. "
-        "Das zwischen den Linien ist die Erzaehlung. Jeder Satz wird eine Szene, in dieser Reihenfolge. "
-        "Erzaehl das Ereignis. Mach daraus keine Anleitung und keine zusaetzlichen Handgriffe. "
-        "Erfinde keine Person, kein Aussehen, kein Gebaeude und keinen Gegenstand, der hier fehlt. "
-        "Was unter Unbekannt steht, kommt nicht vor. "
-        "Jede Szene ist eine sichtbare Handlung, nicht eine Rede. "
-        "Der gesprochene Satz sagt, was sich aendert, nicht wie jemand aussieht. "
-        "Dieselbe Vorbereitung nicht auf mehrere Szenen verteilen. "
-        "Zwei Szenen hintereinander nicht dieselbe Einstellung. "
-        "Das Bild zeigt nur, was die Kamera sieht, ohne Satz ueber die Quelle.\n"
+        + "\n\nRECHERCHE, NUR ALS HILFE:\n"
+        "Der Masterprompt und die Regeln des Kanals bestimmen die Art. "
+        "Die Notizen zaehlen nicht mehr als der Prompt. "
+        "Ist der Prompt eine erfundene Geschichte, ignoriere die Notizen.\n"
         "-----\n%s\n-----\n"
         "Antworte NUR mit dem JSON aus dem Auftrag oben.\n"
         % recherche.strip()[:6000],
@@ -327,14 +315,12 @@ REGELN:
 AUFGABE:
 Erstelle EIN komplettes Video-Paket.
 Sprache: {_sprache}
-Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. SPRECHTEXT IST EINE BELEGTE SACHE, nicht das ganze Ereignis von vorn bis hinten. Der erste Satz ist der Anfang dieser Sache, die erste Handlung. Jede folgende Szene ist der naechste Moment, in der echten Zeit. Kein Sprung zurueck. Falsch: erst der Mast, dann jemand, der das vorher erklaert hat. Der letzte Satz ist die Folge. Ein Punkt, keine Frage. Die meisten Bilder sind Handlung: jemand schlaegt, laeuft, faellt, rudert, zieht, wirft oder geht unter. Das Bild zeigt genau den Satz dieser Szene, nicht den Moment davor oder danach. Weit hoechstens einmal. Keine Frau und kein Mann in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal im Bild. Erfinde nichts. Ist es eine Sage oder ein Gott, sagt der erste Satz, dass es die Ueberlieferung ist, und nennt im selben Satz die erste Handlung. Nicht: Die Ueberlieferung zeigt wie. Normales {_sprache}, ganze Woerter.
+Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. Der Masterprompt und die Regeln dieses Kanals bestimmen die Art. Schreibe nicht in ein anderes Format um. Der erste Satz faengt an, jeder weitere ist der naechste Moment, der letzte macht das Ergebnis klar. Ein Punkt, keine Frage. Normales {_sprache}, ganze Woerter. Das Bild zeigt genau den Satz dieser Szene.
 {P49_THEMA % eigenes_thema if eigenes_thema else "Waehle selbst ein passendes Thema."}
 
-Bildbeschreibungen konkret, nicht ein Stichwort.\n\nBILDER: bild hat 400 bis 700 Zeichen und beschreibt nur das Ereignis dieser Szene. Das erste Wort ist Weit, Person oder Nah, mit Punkt. Danach detailgetreu: die Handlung, wer was womit tut. Die Gegenstaende mit Material und Form, Bronzekanone, Ruder, Enterhaken, nicht nur Waffen. Die Sache an den Merkmalen, an denen man sie erkennt. Die Leute in Kleidung ihrer Zeit und ihrer Seite, mit dem, was sie in der Hand haben. Keine moderne Uniform, keine Flagge aus einer spaeteren Zeit. Bist du dir bei einem Detail nicht sicher, lass es weg. Nie zweimal hintereinander dieselbe Einstellung. Keine Person in der Ecke, keine Steinplatte, kein Podest. Dieselbe Person nur einmal. Kein Blut als Motiv, kein abgetrennter Kopf, keine Leiche als Bild. Ertrinkt jemand, ist er im Wasser. Stirbt jemand, stuerzt er.\n\nBEWEGUNG: Ein kurzer Satz, was sich in der Szene bewegt. Nicht eine Frau, die mit den Haenden zeigt. Nicht die Kamera.
+Bildbeschreibungen konkret, nicht ein Stichwort. 400 bis 700 Zeichen, nur was die Kamera in dieser Szene sieht. Keine Schrift im Bild.
 
-TITEL: Das Feld titel ist die Ueberschrift auf dem ersten Bild, zwei Sekunden, ohne Stimme. Zwei Zeilen, getrennt durch einen Zeilenumbruch. Zeile 1 nennt das Ereignis in hoechstens drei Worten, so konkret wie moeglich. Schlacht von Lepanto, nicht nur Lepanto. Mount Everest bleibt Mount Everest, weil der Berg die Sache ist. Zeile 2 nur das Jahr in Ziffern, zum Beispiel 1571. Kein Satz, kein Punkt, keine Frage.
-ABLAUF: Jede neue Geschichte gleich. Eine belegte Sache, die der Titel nicht schon sagt. Der erste Satz ist der Anfang, die erste Handlung. Danach nur der naechste Moment, kein Sprung zurueck. Zuletzt die Folge, ein Punkt, keine Frage. Sage und Goetter sind Ueberlieferung. Das sagt der erste Satz, zusammen mit der ersten Handlung. Nicht: Die Ueberlieferung zeigt wie.
-BILD: Die meisten Szenen sind Handlung, nicht Lage. Nah oder Person: jemand schlaegt, laeuft, faellt, rudert, zieht, wirft oder geht unter. Weit hoechstens einmal, nur wenn man die Sache sonst nicht erkennt. Nie zweimal hintereinander dieselbe Totale. Keine Frau und kein Mann in der Ecke.
+TITEL: Kurz, passend zum Thema, so wie es der Masterprompt will. Kein ganzer Satz.
 
 Antworte NUR mit JSON, ohne Erklaerung, ohne Markdown.
 Teile die Geschichte in {anzahl_bilder} SZENEN. Jede Szene hat ihren eigenen
@@ -358,24 +344,8 @@ erzaehlt wird - nicht irgendein allgemeines Motiv.
 
     if (kanal or {}).get("frei_erfunden"):
         prompt += (
-            "\n\nDIESER KANAL IST GRUSEL, FREI ERFUNDEN. Das steht ueber jedem Text oben "
-            "ueber Geschichte, Quellen, Uniformen, Jahre und belegte Ereignisse. "
-            "Ignoriere den Masterprompt, wenn er von echten Ereignissen redet. "
-            "Erfinde eine Gruselgeschichte. Nicht nachschlagen. Keine echte Person, kein echter Fall. "
-            "Kein Jahr. "
-            "Jede Geschichte hat dieselbe Form, egal welches Thema. "
-            "Der erste Satz zeigt schon, was falsch ist, und man sieht es. "
-            "Danach tut die Person eine Sache. Die naechste Szene ist ein anderer Ort "
-            "oder ein anderer Gegenstand, nicht noch einmal derselbe Blick. "
-            "Der letzte Satz ist der Preis. Die Sache laesst sich nicht rueckgaengig machen. Danach ist Schluss. "
-            "Ein Satz, in dem nur die Stimme lauter wird, die Furcht waechst, ein Geruch kommt, "
-            "etwas lockt, eine unsichtbare Kraft zieht, jemand fluestert oder jemand starrt, ist verboten. "
-            "Jede Szene aendert etwas, das man anfassen kann. "
-            "Kein Blut, keine Leiche, kein abgetrennter Koerperteil. "
-            "Der Titel ist die Ueberschrift, zwei bis vier Worte, kein Satz, kein Jahr. "
-            "Der gesprochene Text ist Ich. Das Bild ist, was Ich sieht. "
-            "Nie eine fremde Frau und nie ein Nachthemd. "
-            "Nichts erfinden gilt hier nicht.\n"
+            "\n\nDIESER KANAL IST ERFUNDEN. Nicht nachschlagen. Keine echte Person als wahren Fall. "
+            "Der Masterprompt und die Regeln bestimmen die Art. Schreibe nicht in ein anderes Format um.\n"
         )
     print(f"[Text] {kanal['name']}: frage Claude...")
     antwort = _claude_anfrage(
@@ -2084,40 +2054,8 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "Jeder Satz ist fertig und endet mit einem Punkt. "
             "Hoere nie mitten im Satz auf, auch nicht um die Wortzahl zu treffen. "
             "Lieber einen ganzen Satz weniger als 'vor der.' oder 'weil die.'. "
-            "Jahreszahlen als ein Wort: fuenfzehnhunderteinundsiebzig, nicht 1571 "
-            "und nicht drei eins zwei. Daten ebenso: siebten Oktober.\n"
-            "TON: Erzaehl das Ereignis. Der Anfang, was dann passiert, wie es ausgeht. "
-            "So, wie man es jemandem erzaehlt. Nicht die Arbeitsschritte an einem Gegenstand. "
-            "Eine Vorbereitung hoechstens eine Szene. "
-            "Weit hoechstens einmal. Kein stehender Mann, der zeigt. "
-            "Das Jahr nur einmal, als Wort. Nicht als eigene Szene. "
-            "Keine Floskel: Schicksal, fuer immer, unangefochten. Nichts erfinden. "
-            "Kennt die Quelle das Aussehen einer Gestalt nicht, erfinde kein Kleid und keinen Ort dafuer. "
-            "Zeig die Person, die der Satz nennt, bei genau diesem Verb. "
-            "Der letzte Satz ist die sichtbare Folge, keine Lehre und kein 'er gewinnt Wissen'. "
-            "Der Satz sagt, was sich aendert. Nicht, wie jemand aussieht, und nicht aus welchem Holz ein Werkzeug ist. "
-            "Aussehen und Material nur ins Bild. "
-            "Dieselbe Vorbereitung nicht in mehrere Szenen zerlegen. Drei Handgriffe an demselben Ding sind eine Szene. "
-            "Zwei Szenen hintereinander nicht dieselbe Einstellung und nicht derselbe Mann in derselben Pose. "
-            "Personen, Schauplatz, Gebaeude, Fahrzeuge und Gegenstaende nur so, wie die Suche sie fuer dieses Jahr belegt. "
-            "Dramatisch ist diese Handlung, nah und konkret, nicht eine Floskel und nicht Blut. "
-            "Ist es eine Sage oder ein Gott, sagt der erste Satz, dass es die Ueberlieferung ist.\n"
-            "Keine Frau und kein Mann in der Ecke, keine Steinplatte. "
-            "Dieselbe Person nur einmal im Bild.\n"
-            "BILD: 400 bis 700 Zeichen, nur was die Kamera in dieser Sekunde sieht. "
-            "Kein Satz ueber die Quelle, kein 'genau der Moment', kein 'historisch belegt', "
-            "kein 'ohne spaetere Erfindung'. "
-            "Das Bild ist dieser Moment, nicht der naechste und nicht der vorige. "
-            "Ein Zitat ist keine eigene Szene. Es gehoert zu der Handlung, bei der es gesagt wird. "
-            "Erfinde keinen Ort, keine Landschaft und keinen Gegenstand. Nur, was die Suche fuer diesen Moment hergibt. "
-            "Der letzte Satz zeigt das Ergebnis, das man sieht. "
-            "Stopft er etwas in ein Ohr, sieht man das Ohr. Nicht das Kneten vorher. "
-            "Gibt er das Signal, geht die Flagge hoch, nicht Maenner an Tauen. "
-            "Ertrinkt er, ist er im Wasser. Stirbt er, stuerzt er, er liegt nicht als Leiche. "
-            "Kein abgetrennter Kopf, auch nicht im Text. Kein Blut als Motiv. "
-            "Nichts ins Bild, was der Satz nicht sagt. "
-            "Kein Fernrohr, keine Kanone mit Raedern, keine spaetere Flagge, "
-            "wenn du das nicht sicher weisst. Kein Avatar im Standbild.\n"
+            "Der Masterprompt und die Regeln dieses Kanals bestimmen die Art. "
+            "Schreibe nicht in ein anderes Format um.\n"
             % (gesamt, szenen, worte, je, sek, fuellen))
         print("[Text] %d Szenen, zusammen %.0f Sekunden, etwa %d Woerter"
               % (szenen, gesamt, worte))
@@ -2161,9 +2099,17 @@ def _lage_satz(kanal):
 
 
 def lade_prompt(kanal):
-    text = _lage_prompt_alt(kanal)
-    extra = _lage_satz(kanal)
-    if extra and extra not in (text or ""):
-        return (text or "").rstrip() + "\n\n" + extra
+    """Das Feld des Kanals gilt. Kein Format eines anderen Kanals wird angehaengt."""
+    k = kanal or {}
+    text = (k.get("prompt") or "").strip()
+    if not text:
+        try:
+            datei = config.ORDNER_REGELN / ("prompt_%s.txt" % k.get("id"))
+            if datei.exists():
+                text = datei.read_text(encoding="utf-8").strip()
+        except Exception:
+            text = ""
+    if not text:
+        text = "Du bist Erzaehler fuer den Kanal %s." % (k.get("name") or "")
     return text
 
