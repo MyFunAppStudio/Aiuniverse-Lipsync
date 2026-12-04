@@ -389,6 +389,7 @@ function laden(){
       zeigeKopf();
       quelleAltWeg();
       zeichne();
+      textSchreibenPruefen();
     });
   });
 }
@@ -3483,24 +3484,45 @@ function textSchreibenFertig(r){
     melde((r.titel?r.titel+" · ":"")+r.szenen+" Szenen geschrieben. Lies drüber, dann erzeugen.");
   });
 }
+function textSchreibenPruefen(){
+  if(!S.kanal||S.schreibt||S._pruef) return;
+  S._pruef=1;
+  api("/api/vorschlag?k="+S.kanal).then(function(r){
+    S._pruef=0;
+    if(!r||!r.laeuft||S.schreibt) return;
+    var thema=(S.einst&&S.einst.geschichte_thema)||"";
+    S.schreibt={thema:thema,bisher:""};
+    S._schreibStand={thema:thema,bisher:"",quelle:(S.einst&&S.einst.geschichte_quelle)||"",n:0};
+    zeichne();
+    textSchreibenHolen();
+  }).catch(function(){ S._pruef=0; });
+}
 function textSchreibenHolen(){
-  if(!S.schreibt) return;
+  if(!S.schreibt||S._holAn) return;
+  S._holAn=1;
   var p=S._schreibStand||{};
   p.n=(p.n||0)+1;
-  if(p.n>45){
+  if(p.n>200){
+    S._holAn=0;
     S.schreibt=null;
     zeichne();
     return melde("Das Schreiben hat zu lange gebraucht. Nochmal auf Schreiben.");
   }
   api("/api/vorschlag?k="+S.kanal).then(function(r){
+    S._holAn=0;
     if(r&&r.laeuft) return setTimeout(textSchreibenHolen, 2000);
     textSchreibenFertig(r);
-  }).catch(function(){ setTimeout(textSchreibenHolen, 2500); });
+  }).catch(function(){ S._holAn=0; setTimeout(textSchreibenHolen, 2500); });
 }
 
 
 
 /* ---------- Start ---------- */
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState!=="visible"||!S.kanal) return;
+  if(S.schreibt) textSchreibenHolen();
+  else textSchreibenPruefen();
+});
 try{var _t=(location.search.match(/[?&]tab=([a-z]+)/)||[])[1];if(_t)S.tab=_t}catch(e){}
 api("/api/schluessel")
  .then(function(s){S.schluessel=s;return laden()})
