@@ -468,9 +468,16 @@ def _platte(kanal):
 
 
 def _zusatz_tauglich(zusatz):
-    """Der alte Stil-Anker hat jeder Szene denselben Angriff vorgeschrieben."""
+    """Der alte fotorealistische Anker macht jedes Bild steril."""
     z = (zusatz or "").strip()
     niedrig = z.lower()
+    if niedrig.startswith("photorealistic cinematic still"):
+        z = (
+            "cinematic painted frame, not a photograph, not a sterile studio, "
+            "rich color, hard light and deep shadow, texture you can feel, "
+            "the subject large and alive, no flat gray, no catalog lighting, "
+            "no text, no letters, no numbers")
+        niedrig = z.lower()
     if "people charging" in niedrig or "firing or riding" in niedrig:
         return ""
     z = _p84_re.sub(
@@ -667,7 +674,9 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz="", vorher="
     art, kern = _kamera(kern, gesprochen or rest)
     if art_fest in ("nah", "person", "weit"):
         art = art_fest
-    look = STIL_TEXT.get((stil or "").strip().lower()) or "photorealistic, natural light, sharp detail"
+    look = STIL_TEXT.get((stil or "").strip().lower()) or (
+        "cinematic painted frame, not a photograph, rich color, "
+        "hard light and deep shadow, textured, alive")
     extra = _zusatz_tauglich(zusatz)
     aktion = " ".join((gesprochen or rest or "").split())
     if kern and _p84_re.search(r"\b(liegt|liegen|hängt|haengt)\b", kern, _p84_re.I):
@@ -723,7 +732,7 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz="", vorher="
         "A fight shows the people and the weapons, not blood. "
         "Do not invent a telescope, a wheeled cannon, or any object the sentence does not name. "
         "Period-accurate. No modern uniform, no flag from a later century, no identical crowd. "
-        "Natural color. One action only. "
+        "Rich color, dramatic light, not a flat stock photo. One action only. "
         "No readable text, no signs, no letters, no numbers, no logo, no watermark.",
         look,
     ]

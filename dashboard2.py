@@ -2429,13 +2429,12 @@ def slot_bereit(key, slot, *teile):
 # wie ein Historienbild, so wie er es ausgesucht hat. Aendern kann er
 # ihn im Feld jederzeit; der Knopf setzt immer genau diesen ein.
 
-# Stefans Avatare sind fotografierte Menschen. Ein gemalter
-# Hintergrund dahinter sieht zwangslaeufig falsch aus, egal wie gut
-# das Gemaelde ist. Der Anker muss also fotorealistisch sein - und er
-# gilt fuer das HINTERGRUNDBILD, in das Kling die Avatare setzt.
-# Darum: Vordergrund frei lassen, damit die Figuren Platz haben.
-G7_ANKER = ("photorealistic cinematic still, shot on 35mm, "
-            "the place and the year as described, natural light, sharp, "
+# Stefans Avatare waren Fotos. Die gibt es so nicht mehr.
+# Der Anker gilt fuer jedes Bild des Kanals: nicht fotorealistisch,
+# nicht steril. Wer im Feld etwas Eigenes schreibt, bleibt dabei.
+G7_ANKER = ("cinematic painted frame, not a photograph, not a sterile studio, "
+            "rich color, hard light and deep shadow, texture you can feel, "
+            "the subject large and alive, no flat gray, no catalog lighting, "
             "no text, no letters, no numbers")
 
 
