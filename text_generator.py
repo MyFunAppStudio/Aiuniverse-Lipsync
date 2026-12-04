@@ -38,7 +38,7 @@ def _grok_rohtext(ergebnis):
     return "\n".join(teile).strip()
 
 
-def _grok_holen(url, key, koerper):
+def _grok_holen(url, key, koerper, zeit=90):
     anfrage = urllib.request.Request(
         url,
         data=json.dumps(koerper).encode(),
@@ -47,7 +47,7 @@ def _grok_holen(url, key, koerper):
             "content-type": "application/json",
         },
     )
-    with urllib.request.urlopen(anfrage, timeout=600) as antwort:
+    with urllib.request.urlopen(anfrage, timeout=zeit) as antwort:
         return json.loads(antwort.read().decode())
 
 
@@ -63,38 +63,27 @@ def _thema_aus_prompt(prompt):
 
 
 def _grok_mit_suche(auftrag, max_tokens, key):
-    """Ein Aufruf mit Netzsuche. None, wenn kein Modell mitmacht."""
-    modelle = ["grok-4.20", "grok-4.1-fast", "grok-4.7"]
-    letzter = None
-    for modell in modelle:
-        koerper = {
-            "model": modell,
-            "temperature": 0.3,
-            "max_output_tokens": min(int(max_tokens or 4000), 16000),
-            "input": [{"role": "user", "content": auftrag}],
-            "tools": [{"type": "web_search"}],
-        }
-        try:
-            ergebnis = _grok_holen("https://api.x.ai/v1/responses", key, koerper)
-        except urllib.error.HTTPError as f:
-            letzter = "%s: %s" % (f.code, f.read().decode()[:160])
-            print("[Text] Suche %s %s" % (modell, letzter))
-            if f.code in (400, 404, 422):
-                continue
-            return None
-        except Exception as e:
-            print("[Text] Suche:", e)
-            return None
-        text = _grok_rohtext(ergebnis)
-        if not text.strip():
-            print("[Text] Suche %s lieferte keinen Text" % modell)
-            continue
-        usage = ergebnis.get("usage") or {}
-        details = usage.get("server_side_tool_usage_details") or {}
-        print("[Text] Netz: %s, Suchen %s" % (modell, details.get("web_search_calls", "?")))
-        return text
-    print("[Text] Netzsuche ging nicht. %s" % (letzter or ""))
-    return None
+    """Ein kurzer Suchaufruf. Haengt er, wird ohne Netz geschrieben."""
+    koerper = {
+        "model": "grok-4-1-fast",
+        "temperature": 0.3,
+        "max_output_tokens": min(int(max_tokens or 2500), 4000),
+        "input": [{"role": "user", "content": auftrag}],
+        "tools": [{"type": "web_search"}],
+    }
+    try:
+        ergebnis = _grok_holen("https://api.x.ai/v1/responses", key, koerper, zeit=25)
+    except Exception as e:
+        print("[Text] Suche ausgelassen:", e)
+        return None
+    text = _grok_rohtext(ergebnis)
+    if not text.strip():
+        print("[Text] Suche lieferte keinen Text")
+        return None
+    usage = ergebnis.get("usage") or {}
+    details = usage.get("server_side_tool_usage_details") or {}
+    print("[Text] Netz: grok-4-1-fast, Suchen %s" % details.get("web_search_calls", "?"))
+    return text
 
 
 def _grok_drehbuch(auftrag, max_tokens, key):
@@ -108,7 +97,7 @@ def _grok_drehbuch(auftrag, max_tokens, key):
             "messages": [{"role": "user", "content": auftrag}],
         }
         try:
-            ergebnis = _grok_holen("https://api.x.ai/v1/chat/completions", key, daten)
+            ergebnis = _grok_holen("https://api.x.ai/v1/chat/completions", key, daten, zeit=90)
         except urllib.error.HTTPError as f:
             print("[Text] Drehbuch %s %s" % (modell, f.code))
             if f.code in (400, 404, 422):
@@ -192,7 +181,7 @@ def _grok_text(prompt, max_tokens, kanal, suchen=False):
             "messages": [{"role": "user", "content": prompt}],
         }
         try:
-            ergebnis = _grok_holen("https://api.x.ai/v1/chat/completions", key, daten)
+            ergebnis = _grok_holen("https://api.x.ai/v1/chat/completions", key, daten, zeit=90)
             text = _grok_rohtext(ergebnis)
             if text.strip():
                 print("[Text] Modell: %s" % modell)
@@ -240,7 +229,7 @@ def _claude_anfrage(prompt, max_tokens=20000, kanal=None, suchen=False):
             }
         )
         try:
-            with urllib.request.urlopen(anfrage, timeout=600) as antwort:
+            with urllib.request.urlopen(anfrage, timeout=120) as antwort:
                 ergebnis = json.loads(antwort.read().decode())
             print(f"[Text] Modell: {modell}")
             return ergebnis["content"][0]["text"]
@@ -2133,64 +2122,6 @@ def erzeuge_paket(kanal, eigenes_thema=None):
         print("[Text] %d Szenen, zusammen %.0f Sekunden, etwa %d Woerter"
               % (szenen, gesamt, worte))
         paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k))))
-        ist = _paket_worte(paket)
-        if (isinstance(paket, dict) and paket.get("szenen")
-                and (len(paket["szenen"]) != szenen or ist > int(worte * 1.15))):
-            print("[Text] %d Szenen, %d Woerter, erlaubt %d Szenen und %d Woerter. Nochmal."
-                  % (len(paket["szenen"]), ist, szenen, worte))
-            k["prompt"] += (
-                "\n\nVORIGER VERSUCH WAR ZU LANG: %d Szenen und %d Woerter. "
-                "Diesmal genau %d Szenen. Streiche ganze Saetze, bis zusammen "
-                "hoechstens %d Woerter bleiben. Schneide nie mitten im Satz ab.\n"
-                % (len(paket["szenen"]), ist, szenen, worte))
-            paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k))))
-            ist = _paket_worte(paket)
-        if isinstance(paket, dict) and paket.get("szenen") and ist < int(worte * 0.85):
-            print("[Text] %d Woerter, fuer %.0f Sekunden brauchen es %d. Nochmal."
-                  % (ist, gesamt, worte))
-            k["prompt"] += (
-                "\n\nVORIGER VERSUCH WAR ZU KURZ: %d Woerter. "
-                "Die Geschichte muss ungefaehr %d Woerter haben, sonst ist das Video "
-                "kuerzer als eingestellt. Ergaenze fehlende Schritte des Ereignisses. "
-                "Schneide nichts ab. Der Abspann zaehlt nicht mit.\n"
-                % (ist, worte))
-            paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k) * 1.1)))
-        if _zu_viele_bildunterschriften(paket):
-            print("[Text] Szenen sind nur Posen, nochmal als Geschichte")
-            k["prompt"] += (
-                "\n\nVORIGER VERSUCH BESCHREIBT NUR POSEN. "
-                "Jede Geschichte gleich: erst der Start, dann der Ablauf in der "
-                "Reihenfolge, zuletzt das Ziel. Ein Punkt. Keine Frage.\n")
-            paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k))))
-        if _nur_rede(paket):
-            print("[Text] Szenen sind nur Reden, nochmal als Handlung")
-            k["prompt"] += (
-                "\n\nVORIGER VERSUCH IST NUR REDE. "
-                "Keine Szene, in der jemand nur warnt, erzaehlt, erklaert oder berichtet. "
-                "Jede Szene ist eine Handlung, die man sieht. "
-                "Das Bild zeigt genau dieses Verb, nicht den Schritt davor. "
-                "Im Bild kein Satz ueber die Quelle und nichts darueber, was historisch belegt ist. "
-                "Kennt die Quelle das Aussehen nicht, erfinde es nicht. "
-                "Der letzte Satz ist die sichtbare Folge, keine Lehre.\n")
-            paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k))))
-        if _ist_anleitung(paket):
-            print("[Text] Das ist eine Anleitung, nochmal als Geschichte")
-            k["prompt"] += (
-                "\n\nVORIGER VERSUCH IST EINE ANLEITUNG. "
-                "VORIGER VERSUCH ERZAEHLT DIE ARBEITSSCHRITTE. "
-                "Erzaehl das Ereignis: der Anfang, was dann passiert, wie es ausgeht. "
-                "Die Vorbereitung ist eine Szene, nicht die halbe Geschichte.\n")
-            paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k))))
-        if k.get("frei_erfunden") and _grusel_langweilig(paket):
-            print("[Text] Geschichte ist nur Stimmung, nochmal mit einem Preis")
-            k["prompt"] += (
-                "\n\nVORIGER VERSUCH IST LANGWEILIG. Das gilt fuer jede Geschichte, nicht nur fuer diese. "
-                "Nicht noch einmal dieselbe Nacht und dasselbe Loch. "
-                "Der erste Satz zeigt, was falsch ist. "
-                "Die Person tut eine Sache. Danach ein anderer Ort oder ein anderer Gegenstand. "
-                "Der letzte Satz ist der Preis, und man sieht ihn. "
-                "Kein Satz, in dem nur gefluestert, gestarrt, gerochen oder gelockt wird.\n")
-            paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k))))
         return _bilder_aus_saetzen(_sprechtext_heilen(
             k, _eine_stimme(k, _auf_soll(paket, szenen, max(12, int(je * _p37_wps(k)))))))
     except Exception as e:

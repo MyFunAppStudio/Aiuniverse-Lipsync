@@ -1,5 +1,5 @@
 """AiUniverse-Lipsync Dashboard. Eigener Port, damit das alte Dashboard auf 8091 weiterlaeuft."""
-import json, mimetypes, os, re, shutil, subprocess, sys, time, urllib.request
+import json, mimetypes, os, re, shutil, subprocess, sys, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
@@ -19,6 +19,54 @@ ENVDATEI = os.path.join(BASIS, ".env")
 TOKEN = "RnLok_Sh_ExvSBNb"
 
 LAUF = {"prozess": None, "kanal": None, "start": 0, "zeilen": []}
+VORSCHLAG = {}
+VORSCHLAG_SPERRE = threading.Lock()
+
+
+def vorschlag_starten(k, thema, bisher, quelle):
+    """Schreibt im Hintergrund. Der Knopf wartet nicht auf die ganze Leitung."""
+    with VORSCHLAG_SPERRE:
+        if (VORSCHLAG.get(k) or {}).get("laeuft"):
+            return {"ok": True, "laeuft": True}
+        VORSCHLAG[k] = {"ok": True, "laeuft": True, "fehler": ""}
+
+    def lauf():
+        r = {"ok": False, "laeuft": False, "fehler": "keine Antwort"}
+        try:
+            import geschichte
+            d = dict(einstellungen.laden().get(k) or {})
+            d.setdefault("id", k)
+            d.setdefault("name", k)
+            r = geschichte.vorschlag(
+                d, thema or "", bisher or "",
+                quelle or d.get("geschichte_quelle") or "")
+            if not isinstance(r, dict):
+                r = {"ok": False, "fehler": "keine Antwort"}
+            r["laeuft"] = False
+            if r.get("ok") and r.get("text"):
+                import szenen
+                szenen.r10_alle_weg(k)
+                alle = einstellungen.laden()
+                if k in alle:
+                    titel = str(r.get("titel") or "").replace("\\n", "\n").strip()
+                    if titel:
+                        alle[k]["geschichte_vorspann"] = titel
+                    alle[k]["geschichte_text"] = r["text"]
+                    if (thema or "").strip():
+                        alle[k]["geschichte_thema"] = thema.strip()
+                    einstellungen.speichern(alle)
+        except Exception as e:
+            r = {"ok": False, "laeuft": False, "fehler": str(e)[:300]}
+        with VORSCHLAG_SPERRE:
+            VORSCHLAG[k] = r
+
+    threading.Thread(target=lauf, daemon=True).start()
+    return {"ok": True, "laeuft": True}
+
+
+def vorschlag_stand(k):
+    with VORSCHLAG_SPERRE:
+        return dict(VORSCHLAG.get(k) or {"ok": True, "laeuft": False})
 
 
 # ---------- Hilfen ----------
@@ -712,6 +760,9 @@ class Griff(BaseHTTPRequestHandler):
             return self.sende("<h1>dashboard2.html fehlt noch</h1>",
                               "text/html; charset=utf-8")
 
+        if w == "/api/vorschlag":
+            return self.sende(vorschlag_stand(k))
+
         if w == "/api/stand":
             LAUF["zeilen"] = log_zeilen()
             return self.sende({
@@ -1098,23 +1149,9 @@ class Griff(BaseHTTPRequestHandler):
             return self.sende(themen.laden(k))
 
         if w == "/api/vorschlag":
-            import geschichte
-            d = dict(einstellungen.laden().get(k) or {})
-            d.setdefault("id", k)
-            d.setdefault("name", k)
-            r = geschichte.vorschlag(
-                d, b.get("thema") or "", b.get("bisher") or "",
-                b.get("quelle") or d.get("geschichte_quelle") or "")
-            if r.get("ok"):
-                import szenen
-                szenen.r10_alle_weg(k)
-                titel = str(r.get("titel") or "").replace("\\n", "\n").strip()
-                if titel:
-                    d = einstellungen.laden()
-                    if k in d:
-                        d[k]["geschichte_vorspann"] = titel
-                        einstellungen.speichern(d)
-            return self.sende(r)
+            return self.sende(vorschlag_starten(
+                k, b.get("thema") or "", b.get("bisher") or "",
+                b.get("quelle") or ""))
 
         if w == "/api/darsteller":
             return self.sende(darsteller_schreiben(k, b))

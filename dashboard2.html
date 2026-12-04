@@ -3448,31 +3448,54 @@ function textSchreibenLos(){
   if(thema) merken.geschichte_thema=thema;
   api("/api/kanal?k="+S.kanal,merken);
   api("/api/szenen?k="+S.kanal,{aktion:"alle_weg"});
+  S._schreibStand={thema:thema,bisher:bisher,quelle:quelle,n:0};
   api("/api/vorschlag?k="+S.kanal,{thema:thema,bisher:bisher,quelle:quelle}).then(function(r){
-    S.schreibt=null;
-    if(!r||!r.ok){
+    if(!r||r.ok===false){
+      S.schreibt=null;
       if(bisher){S.einst.geschichte_text=bisher;setz("geschichte_text",bisher)}
       else zeichne();
       return melde((r&&r.fehler)||"Die Text-KI hat nicht geantwortet");
     }
-    var d={geschichte_teil:0,geschichte_quelle:quelle,
-      geschichte_quelle_thema:thema||(S.einst.geschichte_thema||"")};
-    if(thema) d.geschichte_thema=thema;
-    else if(r.thema&&r.thema_aus_liste) d.geschichte_thema=r.thema;
-    d.geschichte_serie="";
-    d.geschichte_text=r.text;
-    d.geschichte_vorspann=r.titel||"";
-    S.einst.geschichte_text=r.text;
-    setzViele(d).then(function(){
-      if(typeof ladeSzenen==="function")ladeSzenen();
-      melde((r.titel?r.titel+" · ":"")+r.szenen+" Szenen geschrieben. Lies drüber, dann erzeugen.");
-    });
-  }).catch(function(){
-    S.schreibt=null;
+    textSchreibenHolen();
+  }).catch(function(){ textSchreibenHolen(); });
+}
+function textSchreibenFertig(r){
+  var p=S._schreibStand||{};
+  var thema=p.thema||"";
+  var bisher=p.bisher||"";
+  var quelle=p.quelle||"";
+  S.schreibt=null;
+  if(!r||!r.ok||!r.text){
     if(bisher){S.einst.geschichte_text=bisher;setz("geschichte_text",bisher)}
     else zeichne();
-    melde("Verbindung abgebrochen. Das Schreiben dauert bis zu zwei Minuten.");
+    return melde((r&&r.fehler)||"Die Text-KI hat nicht geantwortet");
+  }
+  var d={geschichte_teil:0,geschichte_quelle:quelle,
+    geschichte_quelle_thema:thema||(S.einst.geschichte_thema||"")};
+  if(thema) d.geschichte_thema=thema;
+  else if(r.thema&&r.thema_aus_liste) d.geschichte_thema=r.thema;
+  d.geschichte_serie="";
+  d.geschichte_text=r.text;
+  d.geschichte_vorspann=r.titel||"";
+  S.einst.geschichte_text=r.text;
+  setzViele(d).then(function(){
+    if(typeof ladeSzenen==="function")ladeSzenen();
+    melde((r.titel?r.titel+" · ":"")+r.szenen+" Szenen geschrieben. Lies drüber, dann erzeugen.");
   });
+}
+function textSchreibenHolen(){
+  if(!S.schreibt) return;
+  var p=S._schreibStand||{};
+  p.n=(p.n||0)+1;
+  if(p.n>45){
+    S.schreibt=null;
+    zeichne();
+    return melde("Das Schreiben hat zu lange gebraucht. Nochmal auf Schreiben.");
+  }
+  api("/api/vorschlag?k="+S.kanal).then(function(r){
+    if(r&&r.laeuft) return setTimeout(textSchreibenHolen, 2000);
+    textSchreibenFertig(r);
+  }).catch(function(){ setTimeout(textSchreibenHolen, 2500); });
 }
 
 
