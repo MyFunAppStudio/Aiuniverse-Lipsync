@@ -4079,8 +4079,8 @@ _CAP_KLEBER = frozenset(
     "und oder aber denn weil dass "
     "für fuer vor mit von zu zur zum an auf aus in im am bei nach "
     "über ueber ohne als vom beim ins ans durch fürs fuers".split())
-_CAP_GOLD = "{\\c&H0018C5F5&\\fscx104\\fscy104}"
-_CAP_WEISS = "{\\c&H00FFFFFF&\\fscx100\\fscy100}"
+_CAP_GOLD = "{\\c&H004AD8FF&\\fscx116\\fscy116\\bord7}"
+_CAP_WEISS = "{\\c&H00FFFFFF&\\fscx100\\fscy100\\bord5}"
 
 
 def _cap_nackt(wort):
@@ -4149,12 +4149,6 @@ def _cap_gruppen(worte, breite):
             texte = [str(worte[k][0]) for k in range(i, j + 1)]
             _zeilen, used = _cap_packen(texte, breite)
             if used < len(texte):
-                ende = j
-                while ende < n and not _cap_satzende(str(worte[ende][0])):
-                    ende += 1
-                ende = ende + 1 if ende < n else n
-                if 0 < ende - j <= 3:
-                    j = ende
                 break
             j += 1
             if _cap_satzende(texte[-1]):
@@ -4173,7 +4167,7 @@ def _cap_gruppen(worte, breite):
 
 def _cap_umbrueche(gruppe, breite):
     texte = [str(w) for w, _a, _e in gruppe]
-    zeilen, _used = _cap_packen(texte, breite, 3)
+    zeilen, _used = _cap_packen(texte, breite, 2)
     brueche, lauf = set(), 0
     for z in zeilen[:-1]:
         lauf += len(z)
@@ -4311,7 +4305,7 @@ def _cap_worte(s, kanal, arbeit, nummer, text):
 
 
 def _ass(plan, ziel, b, h, kanal=None):
-    """Ein Stil. Weiß, das gesprochene Wort gold, immer unten. Kein Balken."""
+    """Ein Stil. Zwei Zeilen, Oswald, das gesprochene Wort springt gold nach vorn."""
     import video_bauen as vb
     k = kanal or {}
     if k.get("untertitel_an") is False:
@@ -4319,17 +4313,17 @@ def _ass(plan, ziel, b, h, kanal=None):
             f.write("")
         return ziel
     schrift, _ordner = _cap_schrift("karte")
-    fs = max(52, int(h * 0.052))
-    ml = int(b * 0.16)
-    mv = int(h * 0.16)
-    rand = max(3, int(fs * 0.08))
-    schatten = max(1, int(fs * 0.05))
-    zeichen = 0.27 if "Oswald" in schrift else 0.56
-    breite = max(16, int((b - 2 * ml) / (fs * zeichen)))
+    fs = max(54, int(h * 0.050))
+    ml = int(b * 0.14)
+    mv = int(h * 0.18)
+    rand = max(4, int(fs * 0.07))
+    schatten = max(2, int(fs * 0.06))
+    zeichen = 0.50 if "Oswald" in schrift else 0.62
+    breite = max(12, int((b - 2 * ml) / (fs * zeichen)))
     kopf = (
         "[Script Info]\n"
         "ScriptType: v4.00+\n"
-        "WrapStyle: 0\n"
+        "WrapStyle: 2\n"
         "ScaledBorderAndShadow: yes\n"
         "YCbCr Matrix: TV.709\n"
         "PlayResX: %d\n"
@@ -4339,8 +4333,8 @@ def _ass(plan, ziel, b, h, kanal=None):
         "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, "
         "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        "Style: TT,%s,%d,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,"
-        "-1,0,0,0,100,100,1,0,1,%d,%d,2,%d,%d,%d,1\n\n"
+        "Style: TT,%s,%d,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,"
+        "-1,0,0,0,100,100,0,0,1,%d,%d,2,%d,%d,%d,1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, "
         "Effect, Text\n"
@@ -4349,7 +4343,7 @@ def _ass(plan, ziel, b, h, kanal=None):
     arbeit = os.path.dirname(str(ziel)) or "."
     x = b // 2
     y = h - mv
-    print("[Untertitel] kurze Karte, Oswald, gesprochenes Wort gold")
+    print("[Untertitel] zwei Zeilen, Oswald, Wort springt gold")
     for nummer, s in enumerate(plan):
         if not isinstance(s, dict) or not s.get("untertitel"):
             continue
@@ -4365,8 +4359,8 @@ def _ass(plan, ziel, b, h, kanal=None):
                 danach = float(gruppen[gi + 1][0][1])
             for aktiv, a, bis in _cap_scheiben(gruppe, ende, danach):
                 text = _cap_zeile(gruppe, aktiv, breite)
-                lagen = text.split("\\N")
-                schritt = int(fs * 1.35)
+                lagen = [lage for lage in text.split("\\N") if lage][:2]
+                schritt = int(fs * 1.55)
                 for li, lage in enumerate(lagen):
                     yy = y - (len(lagen) - 1 - li) * schritt
                     zeilen.append(
