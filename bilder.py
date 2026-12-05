@@ -338,13 +338,17 @@ def erzeuge(kanal, prompt, ziel, referenz=None, seite="9:16"):
         print("[Bild] %s" % grund)
         return None
     will_vorlage = bool(referenz and os.path.exists(referenz))
+    if _xai_key(kanal):
+        print("[Bild] Modell: Grok")
+        return _grok_bild(kanal, prompt, ziel, seite)
+
     e = _slot(kanal, braucht_vorlage=will_vorlage) or _slot(kanal)
+    if not e:
+        print("[Bild] Kein Bildmodell eingetragen")
+        return None
     basis = _basis_url(e.get("url"))
     key = schluessel.fuer(kanal, e)
     print("[Bild] Modell: %s" % (e.get("name") or e.get("url")))
-
-    if _xai_key(kanal):
-        return _grok_bild(kanal, prompt, ziel, seite)
 
     feld = ""
     uri = None
