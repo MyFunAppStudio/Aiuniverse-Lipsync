@@ -48,8 +48,11 @@ def vorschlag_starten(k, thema, bisher, quelle):
                 szenen.r10_alle_weg(k)
                 alle = einstellungen.laden()
                 if k in alle:
+                    vorgabe = " ".join((thema or "").split())
                     titel = str(r.get("titel") or "").replace("\\n", "\n").strip()
-                    if titel:
+                    if vorgabe and len(vorgabe) <= 72:
+                        alle[k]["geschichte_vorspann"] = vorgabe
+                    elif titel:
                         alle[k]["geschichte_vorspann"] = titel
                     alle[k]["geschichte_text"] = r["text"]
                     if (thema or "").strip():

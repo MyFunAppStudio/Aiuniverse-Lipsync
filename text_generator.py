@@ -315,12 +315,12 @@ REGELN:
 AUFGABE:
 Erstelle EIN komplettes Video-Paket.
 Sprache: {_sprache}
-Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. Der Masterprompt und die Regeln dieses Kanals bestimmen die Art. Schreibe nicht in ein anderes Format um. Der erste Satz faengt an, jeder weitere ist der naechste Moment, der letzte macht das Ergebnis klar. Ein Punkt, keine Frage. Normales {_sprache}, ganze Woerter. Das Bild zeigt genau den Satz dieser Szene.
+Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. Der Masterprompt und die Regeln dieses Kanals bestimmen die Art. Schreibe nicht in ein anderes Format um. Der erste Satz faengt dort an, wo das Ereignis beginnt. Jede weitere Szene ist der naechste Moment, in der Reihenfolge. Die letzte Szene ist nicht der Hoehepunkt. Sie sagt, was daraus wurde: der Ausgang, die Folge, das Ergebnis. Ist das Video kurz, kuerze die Mitte. Den Ausgang laesst du nie weg. Ein Punkt, keine Frage. Normales {_sprache}, ganze Woerter, keine Bindestriche in Namen. Das Bild zeigt genau den Satz dieser Szene. Kommt eine Person oder ein Gegenstand wieder, beschreibst du sie noch einmal gleich: dasselbe Alter, dieselbe Kleidung, dasselbe Fahrzeug. Ein offenes Auto bleibt offen, ein geschlossenes bleibt geschlossen.
 {P49_THEMA % eigenes_thema if eigenes_thema else "Waehle selbst ein passendes Thema."}
 
 Bildbeschreibungen konkret, nicht ein Stichwort. 400 bis 700 Zeichen, nur was die Kamera in dieser Szene sieht. Keine Schrift im Bild.
 
-TITEL: Kurzer Titel, so wie es der Masterprompt dieses Kanals will. Kein ganzer Satz.
+TITEL: Der bekannte Name des Ereignisses. Kein Spruch und kein Bild. Hat der Nutzer ein Thema genannt, ist das der Titel, Wort fuer Wort. Nicht umbenennen.
 
 Antworte NUR mit JSON, ohne Erklaerung, ohne Markdown.
 Teile die Geschichte in {anzahl_bilder} SZENEN. Jede Szene hat ihren eigenen
@@ -2055,7 +2055,8 @@ def erzeuge_paket(kanal, eigenes_thema=None):
             "Hoere nie mitten im Satz auf, auch nicht um die Wortzahl zu treffen. "
             "Lieber einen ganzen Satz weniger als 'vor der.' oder 'weil die.'. "
             "Der Masterprompt und die Regeln dieses Kanals bestimmen die Art. "
-            "Schreibe nicht in ein anderes Format um.\n"
+            "Schreibe nicht in ein anderes Format um. "
+            "Die letzte Szene nennt den Ausgang. Fehlt der Platz, kuerze die Mitte.\n"
             % (gesamt, szenen, worte, je, sek, fuellen))
         print("[Text] %d Szenen, zusammen %.0f Sekunden, etwa %d Woerter"
               % (szenen, gesamt, worte))

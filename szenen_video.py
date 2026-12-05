@@ -69,7 +69,26 @@ def _jahr_ziffer(text):
         kern = wort.strip(".,;:!?\"'“”„")
         s = (kern.lower().replace("ä", "ae").replace("ö", "oe")
              .replace("ü", "ue").replace("ß", "ss"))
-        if len(s) < 10 or not s.isalpha():
+        if len(s) < 4 or not s.isalpha():
+            return None
+        for endung in ("sten", "ten", "ste", "ter"):
+            if not s.endswith(endung) or len(s) <= len(endung) + 2:
+                continue
+            stamm = s[:-len(endung)]
+            klein = {
+                "ers": 1, "erst": 1, "zwei": 2, "drit": 3, "vier": 4,
+                "fuenf": 5, "funf": 5, "sechs": 6, "sieb": 7, "acht": 8,
+                "neun": 9, "zehn": 10, "elf": 11, "zwoelf": 12, "zwolf": 12,
+                "dreizehn": 13, "vierzehn": 14, "fuenfzehn": 15, "funfzehn": 15,
+                "sechzehn": 16, "siebzehn": 17, "achtzehn": 18, "neunzehn": 19,
+            }
+            n = klein.get(stamm)
+            if n is None:
+                n = bis99(stamm)
+            if n and 1 <= n <= 99:
+                return wort.replace(kern, "%d." % n)
+            break
+        if len(s) < 10:
             return None
         if "tausend" in s:
             links, rechts = s.split("tausend", 1)
