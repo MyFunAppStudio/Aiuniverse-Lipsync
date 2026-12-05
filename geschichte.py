@@ -650,11 +650,7 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz="", vorher="
         anders,
         _kamera_satz(art),
         "Show only what this scene describes. One moment. Nothing from another scene. "
-        "Clothes, armor, weapons, ships, vehicles, buildings and the land are from the year "
-        "and the place of this event. Not a famous building from a later century at this place. "
-        "Not a costume, ship or vehicle from another era. "
-        "The thing this sentence names is in the frame and does the action. "
-        "Leave out any detail that is not sure.",
+        "The thing this sentence names is in the frame and does the action.",
         "No readable text, no letters, no numbers, no logo, no watermark.",
         look,
         extra,
