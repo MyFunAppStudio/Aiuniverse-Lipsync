@@ -903,7 +903,7 @@ function falte(titel,inhalt,offen){
 
 function tEinst(){
   var o=falte("Überblick",standKarte(),false)
-   +falte("Masterprompt & Regeln",tSchreiben(),false)
+   +falte("Masterprompt, Regeln, Anker, Negativ",tSchreiben(),false)
    +falte("Abspann",tAbspannBib(),false)
    +falte("Länge & Tempo",tAblauf(),false)
    +falte("Video & Ton",tVideo(),false)
@@ -1106,9 +1106,7 @@ function tPrompt(){
 }
 
 function tSchreiben(){
-  /* Masterprompt und Regeln aendern sich nicht je Video, sondern je
-     Kanal - deshalb stehen sie bei den Einstellungen und nicht da,
-     wo man ein Video startet. */
+  /* Alle vier beschreiben den Kanal, nicht das eine Video. */
   return '<div class="karte p">'+kartenKopf("Masterprompt","prompt")
    +'<textarea onchange="promptAendern(this.value)" placeholder="DU BIST: ...">'
    +h(S.einst.prompt||"")+'</textarea>'
@@ -1116,8 +1114,18 @@ function tSchreiben(){
    +'<div class="karte p">'+kartenKopf("Regeln","regeln")
    +'<textarea onchange="regelnAendern(this.value)" placeholder="Eine Regel je Zeile">'
    +h(S.einst.regeln||"")+'</textarea>'
-   +'<div class="hinw" style="margin-top:8px">Beides geht bei jedem Schreiben zusammen an Claude. '
-   +'Länge, Szenenzahl und Wortzahl rechnet der Code selbst aus — die musst du hier nicht hinschreiben.</div></div>';
+   +'<div class="hinw" style="margin-top:8px">Geht zusammen mit dem Masterprompt an die Text-KI. '
+   +'Länge, Szenenzahl und Wortzahl rechnet der Code selbst aus.</div></div>'
+   +'<div class="karte p">'+kartenKopf("Stil-Anker","stil_zusatz")
+   +'<textarea id="anker" style="min-height:74px" placeholder="Look dieses Kanals, gilt für jedes Bild"'
+   +' onchange="p86Feld(\'stil_zusatz\',\'Stil-Anker\',\'anker\',this.value)">'+h(S.einst.stil_zusatz||"")+'</textarea>'
+   +'<div style="display:flex;gap:8px;margin-top:8px">'
+   +'<button class="knopf" id="ankbtn" onclick="ankerVorschlag()">Vorschlag einsetzen</button></div>'
+   +'<div class="hinw">Nur der Look. Geht an jedes Bild dieses Kanals.</div></div>'
+   +'<div class="karte p">'+kartenKopf("Negativ","bild_negativ")
+   +'<textarea id="negativ" style="min-height:74px" placeholder="Was in den Bildern dieses Kanals nicht vorkommen soll"'
+   +' onchange="p86Feld(\'bild_negativ\',\'Negativ\',\'negativ\',this.value)">'+h(S.einst.bild_negativ||"")+'</textarea>'
+   +'<div class="hinw">Geht an jedes Bild dieses Kanals.</div></div>';
 }
 
 function tThemen(){
@@ -3065,13 +3073,14 @@ var SUCHE=[
  ["Musik an","einst","musik lied hintergrund an aus"],
  ["Stimmen","einst","stimme id elevenlabs figur sprecher liste"],
  ["Grundstimmung","einst","stimmung ruhig lebendig dramatisch energie"],
- ["Stil-Anker","machen","stil anker gleich aussehen figur konsistent look"],
+ ["Stil-Anker","einst","stil anker look gleich aussehen"],
+ ["Negativ","einst","negativ bild was nicht vorkommen darf"],
  ["Deine Geschichte","machen","geschichte text story erzaehlung eigener text maerchen"],
  ["Stil","machen","geschichte stil maerchen comic foto aquarell aussehen"],
  ["Figur","machen","geschichte figur held charakter gleich konsistent"],
  ["Wie das Video entsteht","machen","modus claude schreibt ich baue selbst szenen eigene bilder geschichte"],
- ["Masterprompt","machen","prompt anweisung thema stil text rolle"],
- ["Regeln","machen","regeln hook vorgaben verbote was nicht vorkommen darf"],
+ ["Masterprompt","einst","prompt anweisung thema stil text rolle"],
+ ["Regeln","einst","regeln hook vorgaben verbote was nicht vorkommen darf"],
  ["Sprache","machen","sprache deutsch englisch uebersetzung"],
  ["Länge in Sekunden","einst","dauer laenge sekunden"],
  ["Thema","machen","themen liste naechstes video"],
@@ -3192,17 +3201,6 @@ function tGeschichte(){
       (g.stile||[["","ohne Vorgabe"]])))
    +reihe("Erstes Bild",schalter("titelbild_an",S.einst.titelbild_an!==false),
       "Zwei Sekunden mit der Überschrift, vor der ersten Szene")
-   +'<div style="padding:11px 0 4px;border-top:1px solid #3E2E26">'
-   +'<div class="lb" style="margin-bottom:6px">Stil-Anker</div>'
-   +'<textarea id="anker" style="min-height:74px" placeholder="Look dieses Kanals, gilt für jedes Bild"'
-   +' onchange="p86Feld(\'stil_zusatz\',\'Stil-Anker\',\'anker\',this.value)">'+h(S.einst.stil_zusatz||"")+'</textarea>'
-   +'<div class="lb" style="margin:10px 0 6px">Negativ</div>'
-   +'<textarea id="negativ" style="min-height:74px" placeholder="Was in den Bildern dieses Kanals nicht vorkommen soll"'
-   +' onchange="p86Feld(\'bild_negativ\',\'Negativ\',\'negativ\',this.value)">'+h(S.einst.bild_negativ||"")+'</textarea>'
-   +'<div style="display:flex;gap:8px;margin-top:8px">'
-   +'<button class="knopf" id="ankbtn" onclick="ankerVorschlag()">Vorschlag einsetzen</button></div>'
-   +'<div class="hinw">Anker und Negativ gelten nur für diesen Kanal und gehen an jedes seiner Bilder.</div>'
-   +'</div>'
    +'</div>';
 
   if(!g.bereit)
