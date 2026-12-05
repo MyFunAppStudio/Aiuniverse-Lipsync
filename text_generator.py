@@ -320,7 +320,7 @@ Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT 
 
 Bildbeschreibungen konkret, nicht ein Stichwort. 400 bis 700 Zeichen, nur was die Kamera in dieser Szene sieht. Keine Schrift im Bild.
 
-TITEL: Voller Name des Ereignisses, dann ein |, dann das Jahr. Beispiel: Tschernobyl|1986. Nichts weglassen, kein halber Name, kein ganzer Satz.
+TITEL: Kurzer Titel, so wie es der Masterprompt dieses Kanals will. Kein ganzer Satz.
 
 Antworte NUR mit JSON, ohne Erklaerung, ohne Markdown.
 Teile die Geschichte in {anzahl_bilder} SZENEN. Jede Szene hat ihren eigenen
@@ -331,7 +331,7 @@ erzaehlt wird - nicht irgendein allgemeines Motiv.
   "titel": "...",
   "szenen": [
     {{"text": "gesprochener Text dieser Szene",
-      "bild": "genaue Bildbeschreibung, 400 bis 700 Zeichen, Ort, Leute, Handlung, Kleidung, Licht",
+      "bild": "genaue Bildbeschreibung, 400 bis 700 Zeichen, nur was die Kamera in dieser Szene sieht",
       "bewegung": "Gesten: ein Avatar zwei Handbewegungen, mehrere je Zeile Name: Geste",
       "wer": ["Namen der Figuren, die in diesem Bild zu sehen sind, sonst leere Liste"]}}
   ],
