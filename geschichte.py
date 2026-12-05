@@ -356,15 +356,7 @@ def aufbauen(kanal, text, melde=None):
             p = bilder.erzeuge(kanal, prompt, ziel, referenz=None, seite=seite)
         if p and not _bild_passt(kanal, ziel, gesprochen):
             print("[Bild] Szene %d zeigt nicht den Satz, male sie neu" % (i + 1))
-            if kanal.get("frei_erfunden"):
-                nochmal = (
-                    "Vertical 9:16 expressionist horror illustration, not a photograph. "
-                    "No person, no woman, no face, no body, no nightgown. "
-                    "Only the object or the place, huge, one poisonous color on black. "
-                    + _erfunden_sicht(gesprochen))
-            else:
-                nochmal = (prompt + " Wrong picture rejected. Show only this moment "
-                           "and this place, nothing added: " + gesprochen)
+            nochmal = (prompt + " Show only this moment, nothing added: " + gesprochen)
             p = bilder.erzeuge(kanal, nochmal, ziel, referenz=referenz, seite=seite)
         if not p:
             fehlend += 1
@@ -468,22 +460,8 @@ def _platte(kanal):
 
 
 def _zusatz_tauglich(zusatz):
-    """Der alte fotorealistische Anker macht jedes Bild steril."""
-    z = (zusatz or "").strip()
-    niedrig = z.lower()
-    if niedrig.startswith("photorealistic cinematic still"):
-        z = (
-            "cinematic painted frame, not a photograph, not a sterile studio, "
-            "rich color, hard light and deep shadow, texture you can feel, "
-            "the subject large and alive, no flat gray, no catalog lighting, "
-            "no text, no letters, no numbers")
-        niedrig = z.lower()
-    if "people charging" in niedrig or "firing or riding" in niedrig:
-        return ""
-    z = _p84_re.sub(
-        r"(?i)\b(wide establishing shot|establishing shot|wide shot|close-up|close up)\b,?",
-        "", z)
-    return " ".join(z.split()).strip(" ,")
+    """Der Anker des Kanals geht unveraendert an jedes Bild."""
+    return " ".join((zusatz or "").split()).strip(" ,")
 
 
 _META_SATZ = _p84_re.compile(
@@ -532,22 +510,8 @@ def _ohne_stein(text):
 
 
 def _flux_vorspann(text):
-    """Nur ein Schiff malen, wenn der Satz eines nennt. Eine Explosion ist keines."""
-    t = (text or "").lower()
-    schiff = any(w in t for w in ("schiff", "flotte", "hafen", "dampfer"))
-    if schiff and any(w in t for w in ("ramm", "bug", "kollid", "stoss", "stoß")):
-        return ("TWO ships colliding in a narrow harbor, the bow of one steamship "
-                "smashing into the hull of the other freighter, both hulls large "
-                "and close, sparks at the impact, brick warehouses and wooden "
-                "cranes on the quay behind, not one ship, not a distant liner")
-    if schiff and any(w in t for w in ("explod", "feuerball", "druckwelle", "blast")):
-        return ("a munitions ship exploding in a narrow harbor, a huge white "
-                "fireball rising from the ship, a shockwave snapping wooden roofs "
-                "and blowing out windows, the ship still visible as the source, "
-                "no blood, no severed head")
-    return ("the event in this description, large enough to recognize, "
-            "not a distant view, no ship, no fleet, no harbor "
-            "unless the text names them")
+    """Kein festes Motiv. Was zu sehen ist, steht in der Szene des Kanals."""
+    return ""
 
 
 def bildprompt(satz, stil="", figur_name="", zusatz="", mit_platte=False):
@@ -566,10 +530,8 @@ def bildprompt(satz, stil="", figur_name="", zusatz="", mit_platte=False):
         teile.append(extra)
     teile.append(P84_SAUBER)
     teile.append(
-        "Only the one action named below. No second event in the same frame. "
-        "No person standing in the foreground looking at the camera. "
-        "No pedestal, no stone slab, no boulder. "
-        "No text, no letters, no numbers, no logo, no watermark.")
+        "Show only what this scene describes. "
+        "No readable text, no letters, no numbers, no logo, no watermark.")
     if gesprochen and gesprochen != kern:
         teile.append(gesprochen)
     if kern:
@@ -619,21 +581,15 @@ def _kamera(kern, gesprochen):
 def _kamera_satz(art):
     if art == "person":
         return (
-            "Vertical 9:16 photograph, medium shot. "
-            "The named person is large enough to recognize, in the middle of the event, "
-            "doing this exact action. Not a portrait filling the frame, not a tiny figure in a corner. "
-            "Costume and the place stay readable behind them. ")
+            "Vertical frame. The person in this scene is large enough to recognize "
+            "and does the action of this sentence. Not a portrait filling the frame. ")
     if art == "nah":
         return (
-            "Vertical 9:16 photograph, close view of the one thing doing the action. "
-            "Hands, rope, oar, weapon or the object in the sentence fill the frame. "
-            "Not a full man standing at a post. Not the same overview as the last shot. "
-            "Not a face filling the frame. ")
+            "Vertical frame. Close view of the one thing this sentence is about. "
+            "Not the same distance as the last shot. Not a face filling the frame. ")
     return (
-        "Vertical 9:16 photograph, wide shot. "
-        "The thing this moment is about fills the frame and is unmistakable. "
-        "Only what this sentence names. "
-        "Do not add a ship, a fleet, a harbor, a mountain, or a crowd from another story. "
+        "Vertical frame. Wide view. "
+        "The thing this sentence is about fills the frame. "
         "Not a face filling the frame. ")
 
 
@@ -677,10 +633,9 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz="", vorher="
     art, kern = _kamera(kern, gesprochen or rest)
     if art_fest in ("nah", "person", "weit"):
         art = art_fest
-    look = STIL_TEXT.get((stil or "").strip().lower()) or (
-        "cinematic painted frame, not a photograph, rich color, "
-        "hard light and deep shadow, textured, alive")
+    look = STIL_TEXT.get((stil or "").strip().lower()) or ""
     extra = _zusatz_tauglich(zusatz)
+    negativ = _zusatz_tauglich((kanal or {}).get("bild_negativ") or "")
     aktion = " ".join((gesprochen or rest or "").split())
     if kern and _p84_re.search(r"\b(liegt|liegen|hängt|haengt)\b", kern, _p84_re.I):
         if aktion and aktion not in kern:
@@ -688,65 +643,23 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz="", vorher="
     anders = ""
     if vorher:
         anders = (
-            "A different photograph, not a copy of the last one. "
-            "The last photograph already showed: " + vorher + ". "
-            "Different distance and a different thing in the foreground. "
-            "Do not repeat that pose or that framing. ")
-    if (kanal or {}).get("frei_erfunden"):
-        wechsel = ""
-        if vorher:
-            wechsel = (
-                "A different frame, not a copy of the last one. "
-                "The last one already showed: " + vorher + ". "
-                "Different angle and a different thing huge in front. ")
-        teile = [
-            wechsel
-            + "Vertical 9:16 expressionist horror illustration, not a photograph. "
-            "The camera is the narrator's eyes. Draw only what those eyes see. "
-            "Do not draw a woman, a nightgown, or any person standing in for the narrator. "
-            "The narrator's own body appears only as hands, if the sentence says they touch something. "
-            "The one thing named in this sentence is huge and close. "
-            "Not the same hole from the same angle as the last picture. "
-            "A smell is the rotten thing itself, not a person holding their nose. "
-            "Invisible fingers are the mark on the skin, not a woman touching her neck. "
-            "One poisonous color against black. "
-            "No blood, no corpse, no severed head, no gore. "
-            "No readable text, no letters, no numbers, no logo, no watermark.",
-        ]
-        if kern:
-            kern = _erfunden_sicht(kern)
-        sicht = _erfunden_sicht(aktion)
-        if kern:
-            teile.append(kern)
-        elif sicht:
-            teile.append(sicht)
-        return " ".join(x for x in teile if x)
+            "A different frame, not a copy of the last one. "
+            "The last frame already showed: " + vorher + ". "
+            "Different distance and a different thing in front. ")
     teile = [
-        anders
-        + _kamera_satz(art)
-        + "No person standing in a corner, no woman or man on a stone slab, no pedestal. "
-        "Each person appears once. Do not duplicate the same face. "
-        "Render exactly the verb of the sentence and nothing else. "
-        "This moment only, not the next moment and not the one before. "
-        "Do not add a place, an object or a color the sentence does not name. "
-        "If he gives a signal, the flag goes up. If he drowns, he is in the water, going under. "
-        "If he dies, he is falling, not a corpse lying as the picture. "
-        "No blood as the subject, no severed head, no mutilation, no corpse as the subject. "
-        "A fight shows the people and the weapons, not blood. "
-        "Do not invent a telescope, a wheeled cannon, a ship, a fleet, a harbor, "
-        "or any object the sentence does not name. "
-        "Period-accurate. No modern uniform, no flag from a later century, no identical crowd. "
-        "Rich color, dramatic light, not a flat stock photo. One action only. "
-        "No readable text, no signs, no letters, no numbers, no logo, no watermark.",
+        anders,
+        _kamera_satz(art),
+        "Show only what this scene describes. One moment. Nothing from another scene.",
+        "No readable text, no letters, no numbers, no logo, no watermark.",
         look,
+        extra,
     ]
-    if extra:
-        teile.append(extra)
+    if negativ:
+        teile.append("Do not show: " + negativ)
     if kern:
         teile.append(kern)
     if aktion:
-        teile.append(
-            "The frame must show this action and not the step before it: " + aktion)
+        teile.append("The frame shows this action: " + aktion)
     return " ".join(x for x in teile if x)
 
 

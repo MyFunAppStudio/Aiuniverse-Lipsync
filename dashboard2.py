@@ -2429,13 +2429,10 @@ def slot_bereit(key, slot, *teile):
 # wie ein Historienbild, so wie er es ausgesucht hat. Aendern kann er
 # ihn im Feld jederzeit; der Knopf setzt immer genau diesen ein.
 
-# Stefans Avatare waren Fotos. Die gibt es so nicht mehr.
-# Der Anker gilt fuer jedes Bild des Kanals: nicht fotorealistisch,
-# nicht steril. Wer im Feld etwas Eigenes schreibt, bleibt dabei.
-G7_ANKER = ("cinematic painted frame, not a photograph, not a sterile studio, "
-            "rich color, hard light and deep shadow, texture you can feel, "
-            "the subject large and alive, no flat gray, no catalog lighting, "
-            "no text, no letters, no numbers")
+# Der Knopf setzt nur einen neutralen Vorschlag. Der Look eines Kanals
+# steht in seinem eigenen Stil-Anker, nicht hier.
+G7_ANKER = ("the same look in every frame of this video, "
+            "no readable text, no letters, no numbers, no logo")
 
 
 def stil_vorschlag(key):

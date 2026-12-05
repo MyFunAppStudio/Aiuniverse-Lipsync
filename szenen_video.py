@@ -1156,48 +1156,34 @@ def _schluessel_szene(plan):
     if len(bilder) == 1:
         return bilder[0]
     mitte = bilder[1:-1] if len(bilder) > 2 else bilder
-    treffer = [s for s in mitte
-               if re.search(
-                   r"explod|explosion|brand|feuer|reaktor|deckel|wolke|"
-                   r"kanone|ramm|enter|kampf|schlacht|angriff|sturm|"
-                   r"einsturz|knall|flamme|glut",
-                   s.get("text") or "", re.I)]
-    if treffer:
-        return treffer[len(treffer) // 2]
     return mitte[len(mitte) // 2]
 
 
-def _titel_prompt(text, thema="", erfunden=False):
+def _titel_prompt(kanal, text):
+    """Nur die Szene plus der Anker und der Negativ dieses Kanals."""
     kern = " ".join(re.sub(r"\[[^\]]*\]", " ", text or "").split())
-    lage = " ".join(str(thema or "").split())
-    kampf = re.search(r"schlacht|kanone|flotte|enter|ramm", kern + " " + lage, re.I)
-    if kampf:
-        art = "Both sides are in the same frame, the clash huge, low angle. "
-    else:
-        art = ("The one decisive action, large in the frame. "
-               "Not a battle, no cannon, no war flag, no ship from another story. ")
-    if erfunden:
-        return (
-            "Vertical 9:16 expressionist horror poster, not a photograph, "
-            "not a realistic face. The frightening second, huge and close. "
-            "Extreme angle, one poisonous color against black, hard light. "
-            "You can almost hear or feel it. Not an empty room, not a calm portrait. "
-            "No blood, no corpse, no gore. "
-            "No text, no letters, no numbers, no logo, no watermark. Story: "
-            + ((lage + ". ") if lage else "") + kern[:500]
-        )
-    return (
-        "Vertical 9:16 cinematic painted poster, not a photograph, not a sterile studio. "
-        "The single most spectacular second of this event, huge in the frame. "
-        "Rich color, hard light, deep shadow, texture you can feel. "
-        "Not the quiet opening and not the empty aftermath. "
-        + art
-        + "If one person decides the moment, that person is large and inside the action, "
-        "not a face filling the frame. "
-        "Only this event. No ship, no fleet, no harbor, no mountain, unless the event is about them. "
-        "No text, no letters, no numbers, no logo, no watermark. Event: "
-        + ((lage + ". ") if lage else "") + kern[:500]
-    )
+    lage = " ".join(str((kanal or {}).get("geschichte_thema") or "").split())
+    try:
+        import geschichte
+        look = geschichte.STIL_TEXT.get(
+            str((kanal or {}).get("geschichte_stil") or "").strip().lower()) or ""
+        extra = geschichte._zusatz_tauglich((kanal or {}).get("stil_zusatz") or "")
+        negativ = geschichte._zusatz_tauglich((kanal or {}).get("bild_negativ") or "")
+    except Exception:
+        look, extra, negativ = "", "", ""
+    teile = [
+        "Vertical frame. One still from the middle of this story.",
+        "No readable text, no letters, no numbers, no logo, no watermark.",
+        look,
+        extra,
+    ]
+    if negativ:
+        teile.append("Do not show: " + negativ)
+    if lage:
+        teile.append(lage)
+    if kern:
+        teile.append(kern[:500])
+    return " ".join(x for x in teile if x)
 
 
 def _titel_bild(kanal, plan):
@@ -1220,10 +1206,7 @@ def _titel_bild(kanal, plan):
         import time as _zeit
         ziel = os.path.join(
             szenen.ordner(kanal), "titel_%s.png" % _zeit.strftime("%H%M%S"))
-        prompt = _titel_prompt(
-            szene.get("text") or "",
-            (kanal or {}).get("geschichte_thema") or "",
-            bool((kanal or {}).get("frei_erfunden")))
+        prompt = _titel_prompt(kanal, szene.get("text") or "")
         print("[Szenen] Titelbild wird gemalt, eine Schlüsselszene")
         p = bilder.erzeuge(kanal, prompt, ziel, seite=(kanal or {}).get("format") or "9:16")
         if p and os.path.exists(p) and os.path.getsize(p) > 1024:
@@ -1308,7 +1291,10 @@ def _vorspann_ass(pfad, zeilen, b, h):
 
 
 def _vorspann_stueck(kanal, plan, arbeit, b, h, fps):
-    """Zwei Sekunden, eigenes Bild der Schlüsselszene, keine Stimme."""
+    """Zwei Sekunden, eigenes Bild, keine Stimme. Pro Kanal abschaltbar."""
+    if (kanal or {}).get("titelbild_an") is False:
+        print("[Szenen] Erstes Bild ist aus")
+        return None
     zeilen = _vorspann_zeilen(kanal)
     if not zeilen or not plan:
         print("[Szenen] Vorspann ausgelassen, kein Titel")

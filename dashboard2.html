@@ -487,6 +487,7 @@ laenge:"Wie lang das fertige Video wird, ohne Abspann. Daraus rechnet der Code d
 woerter_pro_sekunde:"Wie schnell gesprochen wird — 2,2 / 2,5 / 2,8 Wörter je Sekunde. Das ändert <b>nicht</b> die Stimme, sondern die Textmenge: bei <i>flott</i> schreibt Claude mehr Wörter in dieselbe Zeit, bei <i>ruhig</i> weniger. Für Erzählendes nimm ruhig, für Fakten und Listen flott. Stimmt der Wert nicht zum Text, wird die Szene am Ende länger oder kürzer als geplant.",
 
 bewegung_an:"Betrifft nur Standbilder. Ist er an, bekommt jedes Standbild eine langsame Fahrt oder einen Zoom, damit das Bild nicht tot wirkt. Aus heißt: das Bild steht wirklich still. Echte Clips aus Kling bewegen sich sowieso, die ändert der Schalter nicht.",
+titelbild_an:"Zwei Sekunden vor der ersten Szene, mit der Überschrift auf einem eigenen Bild. Aus heißt: das Video beginnt bei Szene 1. Gilt nur für diesen Kanal.",
 
 bewegung_staerke:"Wie weit das Standbild zoomt oder fährt. <i>sanft</i> ist eine ruhige Dokumentarkamera. <i>mittel</i> sieht man auf dem Handy. <i>stark</i> fährt deutlich ins Bild, die Ränder gehen dabei verloren.",
 
@@ -3189,13 +3190,18 @@ function tGeschichte(){
   o+='<div class="karte p"><h2 class="kt">Wie es aussehen soll</h2>'
    +reihe("Stil",wahl("geschichte_stil",S.einst.geschichte_stil||"",
       (g.stile||[["","ohne Vorgabe"]])))
+   +reihe("Erstes Bild",schalter("titelbild_an",S.einst.titelbild_an!==false),
+      "Zwei Sekunden mit der Überschrift, vor der ersten Szene")
    +'<div style="padding:11px 0 4px;border-top:1px solid #3E2E26">'
    +'<div class="lb" style="margin-bottom:6px">Stil-Anker</div>'
-   +'<textarea id="anker" style="min-height:74px" placeholder="gleiche Figur wie auf der Vorlage, gleiche Koerperform und Kopfgroesse, ganzer Koerper im Bild, weiches Studiolicht, keine Schrift auf der Kleidung"'
+   +'<textarea id="anker" style="min-height:74px" placeholder="Look dieses Kanals, gilt für jedes Bild"'
    +' onchange="p86Feld(\'stil_zusatz\',\'Stil-Anker\',\'anker\',this.value)">'+h(S.einst.stil_zusatz||"")+'</textarea>'
+   +'<div class="lb" style="margin:10px 0 6px">Negativ</div>'
+   +'<textarea id="negativ" style="min-height:74px" placeholder="Was in den Bildern dieses Kanals nicht vorkommen soll"'
+   +' onchange="p86Feld(\'bild_negativ\',\'Negativ\',\'negativ\',this.value)">'+h(S.einst.bild_negativ||"")+'</textarea>'
    +'<div style="display:flex;gap:8px;margin-top:8px">'
    +'<button class="knopf" id="ankbtn" onclick="ankerVorschlag()">Vorschlag einsetzen</button></div>'
-   +'<div class="hinw">Geht an jedes einzelne Bild mit. Damit sieht Szene 9 aus wie Szene 1.</div>'
+   +'<div class="hinw">Anker und Negativ gelten nur für diesen Kanal und gehen an jedes seiner Bilder.</div>'
    +'</div>'
    +'</div>';
 
