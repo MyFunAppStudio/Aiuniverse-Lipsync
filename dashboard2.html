@@ -468,23 +468,23 @@ function zeichne(){
    Schluessel ist der Feldname. Das Fragezeichen baut reihe() selbst
    ein, sobald hier ein Eintrag steht. */
 var ERK={
-drehbuch:"Was der Bau aus deinem Text machen wird — Szene für Szene, bevor etwas Geld kostet. Zerlegt wird auf dem Server mit genau dem Code, der danach auch baut; was hier steht, wird also so gebaut.<br><br><b>Erzähler</b> ist normaler Text. <b>Avatar sagt</b> ist, was in Anführungszeichen steht. <b>Bild</b> kommt aus <i>[BILD: ...]</i> und geht an Flux. <b>Bewegung</b> kommt aus <i>[BEWEGUNG: ...]</i> und steuert den Clip. Steht nur eine Klammer ohne Namen drin, wird sie für Bild und Bewegung genommen — dann stehen beide gleich da.<br><br>Fehlt eine Zeile, fehlt sie auch im Video. Ändern tust du oben im Textfeld, nicht hier.",
+drehbuch:"Was der Bau aus deinem Text machen wird — Szene für Szene, bevor etwas Geld kostet. Zerlegt wird auf dem Server mit genau dem Code, der danach auch baut; was hier steht, wird also so gebaut.<br><br><b>Erzähler</b> ist normaler Text. <b>Avatar sagt</b> ist, was in Anführungszeichen steht. <b>Bild</b> kommt aus <i>[BILD: ...]</i> und geht an Grok. <b>Bewegung</b> kommt aus <i>[BEWEGUNG: ...]</i> und steuert den Clip. Steht nur eine Klammer ohne Namen drin, wird sie für Bild und Bewegung genommen — dann stehen beide gleich da.<br><br>Fehlt eine Zeile, fehlt sie auch im Video. Ändern tust du oben im Textfeld, nicht hier.",
 
 szenentext:"Oben an der Szenenliste. Die drei Felder jeder Szene haben jeweils ein eigenes Fragezeichen.",
 szene_sprech:"Was gesprochen und untertitelt wird. Jede Zeile beginnt mit dem Namen. Ein Avatar allein spricht in der Szene zwei oder drei Sätze, nicht nur einen. Mehrere Avatare reden nacheinander, jeder mindestens einen ganzen Satz. Grok macht den Clip 8 bis 15 Sekunden. Bei drei Avataren mindestens 12, nie 4. Eine Zeile nur mit dem Sprecher-Namen ist eine Szene ohne Bild, fal.ai spricht.",
 szene_bild:"Was auf dem Bild zu sehen ist. Ausführlich, in der Sprache des Videos: Ort, wer was tut, Kleidung, Licht, Wetter, zwei Einzelheiten. Nicht nur ein Stichwort. Steht der Avatar links, bleibt unten links frei.",
 szene_regie:"Was die Avatare mit den Händen tun. Ein Avatar: zwei Gesten, zeigen und nicken, Arme nicht hängen lassen. Mehrere: je eine Zeile, Mara: zeigt mit beiden Händen. Jonas: ballt die Faust. Leer lassen heißt trotzdem gestikulieren.",
 
-prompt:"Wer der Kanal ist und wie er klingt. Steht am Anfang jeder Anfrage an Claude: Rolle, Tonfall, Sprache, für wen das Video gemacht ist. Gilt für jedes Video dieses Kanals, egal welches Thema. Hier steht das <b>Wer und Wie</b>.",
+prompt:"Wer der Kanal ist und wie er klingt. Steht am Anfang jeder Anfrage an Grok: Rolle, Tonfall, Sprache, für wen das Video gemacht ist. Gilt für jedes Video dieses Kanals, egal welches Thema. Hier steht das <b>Wer und Wie</b>.",
 
-regeln:"Die harten Vorgaben, die bei jedem Schreiben zusätzlich mitgehen — eine Regel je Zeile. Hook in den ersten Sekunden, keine Begrüßung, keine Themenwiederholung, was nicht vorkommen darf. Hier steht das <b>Was darf und was nicht</b>. Claude bekommt Masterprompt und Regeln zusammen, dazu rechnet der Code Länge, Szenenzahl und Wortzahl selbst aus.",
+regeln:"Die harten Vorgaben, die bei jedem Schreiben zusätzlich mitgehen — eine Regel je Zeile. Hook in den ersten Sekunden, keine Begrüßung, keine Themenwiederholung, was nicht vorkommen darf. Hier steht das <b>Was darf und was nicht</b>. Grok bekommt Masterprompt und Regeln zusammen, dazu rechnet der Code Länge, Szenenzahl und Wortzahl selbst aus.",
 
 
 format:"Das Seitenverhältnis des fertigen Videos. <i>9:16</i> ist Hochkant für TikTok, Reels und Shorts — das ist deins. <i>4:5</i> ist der Instagram-Feed, <i>1:1</i> quadratisch, <i>16:9</i> das normale Querformat für YouTube. Das Format bestimmt auch, in welcher Form die Bilder gemalt werden — nachträglich umstellen heißt, die Bilder passen nicht mehr.",
 
 laenge:"Wie lang das fertige Video wird, ohne Abspann. Daraus rechnet der Code die Szenenzahl. Bei Grok sind 20 Sekunden zwei Szenen zu etwa 10 Sekunden, nicht vier. Eine Szene darf nicht länger als 15 Sekunden sein. Der Abspann kommt danach obendrauf und zählt hier nicht mit.",
 
-woerter_pro_sekunde:"Wie schnell gesprochen wird — 2,2 / 2,5 / 2,8 Wörter je Sekunde. Das ändert <b>nicht</b> die Stimme, sondern die Textmenge: bei <i>flott</i> schreibt Claude mehr Wörter in dieselbe Zeit, bei <i>ruhig</i> weniger. Für Erzählendes nimm ruhig, für Fakten und Listen flott. Stimmt der Wert nicht zum Text, wird die Szene am Ende länger oder kürzer als geplant.",
+woerter_pro_sekunde:"Wie schnell gesprochen wird — 2,2 / 2,5 / 2,8 Wörter je Sekunde. Das ändert <b>nicht</b> die Stimme, sondern die Textmenge: bei <i>flott</i> schreibt Grok mehr Wörter in dieselbe Zeit, bei <i>ruhig</i> weniger. Für Erzählendes nimm ruhig, für Fakten und Listen flott. Stimmt der Wert nicht zum Text, wird die Szene am Ende länger oder kürzer als geplant.",
 
 bewegung_an:"Betrifft nur Standbilder. Ist er an, bekommt jedes Standbild eine langsame Fahrt oder einen Zoom, damit das Bild nicht tot wirkt. Aus heißt: das Bild steht wirklich still. Echte Clips aus Kling bewegen sich sowieso, die ändert der Schalter nicht.",
 titelbild_an:"Zwei Sekunden vor der ersten Szene, mit der Überschrift auf einem eigenen Bild. Aus heißt: das Video beginnt bei Szene 1. Gilt nur für diesen Kanal.",
@@ -976,19 +976,13 @@ function modellJetzt(){
 function stimmtSo(){S.ok=true;zeichne()}
 function tModellZeile(an,sp){
   if(!S.modelle){ladeModelle();
-    return '<div class="hinw">Modell wird geladen…</div>'}
-  var m=modellJetzt();
-  if(an.length){
-    if(m.grok)
-      return '<div class="hinw" style="color:#37D67A">Modell: Grok. Avatar-Szenen spricht Grok.'
-        +(sp&&sp.length?' Sprecher-Szenen spricht fal.ai.':'')+'</div>';
-    return '<div class="hinw" style="color:#FFB454">Modell: '+h(m.name)
-      +'. Avatar-Szenen brauchen Grok. Einstellungen, Clips mit Avataren.'
-      +(sp&&sp.length?' Sprecher-Szenen nehmen trotzdem fal.ai.':'')+'</div>';
-  }
-  if(sp&&sp.length)
-    return '<div class="hinw">Modell egal. Niemand im Bild. Die Stimme kommt von fal.ai.</div>';
-  return '<div class="hinw">Nichts angewählt. Nur Bild und Untertitel, Stimme von fal.ai wenn Text da ist.</div>';
+    return '<div class="hinw">Modelle werden geladen…</div>'}
+  var extra="";
+  if(an.length&&urlGrok(slotAn("ref")))
+    extra="Steht ein Avatar im Text, spricht Grok im Clip. ";
+  if(!an.length)
+    extra+="Niemand im Bild. Die Erzählerstimme ist nicht Grok.";
+  return werWasHtml()+(extra?'<div class="hinw">'+extra+'</div>':"");
 }
 function tLaengeHinweis(anZahl){
   var m=modellJetzt();
@@ -1170,7 +1164,7 @@ function tFigurenAlt(){
 
 /* Bildstimmung: ein Feld statt vier. Alte Kanaele werden mitgenommen. */
 var STIMMUNG_WOZU={
- aus:"Die Bilder bleiben so, wie Flux sie gemalt hat.",
+ aus:"Die Bilder bleiben so, wie sie gemalt wurden.",
  kalt:"Kühl und ernst, dunkle Ränder. Für Krimi, Mystery, ungeklärte Fälle.",
  warm:"Abendsonne. Für Geschichte, Natur, Reise, alles Erzählende.",
  hart:"Fast ohne Farbe, harter Kontrast. Für Krieg, Krisen, Doku."};
@@ -1364,7 +1358,7 @@ function tTechnik(){
    +zeileDienst("Referenzclip · Kling",a.ref,"noch nicht eingerichtet","—")
    +'</div>';
   o+='<div class="karte p"><h2 class="kt">Guthaben</h2>'
-   +'<div class="r" style="padding-top:0"><div><div class="lb">fal.ai</div><div class="hint">Bilder und Stimme</div></div>'
+   +'<div class="r" style="padding-top:0"><div><div class="lb">fal.ai</div><div class="hint">nur die Stimme. Text, Bilder und Clips laufen nicht hier.</div></div>'
    +'<div style="display:flex;align-items:center;gap:8px"><span class="zahl" style="font-size:15px;font-weight:700" id="gh">'
    +(S.guthaben?(S.guthaben.ok?Number(S.guthaben.betrag).toFixed(2)+" "+S.guthaben.waehrung:h(S.guthaben.text)):"—")
    +'</span><button class="knopf" onclick="holGuthaben()">abrufen</button></div></div></div>';
@@ -1435,7 +1429,7 @@ function jn(x){return x?"an":"aus"}
 function standKarte(){
   var e=S.einst||{}, k=kanalDaten()||{};
   var modus=(e.modus==="szenen")?"Eigene Szenen":
-            ((e.modus==="geschichte")?"Deine Geschichte":"Claude schreibt");
+            ((e.modus==="geschichte")?"Deine Geschichte":(grokSchluessel()?"Grok schreibt":"Text-KI schreibt"));
   var z=[["Wie",modus],["Format",h(e.format||"9:16")],
          ["Sprache",h(sprachName((e.sprachen||["de"])[0]))],["Länge",(e.laenge||20)+" Sek."],
          ["Untertitel",jn(e.untertitel_an!==false)],["Musik",jn(e.musik_an!==false)],
@@ -1536,7 +1530,7 @@ function fragLoesen(k){
     "Lösen",function(){api("/api/kanal_loesen",{k:k}).then(laden)});
 }
 function fragReset(){
-  frage("Gedächtnis leeren?","Erledigte Themen werden vergessen. Claude darf sie dann wieder verwenden.",
+  frage("Gedächtnis leeren?","Erledigte Themen werden vergessen. Grok darf sie dann wieder verwenden.",
     "Leeren",function(){api("/api/themen?k="+S.kanal,{zuruecksetzen:true}).then(function(x){S.themen=x;zeichne()})},true);
 }
 function themaNeu(){
@@ -1656,10 +1650,47 @@ function refAnleitung(wieviele){
 }
 
 /* Eine Zeile, die auf einen Blick zeigt, was eingerichtet ist und was fehlt. */
+function slotAn(s){
+  var liste=(((S.modelle||{}).apis||{})[s])||[];
+  var an=null, i;
+  for(i=0;i<liste.length;i++) if(liste[i].aktiv&&liste[i].url) an=liste[i];
+  if(!an) for(i=0;i<liste.length;i++) if(liste[i].url){an=liste[i];break}
+  return an;
+}
+function urlGrok(e){
+  var u=String((e&&e.url)||"").toLowerCase();
+  return u.indexOf("x.ai")>=0||u.indexOf("grok")>=0;
+}
+function grokSchluessel(){
+  var m=S.modelle||{}, slots=m.slots||[], i, j, liste, e;
+  for(i=0;i<slots.length;i++){
+    liste=(m.apis||{})[slots[i]]||[];
+    for(j=0;j<liste.length;j++){
+      e=liste[j];
+      if(urlGrok(e)&&(e.key||e.woher)) return true;
+    }
+  }
+  return false;
+}
+function nameVon(e,sonst){return (e&&(e.name||"").trim())||sonst}
+function werWasHtml(){
+  if(!S.modelle) return "";
+  var g=grokSchluessel();
+  var clipE=slotAn("ref");
+  var clip=clipE?(urlGrok(clipE)?"Grok":nameVon(clipE,"nicht eingerichtet")):"nicht eingerichtet";
+  var stimme=nameVon(slotAn("stimme"),"fal.ai");
+  return '<div class="hinw" style="padding:0 0 8px">'
+    +'<b>Drehbuch</b> schreibt '+(g?"Grok":h(nameVon(slotAn("text"),"nicht eingerichtet")))+'.<br>'
+    +'<b>Bilder</b> malt '+(g?"Grok":h(nameVon(slotAn("bilder"),"nicht eingerichtet")))+'.<br>'
+    +'<b>Clips</b> macht '+h(clip)+'.<br>'
+    +'<b>Stimme</b> spricht '+h(stimme)+'.'
+    +'</div>';
+}
 function modellUeberblick(m){
   var reihe=["text","bilder","ref","multi","stimme","video","musik"];
-  var o='<div class="karte p"><h2 class="kt">Modelle</h2>'
-   +'<div class="szh" style="margin:-4px 0 10px">Was fehlt, ist grau. Antippen springt hin.</div>'
+  var o='<div class="karte p"><h2 class="kt">Wer was macht</h2>'
+   +werWasHtml()
+   +'<div class="szh" style="margin:2px 0 10px">Was fehlt, ist grau. Antippen springt hin.</div>'
    +'<div style="display:flex;flex-wrap:wrap;gap:7px">';
   reihe.forEach(function(s){
     if(!((m.slots||[]).indexOf(s)>=0))return;
@@ -1708,7 +1739,7 @@ function tTechnik(){
   }
 
   o+='<div class="karte p"><h2 class="kt">Guthaben</h2>'
-   +'<div class="r" style="padding-top:0"><div><div class="lb">fal.ai</div><div class="hint">Bilder und Stimme</div></div>'
+   +'<div class="r" style="padding-top:0"><div><div class="lb">fal.ai</div><div class="hint">nur die Stimme. Text, Bilder und Clips laufen nicht hier.</div></div>'
    +'<div style="display:flex;align-items:center;gap:8px"><span class="zahl" style="font-size:15px;font-weight:700">'
    +(S.guthaben?(S.guthaben.ok?Number(S.guthaben.betrag).toFixed(2)+" "+S.guthaben.waehrung:h(S.guthaben.text)):"—")
    +'</span><button class="knopf" onclick="holGuthaben()">abrufen</button></div></div></div>';
@@ -2557,7 +2588,7 @@ function promptAendern(neu){
   var leer=!neu.trim();
   var vorschau=leer?"<b>Der Masterprompt wird komplett geleert.</b>"
     :"Neu:<br><br><i>"+h(neu.slice(0,180))+(neu.length>180?"…":"")+"</i>";
-  var text="Der Masterprompt bestimmt, wie Claude jedes Video für diesen Kanal schreibt.<br><br>"+vorschau;
+  var text="Der Masterprompt bestimmt, wie Grok jedes Video für diesen Kanal schreibt.<br><br>"+vorschau;
   el("dialog").innerHTML='<div class="dim"><div class="dlg"><h2>Masterprompt ändern?</h2>'
    +'<p>'+text+'</p><div class="zw">'
    +'<button class="knopf" id="pnein">Verwerfen</button>'
@@ -2573,7 +2604,7 @@ function regelnAendern(neu){
   var leer=!neu.trim();
   var vorschau=leer?"<b>Die Regeln werden komplett geleert.</b>"
     :"Neu:<br><br><i>"+h(neu.slice(0,180))+(neu.length>180?"…":"")+"</i>";
-  var text="Die Regeln gehen bei jedem Schreiben mit an Claude, zusätzlich zum Masterprompt.<br><br>"+vorschau;
+  var text="Die Regeln gehen bei jedem Schreiben mit an Grok, zusätzlich zum Masterprompt.<br><br>"+vorschau;
   el("dialog").innerHTML='<div class="dim"><div class="dlg"><h2>Regeln ändern?</h2>'
    +'<p>'+text+'</p><div class="zw">'
    +'<button class="knopf" id="rnein">Verwerfen</button>'
