@@ -318,7 +318,7 @@ Sprache: {_sprache}
 Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT hat genau {anzahl_bilder} Szenen. Jede Szene hat {_unten} bis {_oben} Woerter, in {_saetze}. Das sind etwa {_je:.0f} Sekunden gesprochen. {_zeit}Was nicht in 15 Sekunden passt, wird die naechste Szene, nicht derselbe Satz. Der Masterprompt und die Regeln dieses Kanals bestimmen die Art. Schreibe nicht in ein anderes Format um. Der erste Satz faengt dort an, wo das Ereignis beginnt. Jede weitere Szene ist der naechste Moment, in der Reihenfolge. Die letzte Szene ist nicht der Hoehepunkt. Sie sagt, was daraus wurde: der Ausgang, die Folge, das Ergebnis. Ist das Video kurz, kuerze die Mitte. Den Ausgang laesst du nie weg. Ein Punkt, keine Frage. Normales {_sprache}, ganze Woerter, keine Bindestriche in Namen. Das Bild zeigt genau den Satz dieser Szene. Kommt eine Person oder ein Gegenstand wieder, beschreibst du sie noch einmal gleich: dasselbe Alter, dieselbe Kleidung, dasselbe Fahrzeug. Ein offenes Auto bleibt offen, ein geschlossenes bleibt geschlossen.
 {P49_THEMA % eigenes_thema if eigenes_thema else "Waehle selbst ein passendes Thema."}
 
-Bildbeschreibungen konkret, nicht ein Stichwort. 400 bis 700 Zeichen, nur was die Kamera in dieser Szene sieht. Keine Schrift im Bild.
+Bildbeschreibungen konkret, nicht ein Stichwort. 400 bis 700 Zeichen, nur was die Kamera in dieser Szene sieht. Keine Schrift im Bild. ZEIT UND ORT: Gebaeude, Schiffe, Fahrzeuge, Waffen, Kleidung und die Landschaft nur so, wie sie in diesem Jahr an diesem Ort aussahen. Ein Bauwerk, das dort erst spaeter stand, kommt nicht ins Bild. Kein Schiff, kein Wagen und keine Tracht aus einem anderen Jahrhundert. Die Bildbeschreibung nennt die Kleidung dieser Seite, das Fahrzeug oder Schiff dieser Zeit und den Ort von damals. Was nicht belegt ist, weglassen. Jede Szene ein anderer Moment, nicht mehrmals dieselbe Ansicht.
 
 TITEL: Der bekannte Name des Ereignisses. Kein Spruch und kein Bild. Hat der Nutzer ein Thema genannt, ist das der Titel, Wort fuer Wort. Nicht umbenennen.
 
@@ -1359,6 +1359,27 @@ def _clip_gruppen(beide, grenze=20):
     return gruppen
 
 
+def _clip_nach_satz(roh, grenze):
+    """Zu langer Text wird an Satzenden geteilt. Nie mitten im Satz."""
+    geschuetzt = _clip_re.sub(
+        r"\b([vV]|[cC]hr|[dD]r|[zZ])\.", r"\1·", roh or "")
+    saetze = [t.strip().replace("·", ".")
+              for t in _clip_re.split(r"(?<=[.!?])\s+", geschuetzt) if t.strip()]
+    if len(saetze) < 2:
+        return [roh]
+    gruppen, akt = [], ""
+    for satz in saetze:
+        kandidat = (akt + " " + satz).strip() if akt else satz
+        if akt and len(kandidat.split()) > grenze:
+            gruppen.append(akt)
+            akt = satz
+        else:
+            akt = kandidat
+    if akt:
+        gruppen.append(akt)
+    return gruppen
+
+
 def _clip10(paket, grenze=35):
     """Keine Szene darf laenger gesprochen sein, als der Clip dauert.
 
@@ -1408,8 +1429,20 @@ def _clip10(paket, grenze=35):
             roh = roh[m.end():].strip()
         woerter = roh.split()
         if len(woerter) > grenze:
-            print("[Text] Szene hat %d Woerter, Grenze %d. Sie bleibt eine Szene, "
-                  "damit aus zwei Szenen nicht drei werden."
+            stuecke = _clip_nach_satz(roh, grenze)
+            if len(stuecke) > 1:
+                print("[Text] Szene hat %d Woerter, Grenze %d. Wird %d Szenen."
+                      % (len(woerter), grenze, len(stuecke)))
+                for i, st in enumerate(stuecke):
+                    s2 = dict(s)
+                    s2["text"] = (name + ": " + st).strip(": ").strip() if name else st
+                    if name:
+                        s2["wer"] = [name]
+                    if i:
+                        s2["bild"] = ""
+                    neu.append(s2)
+                continue
+            print("[Text] Szene hat %d Woerter, Grenze %d. Ein Satz, bleibt ganz."
                   % (len(woerter), grenze))
         s2 = dict(s)
         s2["text"] = (name + ": " + roh).strip(": ").strip() if name else roh
@@ -1490,42 +1523,45 @@ def _ganze_saetze(text, worte_je):
 
 
 def _auf_soll(paket, n, worte_je):
-    """Mehr Szenen als die Videolaenge hergibt, werden zusammengezogen."""
+    """Nachbarszenen nur zusammenziehen, wenn der Satz noch in die Zeit passt.
+
+    Woerter werden nicht abgeschnitten. Lieber eine Szene mehr als ein
+    verlorenes Ergebnis.
+    """
     if not isinstance(paket, dict) or n < 1:
         return paket
     sz = [s for s in (paket.get("szenen") or []) if isinstance(s, dict)]
     if len(sz) <= n:
         return paket
-    gruppen = [[] for _ in range(n)]
-    for i, s in enumerate(sz):
-        gruppen[min(n - 1, i * n // len(sz))].append(s)
-    neu = []
-    for g in gruppen:
-        s0 = dict(g[0])
-        texte, bilder = [], []
-        for x in g:
-            t = str(x.get("text") or "").strip()
-            if t:
-                texte.append(t)
-            b = str(x.get("bild") or "").strip()
-            if b and b not in bilder:
-                bilder.append(b)
-        kern = _CLIP_KLAMMER.sub(" ", " ".join(texte))
-        klammern = _CLIP_KLAMMER.findall(" ".join(texte))
-        ww = kern.split()
-        if len(ww) > worte_je:
-            kern = _ganze_saetze(kern, worte_je)
-        else:
-            kern = " ".join(ww)
-        if klammern:
-            kern = (kern + " " + " ".join("[%s]" % k for k in klammern[:2])).strip()
-        s0["text"] = kern
-        if bilder:
-            s0["bild"] = bilder[0]
-        neu.append(s0)
+
+    def _worte(s):
+        return len(_CLIP_KLAMMER.sub(" ", str(s.get("text") or "")).split())
+
+    vorher = len(sz)
+    guard = 0
+    while len(sz) > n and guard < 200:
+        guard += 1
+        best = None
+        for i in range(len(sz) - 1):
+            summe = _worte(sz[i]) + _worte(sz[i + 1])
+            if summe <= worte_je and (best is None or summe < best[0]):
+                best = (summe, i)
+        if best is None:
+            break
+        i = best[1]
+        a, b = sz[i], sz[i + 1]
+        m = dict(a)
+        m["text"] = (str(a.get("text") or "").strip() + " "
+                     + str(b.get("text") or "").strip()).strip()
+        if not str(m.get("bild") or "").strip():
+            m["bild"] = b.get("bild") or ""
+        sz = sz[:i] + [m] + sz[i + 2:]
     raus = dict(paket)
-    raus["szenen"] = neu
-    print("[Text] %d Szenen waren zu viel, es bleiben %d" % (len(sz), n))
+    raus["szenen"] = sz
+    if len(sz) != vorher:
+        print("[Text] %d Szenen waren zu viel, es bleiben %d" % (vorher, len(sz)))
+    elif len(sz) > n:
+        print("[Text] %d Szenen bleiben, sonst wuerde ein Satz wegfallen" % len(sz))
     return raus
 
 

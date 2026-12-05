@@ -4162,7 +4162,19 @@ def _cap_gruppen(worte, breite):
                 j -= 1
         gruppen.append(worte[i:j])
         i = j
-    return [g for g in gruppen if g]
+    gruppen = [g for g in gruppen if g]
+    k = 1
+    while k < len(gruppen):
+        if len(gruppen[k]) <= 2:
+            zusammen = gruppen[k - 1] + gruppen[k]
+            texte = [str(w[0]) for w in zusammen]
+            _zeilen, used = _cap_packen(texte, breite, 2)
+            if used == len(texte):
+                gruppen[k - 1] = zusammen
+                del gruppen[k]
+                continue
+        k += 1
+    return gruppen
 
 
 def _cap_umbrueche(gruppe, breite):
