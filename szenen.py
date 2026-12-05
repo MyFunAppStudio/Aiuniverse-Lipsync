@@ -901,6 +901,7 @@ def r10_alle_weg(kanal):
         namen.extend(s.get("clip_alt") or [])
     n = len(d.get("szenen") or [])
     d["szenen"] = []
+    d["titelbild"] = ""
     speichern(kanal, d)
     _r6_aufraeumen(kanal, namen)
     return {"ok": True, "weg": n}

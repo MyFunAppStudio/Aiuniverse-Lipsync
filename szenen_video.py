@@ -1136,8 +1136,8 @@ def _vorspann_zeilen(kanal):
         if len(z) <= 16:
             zeilen.append(z)
         else:
-            zeilen.extend(_vorspann_brechen(z, 16))
-    return zeilen[:3]
+            zeilen.extend(_vorspann_brechen(z, 18))
+    return zeilen[:5]
 
 
 def _vorspann_jahr(zeile):
@@ -1157,8 +1157,11 @@ def _schluessel_szene(plan):
         return bilder[0]
     mitte = bilder[1:-1] if len(bilder) > 2 else bilder
     treffer = [s for s in mitte
-               if re.search(r"feuer|kanone|ramm|enter|kampf|schlacht|traf|angriff|prall|sturm",
-                            s.get("text") or "", re.I)]
+               if re.search(
+                   r"explod|explosion|brand|feuer|reaktor|deckel|wolke|"
+                   r"kanone|ramm|enter|kampf|schlacht|angriff|sturm|"
+                   r"einsturz|knall|flamme|glut",
+                   s.get("text") or "", re.I)]
     if treffer:
         return treffer[len(treffer) // 2]
     return mitte[len(mitte) // 2]
@@ -1184,12 +1187,14 @@ def _titel_prompt(text, thema="", erfunden=False):
             + ((lage + ". ") if lage else "") + kern[:500]
         )
     return (
-        "Vertical 9:16 cinematic poster still, the single most spectacular second of this event. "
+        "Vertical 9:16 cinematic painted poster, not a photograph, not a sterile studio. "
+        "The single most spectacular second of this event, huge in the frame. "
+        "Rich color, hard light, deep shadow, texture you can feel. "
         "Not the quiet opening and not the empty aftermath. "
         + art
         + "If one person decides the moment, that person is large and inside the action, "
         "not a face filling the frame. "
-        "Sharp photoreal detail, directional light. "
+        "Only this event. No ship, no fleet, no harbor, no mountain, unless the event is about them. "
         "No text, no letters, no numbers, no logo, no watermark. Event: "
         + ((lage + ". ") if lage else "") + kern[:500]
     )
@@ -1243,8 +1248,10 @@ def _vorspann_ass(pfad, zeilen, b, h):
         namen, jahr = zeilen[:-1], zeilen[-1]
     namen = [z.upper() for z in namen]
     lang = max([len(z) for z in namen] or [1])
-    fs = int((int(b) * 0.78) / max(1.0, lang * 0.62))
-    fs = max(72, min(fs, int(int(h) * 0.092)))
+    fs = int((int(b) * 0.84) / max(1.0, lang * 0.58))
+    fs = max(36, min(fs, int(int(h) * 0.072)))
+    if len(namen) > 3:
+        fs = max(32, int(fs * 3 / len(namen)))
     jf = max(40, int(fs * 0.38))
     abstand = int(fs * 1.05)
     block = abstand * max(0, len(namen) - 1) + fs

@@ -320,7 +320,7 @@ Laenge: ca. {laenge*60:.0f} Sekunden gesprochen\n{_tl_hinweis(kanal)}Das SKRIPT 
 
 Bildbeschreibungen konkret, nicht ein Stichwort. 400 bis 700 Zeichen, nur was die Kamera in dieser Szene sieht. Keine Schrift im Bild.
 
-TITEL: Kurz, passend zum Thema, so wie es der Masterprompt will. Kein ganzer Satz.
+TITEL: Voller Name des Ereignisses, dann ein |, dann das Jahr. Beispiel: Tschernobyl|1986. Nichts weglassen, kein halber Name, kein ganzer Satz.
 
 Antworte NUR mit JSON, ohne Erklaerung, ohne Markdown.
 Teile die Geschichte in {anzahl_bilder} SZENEN. Jede Szene hat ihren eigenen

@@ -532,20 +532,22 @@ def _ohne_stein(text):
 
 
 def _flux_vorspann(text):
-    """Flux malt deutsche Nebensätze schlecht. Das Ereignis steht deshalb Englisch vorne."""
+    """Nur ein Schiff malen, wenn der Satz eines nennt. Eine Explosion ist keines."""
     t = (text or "").lower()
-    if any(w in t for w in ("ramm", "bug", "zusammen", "stoss", "stoß", "kollid")):
+    schiff = any(w in t for w in ("schiff", "flotte", "hafen", "dampfer"))
+    if schiff and any(w in t for w in ("ramm", "bug", "kollid", "stoss", "stoß")):
         return ("TWO ships colliding in a narrow harbor, the bow of one steamship "
                 "smashing into the hull of the other freighter, both hulls large "
                 "and close, sparks at the impact, brick warehouses and wooden "
                 "cranes on the quay behind, not one ship, not a distant liner")
-    if any(w in t for w in ("explod", "feuerball", "druckwelle", "blast")):
+    if schiff and any(w in t for w in ("explod", "feuerball", "druckwelle", "blast")):
         return ("a munitions ship exploding in a narrow harbor, a huge white "
                 "fireball rising from the ship, a shockwave snapping wooden roofs "
                 "and blowing out windows, the ship still visible as the source, "
                 "no blood, no severed head")
     return ("the event in this description, large enough to recognize, "
-            "not a distant view and not an empty shore")
+            "not a distant view, no ship, no fleet, no harbor "
+            "unless the text names them")
 
 
 def bildprompt(satz, stil="", figur_name="", zusatz="", mit_platte=False):
@@ -629,8 +631,9 @@ def _kamera_satz(art):
             "Not a face filling the frame. ")
     return (
         "Vertical 9:16 photograph, wide shot. "
-        "The thing this moment is about fills the frame and is unmistakable: "
-        "the mountain, the ship, both fleets, the square. "
+        "The thing this moment is about fills the frame and is unmistakable. "
+        "Only what this sentence names. "
+        "Do not add a ship, a fleet, a harbor, a mountain, or a crowd from another story. "
         "Not a face filling the frame. ")
 
 
@@ -730,7 +733,8 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz="", vorher="
         "If he dies, he is falling, not a corpse lying as the picture. "
         "No blood as the subject, no severed head, no mutilation, no corpse as the subject. "
         "A fight shows the people and the weapons, not blood. "
-        "Do not invent a telescope, a wheeled cannon, or any object the sentence does not name. "
+        "Do not invent a telescope, a wheeled cannon, a ship, a fleet, a harbor, "
+        "or any object the sentence does not name. "
         "Period-accurate. No modern uniform, no flag from a later century, no identical crowd. "
         "Rich color, dramatic light, not a flat stock photo. One action only. "
         "No readable text, no signs, no letters, no numbers, no logo, no watermark.",
