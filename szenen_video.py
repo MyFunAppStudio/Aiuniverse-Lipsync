@@ -4100,10 +4100,26 @@ def _cap_rein(text, kanal):
     return " ".join(t.split())
 
 
+def _cap_roemisch(wort):
+    """II. ist eine Zahl im Namen, kein Satzende. Ein einzelnes I ohne Punkt nicht."""
+    roh = str(wort or "").strip()
+    kern = _cap_nackt(roh).upper()
+    if not kern or len(kern) > 8:
+        return False
+    if not re.fullmatch(
+            r"M{0,4}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})", kern):
+        return False
+    if len(kern) == 1:
+        return roh.endswith(".")
+    return True
+
+
 def _cap_satzende(wort):
-    """Punkt, Frage oder Ausrufezeichen. Nicht die 29. im Datum."""
+    """Punkt, Frage oder Ausrufezeichen. Nicht die 29. im Datum und nicht II."""
     w = str(wort or "").strip()
     if not w or w[-1] not in ".!?":
+        return False
+    if _cap_roemisch(w):
         return False
     kern = w[:-1].strip("\"'«»“”()[]")
     if w[-1] == "." and re.fullmatch(r"\d+", kern):
@@ -4114,6 +4130,8 @@ def _cap_satzende(wort):
 
 
 def _cap_pause(wort):
+    if _cap_roemisch(wort):
+        return False
     w = str(wort or "").strip()
     return _cap_satzende(w) or w.endswith((",", ";", ":"))
 
@@ -4245,7 +4263,15 @@ def _cap_hoer_worte(s, kanal, arbeit, nummer):
             continue
         a = float(ts[0])
         e = float(ts[1]) if ts[1] is not None else a + 0.18
-        worte.append((text, start + a, start + max(a + 0.05, e)))
+        teile = text.split()
+        gew = [max(1, len(t)) for t in teile] or [1]
+        summe = float(sum(gew)) or 1.0
+        spanne = max(0.05 * len(teile), e - a)
+        lauf = a
+        for teil, g in zip(teile, gew):
+            d = spanne * g / summe
+            worte.append((teil, start + lauf, start + max(lauf + 0.05, lauf + d)))
+            lauf += d
     if worte:
         print("[Untertitel] Szene %d gehört, %d Wörter" % (nummer + 1, len(worte)))
     return worte
@@ -4284,6 +4310,92 @@ def _cap_schaetz(text, s):
     return raus
 
 
+def _cap_nah(a, b):
+    """Ob zwei Wörter dasselbe gesprochene Wort sind, auch bei einem Hörfehler."""
+    na, nb = _cap_nackt(a), _cap_nackt(b)
+    if not na or not nb:
+        return False
+    if na == nb or na.rstrip(".") == nb.rstrip("."):
+        return True
+    if abs(len(na) - len(nb)) > 3:
+        return False
+    vor = list(range(len(nb) + 1))
+    for i, ca in enumerate(na, 1):
+        jetzt = [i]
+        for j, cb in enumerate(nb, 1):
+            jetzt.append(min(vor[j] + 1, jetzt[-1] + 1, vor[j - 1] + (ca != cb)))
+        vor = jetzt
+    grenze = 1 if max(len(na), len(nb)) <= 4 else max(2, int(0.34 * max(len(na), len(nb))))
+    return vor[-1] <= grenze
+
+
+def _cap_ausrichten(skript, gehoert):
+    """Jedes Wort des Textes bekommt die Zeit des Wortes, das wirklich gesagt wurde."""
+    n, m = len(skript), len(gehoert)
+    if n == 0 or m == 0:
+        return []
+    punkte = [[0] * (m + 1) for _ in range(n + 1)]
+    her = [[None] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        punkte[i][0] = -i
+        her[i][0] = (i - 1, 0, "s")
+    for j in range(1, m + 1):
+        punkte[0][j] = -j
+        her[0][j] = (0, j - 1, "h")
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            treffer = _cap_nah(skript[i - 1], gehoert[j - 1][0])
+            kandidaten = (
+                (punkte[i - 1][j - 1] + (4 if treffer else -2), (i - 1, j - 1, "m" if treffer else "x")),
+                (punkte[i - 1][j] - 1, (i - 1, j, "s")),
+                (punkte[i][j - 1] - 1, (i, j - 1, "h")),
+            )
+            punkte[i][j], her[i][j] = max(kandidaten, key=lambda x: x[0])
+    paar, i, j = {}, n, m
+    while i or j:
+        pi, pj, art = her[i][j]
+        if art == "m":
+            paar[i - 1] = j - 1
+        i, j = pi, pj
+    if len(paar) * 2 < min(n, m):
+        return _cap_skript_auf_zeit(skript, gehoert)
+    zeiten = [None] * n
+    for si, hj in paar.items():
+        a = float(gehoert[hj][1])
+        e = float(gehoert[hj][2])
+        zeiten[si] = (a, a + 0.05 if e <= a else e)
+    anker = [i for i, z in enumerate(zeiten) if z]
+    if not anker:
+        return _cap_skript_auf_zeit(skript, gehoert)
+
+    def _fuellen(von, bis, a0, e1):
+        if bis <= von or e1 <= a0:
+            return
+        gew = [max(1, len(_cap_nackt(skript[k])) or 1) for k in range(von, bis)]
+        summe = float(sum(gew)) or 1.0
+        lauf = a0
+        for k, g in zip(range(von, bis), gew):
+            d = max(0.05, (e1 - a0) * g / summe)
+            zeiten[k] = (lauf, lauf + d)
+            lauf += d
+
+    erster = anker[0]
+    _fuellen(0, erster, float(gehoert[0][1]), zeiten[erster][0])
+    for links, rechts in zip(anker, anker[1:]):
+        _fuellen(links + 1, rechts, zeiten[links][1], zeiten[rechts][0])
+    letzter = anker[-1]
+    _fuellen(letzter + 1, n, zeiten[letzter][1], float(gehoert[-1][2]))
+    raus, lauf = [], float(gehoert[0][1])
+    for i, wort in enumerate(skript):
+        a, e = zeiten[i] or (lauf, lauf + 0.08)
+        a = max(lauf, a)
+        if e <= a:
+            e = a + 0.05
+        raus.append((wort, a, e))
+        lauf = e
+    return raus
+
+
 def _cap_skript_auf_zeit(skript, gehoert):
     """Die Wörter bleiben die des Textes. Die Zeit kommt vom Gehörten."""
     a0 = float(gehoert[0][1])
@@ -4306,8 +4418,8 @@ def _cap_worte(s, kanal, arbeit, nummer, text):
     skript = [w for w in (text or "").split() if w]
     gehoert = _cap_hoer_worte(s, kanal, arbeit, nummer)
     if gehoert and skript:
-        print("[Untertitel] Szene %d nimmt den Text, nicht das Gehörte" % (nummer + 1))
-        return _cap_skript_auf_zeit(skript, gehoert)
+        print("[Untertitel] Szene %d sitzt auf dem gehörten Wort" % (nummer + 1))
+        return _cap_ausrichten(skript, gehoert)
     gemessen = _cap_gemessen(s)
     if gemessen and not skript:
         return gemessen
