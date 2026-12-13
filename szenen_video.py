@@ -1131,13 +1131,13 @@ def _vorspann_text(kanal):
 
 
 def _vorspann_font(groesse):
-    pfad = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        "schriften", "Montserrat-ExtraBold.ttf")
+    ordner = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schriften")
     try:
         from PIL import ImageFont
-        if os.path.isfile(pfad):
-            return ImageFont.truetype(pfad, int(groesse))
+        for datei in ("Oswald-Bold.ttf", "Montserrat-ExtraBold.ttf"):
+            pfad = os.path.join(ordner, datei)
+            if os.path.isfile(pfad):
+                return ImageFont.truetype(pfad, int(groesse))
     except Exception:
         pass
     return None
@@ -1179,7 +1179,10 @@ def _vorspann_layout(text, b, h):
         if akt:
             zeilen.append(akt)
         zu_breit = any(_vorspann_breit(font, fs, z) > nutz_b * 1.02 for z in zeilen)
-        allein = any(len(z.split()) == 1 and z.split()[0].strip(".,") in kurz for z in zeilen)
+        teile = [z.split() for z in zeilen]
+        allein = len(worte) > 1 and any(
+            len(t) == 1 and (t[0].strip(".,") in kurz or len(t[0].strip(".,")) < 8)
+            for t in teile)
         return zeilen, zu_breit or allein
 
     ober = max(40, int(int(h) * 0.072))
@@ -1283,14 +1286,16 @@ def _titel_bild(kanal, plan):
 
 
 def _vorspann_ass(pfad, text, b, h):
-    """Filmtitel, komplett. Die Schrift wird kleiner, bis jedes Wort reinpasst."""
-    schrift, _ordner = _cap_schrift("titel")
+    """Filmtitel in Oswald, Gold mit schwarzem Rand. Jedes Wort bleibt im Bild."""
+    _montserrat, ordner = _cap_schrift("titel")
+    schrift = "Oswald Bold" if os.path.isfile(os.path.join(ordner, "Oswald-Bold.ttf")) else _montserrat
     zeilen, fs = _vorspann_layout(text, b, h)
     if not zeilen:
         zeilen, fs = [str(text or "").upper()], 36
-    abstand = int(fs * 1.18)
+    abstand = int(fs * 1.12)
     block = abstand * max(0, len(zeilen) - 1) + fs
     y = int(h * 0.46) - block // 2
+    rand = max(5, int(fs * 0.07))
     kopf = (
         "[Script Info]\nScriptType: v4.00+\nWrapStyle: 2\n"
         "ScaledBorderAndShadow: yes\nPlayResX: %d\nPlayResY: %d\n\n"
@@ -1299,11 +1304,11 @@ def _vorspann_ass(pfad, text, b, h):
         "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, "
         "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        "Style: TT,%s,%d,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,"
-        "0,0,0,0,100,100,0,0,1,0,0,5,40,40,0,1\n\n"
+        "Style: TT,%s,%d,&H005AC5F5,&H005AC5F5,&H00000000,&H00000000,"
+        "0,0,0,0,100,100,1,0,1,%d,1,5,70,70,0,1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
-        % (int(b), int(h), schrift, fs))
+        % (int(b), int(h), schrift, fs, rand))
     zeilen_ass = [kopf]
     mitte = int(b) // 2
 
@@ -1315,14 +1320,10 @@ def _vorspann_ass(pfad, text, b, h):
         wort = _sicher(z)
         zeilen_ass.append(
             "Dialogue: 0,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
-            "{\\an5\\pos(%d,%d)\\blur6\\bord0\\c&H00000000&\\1a&H40&}%s\n"
-            % (mitte, yy + 3, wort))
-        zeilen_ass.append(
-            "Dialogue: 1,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
-            "{\\an5\\pos(%d,%d)\\bord0\\shad0}%s\n" % (mitte, yy, wort))
+            "{\\an5\\pos(%d,%d)\\blur0.4}%s\n" % (mitte, yy, wort))
     with open(pfad, "w", encoding="utf-8") as f:
         f.write("".join(zeilen_ass))
-    print("[Szenen] Vorspann Schrift %d, %d Zeilen: %s" % (fs, len(zeilen), " | ".join(zeilen)))
+    print("[Szenen] Vorspann Gold %d, %d Zeilen: %s" % (fs, len(zeilen), " | ".join(zeilen)))
 
 
 def _vorspann_stueck(kanal, plan, arbeit, b, h, fps):
@@ -4187,7 +4188,7 @@ def _cap_gruppen(worte, breite):
             j += 1
             if _cap_satzende(texte[-1]):
                 break
-            if _cap_pause(texte[-1]) and len(texte) >= 2:
+            if _cap_pause(texte[-1]) and len(texte) >= 5:
                 break
         if j == i:
             j += 1
@@ -4526,12 +4527,12 @@ def _ass(plan, ziel, b, h, kanal=None):
             f.write("")
         return ziel
     schrift, _ordner = _cap_schrift("titel")
-    fs = max(62, int(h * 0.054))
-    ml = int(b * 0.16)
+    fs = max(58, int(h * 0.050))
+    ml = int(b * 0.12)
     mv = int(h * 0.20)
     rand = max(5, int(fs * 0.08))
-    zeichen = 0.62
-    breite = max(10, int((b - 2 * ml) / (fs * zeichen)))
+    zeichen = 0.50
+    breite = max(14, int((b - 2 * ml) / (fs * zeichen)))
     kopf = (
         "[Script Info]\n"
         "ScriptType: v4.00+\n"
