@@ -208,82 +208,56 @@ details.mehr[open]>summary{color:#E39B45}
   background:#2A1E18;color:#C8B0A0;font-size:12.5px;font-weight:600;cursor:pointer}
 .wer .wn.an{border-color:#E39B45;color:#F6EDE4;background:rgba(227,155,69,.16)}
 
-/* Aussehen wie die dunkle Prognose: schwarz, leuchtende Rahmen, farbige Schrift.
-   Nur Darstellung. Keine Funktion. */
-body{background:#050607;color:#E7F6F1}
-.kopf{background:linear-gradient(180deg,#0c1214,#050607);border-bottom-color:#16302c}
-.punkt{background:#2DE2B4;box-shadow:0 0 10px rgba(45,226,180,.85)}
-.punkt.aus{background:#3a4a46;box-shadow:none}
-.unter,.r .hint,.e .me,.szh,.hinw,.log,.dlg p,.zt,.leiste .pr .t,.dznr,.dzz span{color:#8FB8AE}
-.kname,.r label,.r .lb,.e .ti,.szn .nr,.zeitklein,.hak{color:#E7F6F1}
-.kt,.dzz.av{color:#F3E6C8}
-.gruen,.dzz.bi{color:#2DE2B4}
-.rot{color:#FF6B8A}
-.pills button.an,.sch.an,.frag.an,.schalt .st.an,.wer .wn.an{
-  background:#E39B45;border-color:#E39B45;color:#1C1208}
-.reiter button.an{background:#4C7DFF;border-color:#4C7DFF;color:#fff;box-shadow:0 0 14px rgba(76,125,255,.4)}
-.knopf.or{background:#E39B45;color:#1C1208;box-shadow:none}
-.knopf.gen,.gen{background:#2DE2B4;border:none;color:#04110e;box-shadow:0 0 18px rgba(45,226,180,.28)}
-.ik.rot{background:#C8364A;border-color:#C8364A;color:#fff}
-.grau,.leer{color:#6E8B84}
-.knopf{background:#101618;border-color:#24584e;color:#D7FFF4}
-.knopf:active{background:#16302c;border-color:#2DE2B4}
-.or{background:#2DE2B4;color:#04110e;box-shadow:0 0 18px rgba(45,226,180,.28)}
-.reiter button{background:#0c1012;border-color:#3a3420;color:#E8D7A8}
-.or{background:#E39B45;color:#1C1208;box-shadow:none}
-.erkl{background:rgba(45,226,180,.08);border-color:rgba(45,226,180,.35);color:#D7FFF4}
-.erkl i{background:#2DE2B4}
-.karte,details.falt{background:#0b1014;border-color:#1e4a42}
-.karte.mit{border-color:#2DE2B4}
-.r,.rw,.dz,.liste .e{border-color:#16302c}
+/* Eine Fläche, ein Akzent. Kein Leuchten, kein Farbwechsel von Karte zu Karte. */
+body{background:#0e1114;color:#e8eaed}
+.kopf{background:#0e1114;border-bottom-color:#2c333b}
+.punkt{background:#3dbe8a;box-shadow:none}
+.punkt.aus{background:#3a4248;box-shadow:none}
+.unter,.r .hint,.e .me,.szh,.hinw,.log,.dlg p,.zt,.leiste .pr .t,.dznr,.dzz span{color:#9aa3ab}
+.kname,.r label,.r .lb,.e .ti,.szn .nr,.zeitklein,.hak,.kt{color:#e8eaed}
+.gruen,.dzz.bi{color:#3dbe8a}
+.rot{color:#ff8b9a}
+.dzz.av{color:#e8c48a}
+.pills button.an,.sch.an,.frag.an,.schalt .st.an,.wer .wn.an,
+.reiter button.an{background:#d4a054;border-color:#d4a054;color:#1a1208;box-shadow:none}
+.knopf{background:#1a1f24;border-color:#343c44;color:#e8eaed}
+.knopf:active{background:#242b32;border-color:#d4a054}
+.knopf.or,.or{background:#d4a054;border:none;color:#1a1208;box-shadow:none}
+.knopf.gen,.gen{background:#3dbe8a;border:none;color:#062116;font-weight:700;box-shadow:none}
+.ik.rot{background:#a33b48;border-color:#a33b48;color:#fff}
+.grau,.leer{color:#7d868c}
+.reiter button{background:#14181c;border-color:#2c333b;color:#c5ccd1}
+.erkl{background:#14181c;border-color:#2c333b;color:#c5ccd1}
+.erkl i{background:#d4a054}
+.karte,details.falt,.dlg{background:#161b20;border:1px solid #2c333b;box-shadow:none;animation:none}
+.karte.mit{border-color:#d4a054}
+.r,.rw,.dz,.liste .e,details.falt[open]>summary,details.mehr{border-color:#2c333b}
 input[type=text],input[type=number],select,textarea,.suchf input[type=text]{
-  background:#070a0c;border-color:#24584e;color:#E7F6F1}
-.suchf input::placeholder{color:#5d7a74}
+  background:#0e1114;border-color:#343c44;color:#e8eaed}
+.suchf input::placeholder{color:#6d767c}
 .pills button,.ik,.schalt .st,.wer .wn,.stufen .stuf,.zl{
-  background:#101618;border-color:#3a3428;color:#E7D7C4}
-.sch{background:#1a2422}.sch i{background:#6E8B84}
-.sch.an i{background:#04110e}
-.erk{background:#0c1214;border-left-color:#2DE2B4;color:#D7FFF4}
-.szf,.szn{background:#070a0c;border-color:#1e4a42}
-.szn{box-shadow:none}
-.szn .kopf{background:#0c1416;border-bottom-color:#2DE2B4}
-.satzzeit{background:#0c1416;border-color:#2DE2B4}
-.satzzeit.sperre{border-color:#FF6B9A;background:#14080c}
-.leiste{background:#050607;border-top-color:#16302c}
-.lauf{background:#0c1214;border-color:#1e4a42;color:#D7FFF4}
-.lauf .pk{background:#2DE2B4}
-.dlg{background:#0b1014;border-color:#2DE2B4}
-.me.warn,details.falt[open]>summary,details.mehr[open]>summary,.sucherg b{color:#E8C45C}
-.schalt .st.an,.wer .wn.an{background:#E39B45;border-color:#E39B45;color:#1C1208}
-@keyframes rand{
-  0%,100%{box-shadow:0 0 0 1px rgba(45,226,180,.45),0 0 16px rgba(45,226,180,.22),inset 0 1px 0 rgba(125,255,224,.45)}
-  50%{box-shadow:0 0 0 1px rgba(45,226,180,.9),0 0 28px rgba(45,226,180,.45),inset 0 1px 0 rgba(125,255,224,.8)}
-}
-@keyframes randgold{
-  0%,100%{box-shadow:0 0 0 1px rgba(232,196,92,.4),0 0 16px rgba(232,196,92,.18),inset 0 1px 0 rgba(232,196,92,.4)}
-  50%{box-shadow:0 0 0 1px rgba(232,196,92,.85),0 0 28px rgba(232,196,92,.4),inset 0 1px 0 rgba(232,196,92,.75)}
-}
-@keyframes randrosa{
-  0%,100%{box-shadow:0 0 0 1px rgba(255,107,154,.4),0 0 16px rgba(255,107,154,.16),inset 0 1px 0 rgba(255,107,154,.35)}
-  50%{box-shadow:0 0 0 1px rgba(255,107,154,.85),0 0 28px rgba(255,107,154,.38),inset 0 1px 0 rgba(255,107,154,.7)}
-}
-.karte,.szn,details.falt,.dlg{animation:rand 3.2s ease-in-out infinite;border-color:#2DE2B4}
-.karte:nth-child(3n+2),.szn:nth-child(3n+2){animation-name:randgold;border-color:#E8C45C}
-.karte:nth-child(3n),.szn:nth-child(3n){animation-name:randrosa;border-color:#FF6B9A}
-.leiste .pr .w{color:#2DE2B4;text-shadow:0 0 12px rgba(45,226,180,.45)}
-.szn{animation:none;border:3px solid #E39B45;margin:18px 0 36px;box-shadow:none;background:#07090b}
+  background:#1a1f24;border-color:#343c44;color:#e8eaed}
+.sch{background:#2a3138}.sch i{background:#9aa3ab}
+.sch.an i{background:#1a1208}
+.erk{background:#14181c;border-left-color:#d4a054;color:#e8eaed}
+.szf{background:#0e1114;border:1px solid #2c333b}
+.szn{animation:none;border:1px solid #2c333b;border-radius:14px;margin:0 0 12px;
+  box-shadow:none;background:#161b20;padding:0 12px 12px}
+.szn.blau{border-color:#2c333b}
+.szn .kopf,.szn.blau .kopf{background:transparent;border-bottom:1px solid #2c333b;padding:12px}
+.szn .nr,.szn.blau .nr{font-size:15px;color:#e8eaed;letter-spacing:0}
+.szn .bildchen{border:1px solid #2c333b}
+.satzzeit{background:#0e1114;border:1px solid #2c333b}
+.satzzeit.sperre{border-color:#a33b48;background:#1a1214}
+.leiste{background:#0e1114;border-top-color:#2c333b}
+.leiste .pr .w{color:#e8eaed;text-shadow:none}
+.lauf{background:#161b20;border-color:#2c333b;color:#e8eaed}
+.lauf .pk{background:#d4a054}
+.me.warn,details.falt[open]>summary,details.mehr[open]>summary,.sucherg b{color:#e8c48a}
+.schalt{border:1px solid #2c333b;background:#0e1114}
 .szenenliste{animation:none;border:none;background:transparent;box-shadow:none;padding-left:0;padding-right:0}
-.szn.blau{border-color:#4C7DFF}
-.szn.blau .kopf{background:#10182a;border-bottom-color:#4C7DFF}
-.szn .kopf{background:#1c140e;border-bottom:3px solid #E39B45;padding:14px 12px}
-.szn .nr{font-size:20px;color:#F6E2C4;letter-spacing:0}
-.szn.blau .nr{color:#D6E4FF}
-.szn .knopf:not(.gen){background:#12181c;border:1px solid #3a4550;color:#d7e0ea;box-shadow:none}
-.szn select,.szn textarea,.szn input{border-color:#2a3340}
-.knopf.gen{background:#2DE2B4;border:none;color:#04110e;font-weight:700;min-height:48px;box-shadow:0 0 18px rgba(45,226,180,.35)}
-@media (prefers-reduced-motion:reduce){
-  .karte,.szn,details.falt,.dlg{animation:none}
-}
+.sucherg{background:#161b20;border-color:#2c333b}
+.fehlt{background:#1a1612;border-color:#5a4630;color:#e8c48a}
 </style>
 </head>
 <body>
@@ -863,13 +837,9 @@ function tMachen(){
      nächsten Schritt, sonst wird mit der falschen Wahl erzeugt. */
   if(!S.ok){
     var lauf=(S.daten&&S.daten.lauf||{}).laeuft;
-    return tDiesesVideo()
-     +'<div class="karte p"><div class="hinw" style="color:#FFB454"><b>Gesperrt.</b> '
-     +'Erst oben auf Stimmt so. Danach sind Schreiben, Bilder, Clips und Video erzeugen frei. '
-     +'Änderst du danach etwas, ist wieder alles zu.</div></div>'
-     +(lauf?tLauf():'');
+    return tDiesesVideo()+(lauf?tLauf():'');
   }
-  return tDiesesVideo()+tWie()+tAktiv()+tStartKopf()+tPrompt()+tLauf()+tVideos();
+  return tDiesesVideo()+tWie()+tPrompt()+tLauf()+tVideos();
 }
 
 function tDarstellerSeite(){
@@ -979,9 +949,7 @@ function tModellZeile(an,sp){
     return '<div class="hinw">Modelle werden geladen…</div>'}
   var extra="";
   if(an.length&&urlGrok(slotAn("ref")))
-    extra="Steht ein Avatar im Text, spricht Grok im Clip. ";
-  if(!an.length)
-    extra+="Niemand im Bild. Die Erzählerstimme ist nicht Grok.";
+    extra="Steht ein Avatar im Text, spricht Grok im Clip.";
   return werWasHtml()+(extra?'<div class="hinw">'+extra+'</div>':"");
 }
 function tLaengeHinweis(anZahl){
@@ -1015,25 +983,21 @@ function tDiesesVideo(){
   var sp=(S.ds&&(S.ds.darsteller||[]).filter(function(f){
     return f.art==="sprecher"&&sprecherIds().indexOf(f.id)>=0}))||[];
   var o='<div class="karte p"><h2 class="kt">Dieses Video</h2>'
-   +'<div class="hinw" style="padding:0 0 8px">Gilt für dieses Video und lässt sich hier vor jedem Lauf ändern. '
-   +'Prompt, Schlüssel und Musik bleiben im Reiter Einstellungen.</div>'
    +reihe("Format",knoepfe("format",S.einst.format||"9:16",
       [["9:16","9:16"],["4:5","4:5"],["1:1","1:1"],["16:9","16:9"]]))
-   +reihe("Auflösung",knoepfe("aufloesung",w.auf,[["480","480"],["768","768"]]),
-      "480 reicht fürs Handy. 768 ist schärfer. Grok bekommt dafür 720.")
-   +reihe("Sprache",sprachenJetzt().map(sprachName).join(", "),
-      "Wählst du unter Einstellungen, bei Video und Ton.")
+   +reihe("Auflösung",knoepfe("aufloesung",w.auf,[["480","480"],["768","768"]]))
+   +reihe("Sprache",sprachenJetzt().map(sprachName).join(", "))
    +werSprichtBlock()
    +'<div class="r"><div><div class="lb">Wer redet</div>'
    +'<div class="hint">'+(an.length&&sp.length
-      ?"Beides an ist richtig. Avatare reden in einer Szene nacheinander, Grok spricht. Eine Szene nur mit dem Sprecher-Namen hat niemand im Bild, fal.ai spricht."
+      ?"Avatar und Sprecher sind beide an."
       :(an.length>=2
-        ?"Alle stehen in derselben Szene und reden nacheinander. Nicht jeder in einer eigenen Szene."
+        ?"Beide im Bild, reden nacheinander."
         :(an.length===1
-          ?"Dieser Avatar ist im Bild. Grok spricht. Nimmst du ihn aus einer Szene, redet er weiter aus dem Off."
+          ?"Avatar im Bild."
           :(sp.length
-            ?"Nur der Sprecher. Niemand im Bild. Stimme von fal.ai."
-            :"Nichts an. Nur Bild und Untertitel."))))
+            ?"Nur Stimme, niemand im Bild."
+            :"Nur Bild und Untertitel."))))
    +'</div></div></div>'
    +tAvatarWahl();
   if(an.length>=2){
@@ -1068,35 +1032,29 @@ function tDiesesVideo(){
   }else
     o+='<div class="hinw">Kein Abspann hochgeladen. Das Video endet mit der letzten Szene.</div>';
   o+=tModellZeile(an,sp);
-  o+=tLaengeHinweis(an.length);
   if(an.length&&sp.length)
     o+='<div style="margin-top:12px;padding:10px 12px;border:1px solid #C8364A;border-radius:12px;background:#2a1014;color:#ffb4c0">'
      +'Avatar und Sprecher sind beide an. Avatare reden in einer Szene nacheinander, Grok spricht. '
      +'Eine Szene nur mit dem Sprecher-Namen hat niemand im Bild, fal.ai spricht. '
      +'Nach dem Schreiben den Text prüfen.'
      +'</div>';
-  o+='<div style="margin-top:12px">'
-   +(S.ok
-      ?'<div class="hinw" style="color:#37D67A">Einstellungen bestätigt. Schreiben, Bilder, Clips und Video erzeugen sind frei.</div>'
-      :'<button class="knopf gen" style="width:100%" onclick="stimmtSo()">Stimmt so</button>'
-       +'<div class="hinw">Erst dieser Knopf. Danach erst die nächsten Schritte. Änderst du etwas, musst du ihn neu drücken.</div>')
-   +'</div>';
+  o+=(S.ok
+      ?''
+      :'<div style="margin-top:12px"><button class="knopf gen" style="width:100%" onclick="stimmtSo()">Stimmt so</button>'
+       +'<div class="hinw">Erst dieser Knopf. Danach erst die nächsten Schritte.</div></div>');
   return o+'</div>';
 }
 function tWie(){
   var modus=modusJetzt();
   return '<div class="karte">'+reihe("Text",
-    wahl("modus",modus,[["auto","KI schreibt und baut"],["geschichte","Erst Text schauen"],["szenen","Selber machen"]]),
-    modus==="szenen"?"Du baust die Szenen selbst":
-    (modus==="geschichte"?"Die KI schreibt, du liest den Text, dann erst Bilder":
-     "Die KI aus den Einstellungen schreibt und baut"))
+    wahl("modus",modus,[["auto","KI schreibt und baut"],["geschichte","Erst Text schauen"],["szenen","Selber machen"]]))
    +'</div>';
 }
 function tPrompt(){
   var modus=modusJetzt();
   if(modus==="szenen")return tSzenen();
-  if(modus==="geschichte")return tThemen()+tGeschichte()+tSzenen();
-  return tThemen();
+  if(modus==="geschichte")return falte("Themenliste",tThemen(),false)+tGeschichte()+tSzenen();
+  return falte("Themenliste",tThemen(),false);
 }
 
 function tSchreiben(){
@@ -1679,11 +1637,11 @@ function werWasHtml(){
   var clipE=slotAn("ref");
   var clip=clipE?(urlGrok(clipE)?"Grok":nameVon(clipE,"nicht eingerichtet")):"nicht eingerichtet";
   var stimme=nameVon(slotAn("stimme"),"fal.ai");
-  return '<div class="hinw" style="padding:0 0 8px">'
-    +'<b>Drehbuch</b> schreibt '+(g?"Grok":h(nameVon(slotAn("text"),"nicht eingerichtet")))+'.<br>'
-    +'<b>Bilder</b> malt '+(g?"Grok":h(nameVon(slotAn("bilder"),"nicht eingerichtet")))+'.<br>'
-    +'<b>Clips</b> macht '+h(clip)+'.<br>'
-    +'<b>Stimme</b> spricht '+h(stimme)+'.'
+  return '<div class="hinw" style="padding:0 0 4px">'
+    +'Text '+(g?"Grok":h(nameVon(slotAn("text"),"keiner")))
+    +' · Bilder '+(g?"Grok":h(nameVon(slotAn("bilder"),"keiner")))
+    +' · Clips '+h(clip)
+    +' · Stimme '+h(stimme)+'.'
     +'</div>';
 }
 function modellUeberblick(m){
@@ -2185,9 +2143,8 @@ function clipKarte(){
     return o;
   }
   if(!d.offen){
-    o+='<div class="hinw" style="padding:0">Alle Szenen haben einen Clip. '
-     +'Das Video nimmt sie, wie sie sind.</div></div>';
-    return o;
+    if(d.ref_url&&d.ref_passt===false) return o+'</div>';
+    return '';
   }
   o+='<div class="hinw" style="padding:0">'+d.offen+' Szene'+(d.offen===1?'':'n')+' ohne Clip, '
    +'zusammen '+d.offen_sekunden+' Sekunden. Das kostet etwa <b>'
@@ -2414,8 +2371,6 @@ function tSzenen(){
     o+='</div>';
   });
   o+='<button class="knopf or" style="width:100%;margin-top:4px" onclick="hochladen(\'szene\')">+ Bild oder Clip</button></div>';
-  o+='<div class="karte p"><div class="hinw" style="padding:0">Die Szenen laufen in dieser Reihenfolge. '
-   +'Ist „Gesprochen“ an, dauert die Szene genau so lang wie ihr Satz. Ist es aus, gilt die Sekundenzahl.</div></div>';
   return o;
 }
 
@@ -3242,12 +3197,6 @@ function tGeschichte(){
   else
     o+='<button class="knopf or" style="width:100%;margin-bottom:10px"'
      +' onclick="geschichteStart()">Bilder jetzt erzeugen lassen</button>';
-
-  if(laeuft||((S.daten.lauf||{}).zeilen||[]).length)
-    o+='<div class="karte p"><h2 class="kt">Was gerade passiert</h2><div class="log">'
-     +((S.daten.lauf||{}).zeilen||[]).map(h).join("<br>")+'</div>'
-     +(laeuft?'<button class="knopf rot" style="width:100%;margin-top:10px" onclick="geschichteAbbrechen()">Abbrechen</button>':'')
-     +'</div>';
   return o;
 }
 
