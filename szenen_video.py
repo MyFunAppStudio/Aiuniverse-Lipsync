@@ -1113,50 +1113,90 @@ def _p52_abspann(kanal, arbeit, b, h, fps):
     return None, 0.0, None
 
 
-def _vorspann_brechen(text, breite=16):
-    """Lange Ueberschrift in kurze Zeilen, sonst laeuft sie aus dem Bild."""
-    zeilen, akt = [], ""
-    for w in text.split():
-        probe = (akt + " " + w).strip()
-        if akt and len(probe) > breite:
+def _vorspann_text(kanal):
+    """Die Ueberschrift ist das Thema, Wort fuer Wort. Kein gekuerzter Titel."""
+    k = kanal or {}
+    code = str(k.get("_bau_sprache") or "").strip()
+    sp = k.get("sprachen") or ["de"]
+    haupt = str(sp[0]) if isinstance(sp, list) and sp else "de"
+    thema = " ".join(str(k.get("geschichte_thema") or "").replace("%", " ").split())
+    if code and code != haupt:
+        fremd = " ".join(
+            str(k.get("geschichte_vorspann_" + code) or "").replace("%", " ").split())
+        return (fremd or thema).strip(" .")
+    if thema:
+        return thema.strip(" .")
+    return " ".join(
+        str(k.get("geschichte_vorspann") or "").replace("%", " ").split()).strip(" .")
+
+
+def _vorspann_font(groesse):
+    pfad = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "schriften", "Montserrat-ExtraBold.ttf")
+    try:
+        from PIL import ImageFont
+        if os.path.isfile(pfad):
+            return ImageFont.truetype(pfad, int(groesse))
+    except Exception:
+        pass
+    return None
+
+
+def _vorspann_breit(font, groesse, text):
+    if font is not None:
+        try:
+            return float(font.getlength(text))
+        except Exception:
+            pass
+    return len(text) * float(groesse) * 0.72
+
+
+def _vorspann_layout(text, b, h):
+    """Zeilen und Schrift. Jedes Wort bleibt im Bild, nichts wird abgeschnitten."""
+    worte = [w.upper() for w in str(text or "").split() if w]
+    if not worte:
+        return [], 36
+    kurz = {
+        "DER", "DIE", "DAS", "DEN", "DEM", "DES", "EIN", "EINE", "EINER",
+        "UND", "ODER", "VON", "ZU", "ZUM", "ZUR", "IM", "AM", "AN", "IN",
+        "AUF", "MIT", "VOR", "NACH", "BEI", "AUS", "ÜBER", "UEBER", "FÜR",
+        "FUER", "ALS", "THE", "OF", "A", "AND",
+    }
+    nutz_b = max(80, int(b) - int(int(b) * 0.14))
+    nutz_h = int(int(h) * 0.62)
+
+    def pack(fs):
+        font = _vorspann_font(fs)
+        zeilen, akt = [], ""
+        for w in worte:
+            probe = (akt + " " + w).strip()
+            if akt and _vorspann_breit(font, fs, probe) > nutz_b:
+                zeilen.append(akt)
+                akt = w
+            else:
+                akt = probe
+        if akt:
             zeilen.append(akt)
-            akt = w
-        else:
-            akt = probe
-    if akt:
-        zeilen.append(akt)
-    return zeilen
+        zu_breit = any(_vorspann_breit(font, fs, z) > nutz_b * 1.02 for z in zeilen)
+        allein = any(len(z.split()) == 1 and z.split()[0].strip(".,") in kurz for z in zeilen)
+        return zeilen, zu_breit or allein
+
+    ober = max(40, int(int(h) * 0.072))
+    for fs in range(ober, 25, -2):
+        zeilen, schlecht = pack(fs)
+        if schlecht:
+            continue
+        if int(fs * 1.22) * len(zeilen) <= nutz_h:
+            return zeilen, fs
+    zeilen, _zu = pack(26)
+    return zeilen, 26
 
 
 def _vorspann_zeilen(kanal):
-    """Kurze Zeilen. Name, darunter das Jahr. Nichts laenger als das Bild."""
-    code = str((kanal or {}).get("_bau_sprache") or "").strip()
-    sp = (kanal or {}).get("sprachen") or ["de"]
-    haupt = str(sp[0]) if isinstance(sp, list) and sp else "de"
-    if code and code != haupt:
-        roh = str((kanal or {}).get("geschichte_vorspann_" + code) or "")
-    else:
-        roh = str((kanal or {}).get("geschichte_vorspann") or "")
-    roh = roh.replace("\\n", "\n").replace("|", "\n")
-    roh_zeilen = []
-    for z in roh.splitlines():
-        z = " ".join(z.replace("%", "").split()).strip(" .")
-        if z:
-            roh_zeilen.append(z)
-    if not roh_zeilen:
-        if code and code != haupt:
-            print("[Szenen] Vorspann %s ohne Ueberschrift" % code)
-            return []
-        thema = " ".join(str((kanal or {}).get("geschichte_thema") or "").replace("%", "").split())
-        if thema:
-            roh_zeilen = [thema]
-    zeilen = []
-    for z in roh_zeilen:
-        if len(z) <= 16:
-            zeilen.append(z)
-        else:
-            zeilen.extend(_vorspann_brechen(z, 18))
-    return zeilen[:5]
+    """Kompatibel: der ganze Titel, noch nicht umbrochen."""
+    text = _vorspann_text(kanal)
+    return [text] if text else []
 
 
 def _vorspann_jahr(zeile):
@@ -1242,23 +1282,14 @@ def _titel_bild(kanal, plan):
     return None
 
 
-def _vorspann_ass(pfad, zeilen, b, h):
-    """Filmtitel. Montserrat, weiß mit weichem Schatten, Jahr gold und gesperrt."""
+def _vorspann_ass(pfad, text, b, h):
+    """Filmtitel, komplett. Die Schrift wird kleiner, bis jedes Wort reinpasst."""
     schrift, _ordner = _cap_schrift("titel")
-    namen, jahr = list(zeilen), ""
-    if len(zeilen) > 1 and _vorspann_jahr(zeilen[-1]):
-        namen, jahr = zeilen[:-1], zeilen[-1]
-    namen = [z.upper() for z in namen]
-    lang = max([len(z) for z in namen] or [1])
-    fs = int((int(b) * 0.84) / max(1.0, lang * 0.58))
-    fs = max(36, min(fs, int(int(h) * 0.072)))
-    if len(namen) > 3:
-        fs = max(32, int(fs * 3 / len(namen)))
-    jf = max(40, int(fs * 0.38))
-    abstand = int(fs * 1.05)
-    block = abstand * max(0, len(namen) - 1) + fs
-    if jahr:
-        block += int(jf * 1.85)
+    zeilen, fs = _vorspann_layout(text, b, h)
+    if not zeilen:
+        zeilen, fs = [str(text or "").upper()], 36
+    abstand = int(fs * 1.18)
+    block = abstand * max(0, len(zeilen) - 1) + fs
     y = int(h * 0.46) - block // 2
     kopf = (
         "[Script Info]\nScriptType: v4.00+\nWrapStyle: 2\n"
@@ -1279,34 +1310,19 @@ def _vorspann_ass(pfad, zeilen, b, h):
     def _sicher(z):
         return z.replace("\\", "").replace("{", "(").replace("}", ")")
 
-    for i, z in enumerate(namen):
+    for i, z in enumerate(zeilen):
         yy = y + i * abstand
-        text = _sicher(z)
+        wort = _sicher(z)
         zeilen_ass.append(
             "Dialogue: 0,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
-            "{\\an5\\pos(%d,%d)\\blur7\\bord0\\c&H00000000&\\1a&H50&}%s\n"
-            % (mitte, yy + 2, text))
+            "{\\an5\\pos(%d,%d)\\blur6\\bord0\\c&H00000000&\\1a&H40&}%s\n"
+            % (mitte, yy + 3, wort))
         zeilen_ass.append(
             "Dialogue: 1,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
-            "{\\an5\\pos(%d,%d)\\bord0\\shad0\\fsp2}%s\n" % (mitte, yy, text))
-    if jahr:
-        yy = y + max(0, len(namen) - 1) * abstand + int(fs * 0.62)
-        halb = max(80, int(fs * lang * 0.18))
-        zeilen_ass.append(
-            "Dialogue: 1,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
-            "{\\an7\\pos(%d,%d)\\p1\\bord0\\shad0\\c&H0018C5F5&}m 0 0 l %d 0 %d 4 0 4\n"
-            % (mitte - halb, yy, halb * 2, halb * 2))
-        jy = yy + int(jf * 0.95)
-        zeilen_ass.append(
-            "Dialogue: 0,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
-            "{\\an5\\pos(%d,%d)\\fs%d\\blur6\\bord0\\c&H00000000&\\1a&H50&}%s\n"
-            % (mitte, jy + 1, jf, _sicher(jahr)))
-        zeilen_ass.append(
-            "Dialogue: 1,0:00:00.00,0:00:02.00,TT,,0,0,0,,"
-            "{\\an5\\pos(%d,%d)\\fs%d\\c&H0018C5F5&\\bord0\\shad0\\fsp8}%s\n"
-            % (mitte, jy, jf, _sicher(jahr)))
+            "{\\an5\\pos(%d,%d)\\bord0\\shad0}%s\n" % (mitte, yy, wort))
     with open(pfad, "w", encoding="utf-8") as f:
         f.write("".join(zeilen_ass))
+    print("[Szenen] Vorspann Schrift %d, %d Zeilen: %s" % (fs, len(zeilen), " | ".join(zeilen)))
 
 
 def _vorspann_stueck(kanal, plan, arbeit, b, h, fps):
@@ -1314,8 +1330,8 @@ def _vorspann_stueck(kanal, plan, arbeit, b, h, fps):
     if (kanal or {}).get("titelbild_an") is False:
         print("[Szenen] Erstes Bild ist aus")
         return None
-    zeilen = _vorspann_zeilen(kanal)
-    if not zeilen or not plan:
+    text = _vorspann_text(kanal)
+    if not text or not plan:
         print("[Szenen] Vorspann ausgelassen, kein Titel")
         return None
     quelle = _titel_bild(kanal, plan)
@@ -1334,7 +1350,7 @@ def _vorspann_stueck(kanal, plan, arbeit, b, h, fps):
         print("[Szenen] Vorspann-Bild ging nicht")
         return None
     textpfad = arbeit / "vorspann.ass"
-    _vorspann_ass(textpfad, zeilen, b, h)
+    _vorspann_ass(textpfad, text, b, h)
     ziel = arbeit / "vorspann.mp4"
     r = _lauf(["ffmpeg", "-y", "-loglevel", "error", "-i", str(roh),
                "-vf", "vignette=angle=PI/5," + _cap_ass_filter("", textpfad, ""),
@@ -1343,7 +1359,7 @@ def _vorspann_stueck(kanal, plan, arbeit, b, h, fps):
     if r.returncode != 0 or not ziel.exists():
         print("[Szenen] Vorspann-Schrift ging nicht:", (r.stderr or "")[-180:])
         return None
-    print("[Szenen] Vorspann 2 s: %s" % " / ".join(zeilen))
+    print("[Szenen] Vorspann 2 s: %s" % text)
     return str(ziel)
 
 
@@ -4079,8 +4095,8 @@ _CAP_KLEBER = frozenset(
     "und oder aber denn weil dass "
     "für fuer vor mit von zu zur zum an auf aus in im am bei nach "
     "über ueber ohne als vom beim ins ans durch fürs fuers".split())
-_CAP_GOLD = "{\\c&H004AD8FF&\\fscx116\\fscy116\\bord7}"
-_CAP_WEISS = "{\\c&H00FFFFFF&\\fscx100\\fscy100\\bord5}"
+_CAP_GOLD = "{\\c&H00FFFFFF&\\3c&H0000C8FF&\\bord8\\fscx110\\fscy110}"
+_CAP_WEISS = "{\\c&H00F2F2F2&\\3c&H00000000&\\bord5\\fscx100\\fscy100}"
 
 
 def _cap_nackt(wort):
@@ -4502,21 +4518,20 @@ def _cap_worte(s, kanal, arbeit, nummer, text):
 
 
 def _ass(plan, ziel, b, h, kanal=None):
-    """Ein Stil. Zwei Zeilen, Oswald, das gesprochene Wort springt gold nach vorn."""
+    """Montserrat, zwei kurze Zeilen. Das gesprochene Wort bekommt einen Goldrand."""
     import video_bauen as vb
     k = kanal or {}
     if k.get("untertitel_an") is False:
         with open(ziel, "w", encoding="utf-8") as f:
             f.write("")
         return ziel
-    schrift, _ordner = _cap_schrift("karte")
-    fs = max(54, int(h * 0.050))
-    ml = int(b * 0.14)
-    mv = int(h * 0.18)
-    rand = max(4, int(fs * 0.07))
-    schatten = max(2, int(fs * 0.06))
-    zeichen = 0.50 if "Oswald" in schrift else 0.62
-    breite = max(12, int((b - 2 * ml) / (fs * zeichen)))
+    schrift, _ordner = _cap_schrift("titel")
+    fs = max(62, int(h * 0.054))
+    ml = int(b * 0.16)
+    mv = int(h * 0.20)
+    rand = max(5, int(fs * 0.08))
+    zeichen = 0.62
+    breite = max(10, int((b - 2 * ml) / (fs * zeichen)))
     kopf = (
         "[Script Info]\n"
         "ScriptType: v4.00+\n"
@@ -4530,17 +4545,17 @@ def _ass(plan, ziel, b, h, kanal=None):
         "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, "
         "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        "Style: TT,%s,%d,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,"
-        "-1,0,0,0,100,100,0,0,1,%d,%d,2,%d,%d,%d,1\n\n"
+        "Style: TT,%s,%d,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,"
+        "-1,0,0,0,100,100,0,0,1,%d,0,2,%d,%d,%d,1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, "
         "Effect, Text\n"
-        % (b, h, schrift, fs, rand, schatten, ml, ml, mv))
+        % (b, h, schrift, fs, rand, ml, ml, mv))
     zeilen = [kopf]
     arbeit = os.path.dirname(str(ziel)) or "."
     x = b // 2
     y = h - mv
-    print("[Untertitel] zwei Zeilen, Oswald, Wort springt gold")
+    print("[Untertitel] Montserrat, Goldrand am gesprochenen Wort")
     for nummer, s in enumerate(plan):
         if not isinstance(s, dict) or not s.get("untertitel"):
             continue
@@ -4557,7 +4572,7 @@ def _ass(plan, ziel, b, h, kanal=None):
             for aktiv, a, bis in _cap_scheiben(gruppe, ende, danach):
                 text = _cap_zeile(gruppe, aktiv, breite)
                 lagen = [lage for lage in text.split("\\N") if lage][:2]
-                schritt = int(fs * 1.55)
+                schritt = int(fs * 1.32)
                 for li, lage in enumerate(lagen):
                     yy = y - (len(lagen) - 1 - li) * schritt
                     zeilen.append(

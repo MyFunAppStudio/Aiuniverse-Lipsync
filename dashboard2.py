@@ -50,7 +50,7 @@ def vorschlag_starten(k, thema, bisher, quelle):
                 if k in alle:
                     vorgabe = " ".join((thema or "").split())
                     titel = str(r.get("titel") or "").replace("\\n", "\n").strip()
-                    if vorgabe and len(vorgabe) <= 72:
+                    if vorgabe:
                         alle[k]["geschichte_vorspann"] = vorgabe
                     elif titel:
                         alle[k]["geschichte_vorspann"] = titel
