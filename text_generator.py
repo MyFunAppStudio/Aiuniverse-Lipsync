@@ -1080,7 +1080,7 @@ Person. Eine Person wird mit Namen genannt und tut etwas. Sie ist gross genug, d
 Nah. Der Satz ist eine Handlung. Nah genug, dass man genau diese Handlung sieht, nicht noch einmal die ganze Uebersicht.
 
 Zwei Szenen hintereinander nie dieselbe Einstellung. Keine Person, die nur in der Ecke steht und in die Kamera schaut. Kein Podest, keine Steinplatte, kein Fels. Der Avatar wird nicht ins Standbild gemalt, auch wenn einer ausgewaehlt ist.
-Das Bild zeigt genau das Verb des Satzes und sonst nichts. Gibt er das Signal, geht die Flagge hoch. Ertrinkt er, ist er im Wasser und geht unter. Stirbt er, stuerzt er. Er liegt nicht als Leiche, und sein Kopf ist nicht abgetrennt. Nur Dinge, die es in diesem Jahr gab. Ein Fernrohr, eine Kanone mit Raedern auf dem Deck, eine Flagge aus einer spaeteren Zeit: weglassen, wenn du es nicht sicher weisst.
+Das Bild zeigt genau das Verb des Satzes und sonst nichts. Kein Haus, keine Hütte, kein Dorf und kein Gebäude, wenn der Satz keins nennt. Die genannte Sache tut die Handlung, nicht ein Haus an ihrer Stelle. Gibt er das Signal, geht die Flagge hoch. Ertrinkt er, ist er im Wasser und geht unter. Stirbt er, stuerzt er. Er liegt nicht als Leiche, und sein Kopf ist nicht abgetrennt. Nur Dinge, die es in diesem Jahr gab. Ein Fernrohr, eine Kanone mit Raedern auf dem Deck, eine Flagge aus einer spaeteren Zeit: weglassen, wenn du es nicht sicher weisst.
 Kein Blut als Motiv. Kein abgetrennter Kopf, keine Verstuemmelung, keine Leiche als das Bild. Ein Kampf zeigt die Leute und die Waffen, nicht das Blut. Im gesprochenen Text kein abgetrennter Kopf, auch wenn es so ueberliefert ist. Sag, dass er stirbt. Keine Grossaufnahme, die nur ein Gesicht zeigt.
 
 WAS IN DIE BESCHREIBUNG GEHOERT
