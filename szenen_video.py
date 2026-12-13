@@ -4369,15 +4369,22 @@ def _cap_ausrichten(skript, gehoert):
         return _cap_skript_auf_zeit(skript, gehoert)
 
     def _fuellen(von, bis, a0, e1):
-        if bis <= von or e1 <= a0:
+        if bis <= von:
             return
+        n = bis - von
+        if e1 <= a0:
+            e1 = a0 + 0.04 * n
         gew = [max(1, len(_cap_nackt(skript[k])) or 1) for k in range(von, bis)]
         summe = float(sum(gew)) or 1.0
+        spanne = e1 - a0
         lauf = a0
-        for k, g in zip(range(von, bis), gew):
-            d = max(0.05, (e1 - a0) * g / summe)
-            zeiten[k] = (lauf, lauf + d)
-            lauf += d
+        for i, (k, g) in enumerate(zip(range(von, bis), gew)):
+            if i == n - 1:
+                e = e1 if e1 > lauf else lauf + 0.02
+            else:
+                e = lauf + spanne * g / summe
+            zeiten[k] = (lauf, e)
+            lauf = e
 
     erster = anker[0]
     _fuellen(0, erster, float(gehoert[0][1]), zeiten[erster][0])
@@ -4397,35 +4404,101 @@ def _cap_ausrichten(skript, gehoert):
 
 
 def _cap_skript_auf_zeit(skript, gehoert):
-    """Die Wörter bleiben die des Textes. Die Zeit kommt vom Gehörten."""
+    """Die Wörter bleiben die des Textes. Die Zeitspanne kommt vom Gehörten."""
     a0 = float(gehoert[0][1])
     e1 = float(gehoert[-1][2])
     if e1 <= a0:
-        e1 = a0 + 0.18 * len(skript)
+        e1 = a0 + 0.16 * len(skript)
     gew = [max(1, len(_cap_nackt(w)) or 1) for w in skript]
     summe = float(sum(gew)) or 1.0
     lauf = a0
     spanne = e1 - a0
+    n = len(skript)
     raus = []
-    for wort, g in zip(skript, gew):
-        d = max(0.08, spanne * g / summe)
-        raus.append((wort, lauf, lauf + d))
-        lauf += d
+    for i, (wort, g) in enumerate(zip(skript, gew)):
+        if i == n - 1:
+            e = e1 if e1 > lauf else lauf + 0.04
+        else:
+            e = lauf + spanne * g / summe
+        if e <= lauf:
+            e = lauf + 0.02
+        raus.append((wort, lauf, e))
+        lauf = e
+    return raus
+
+
+def _cap_zeiten_glatt(worte):
+    """Einzelbuchstaben wieder zu Wörtern. Normale Wortlisten bleiben."""
+    worte = list(worte or [])
+    if len(worte) < 4:
+        return worte
+    kurz = sum(1 for w, _a, _e in worte if len(str(w).strip()) <= 1)
+    if kurz * 3 < len(worte) * 2:
+        return worte
+    raus, wort, a0, e0 = [], "", None, None
+    for w, a, e in worte:
+        t = str(w)
+        if not t.strip():
+            if wort.strip():
+                raus.append((wort, a0, e0))
+            wort, a0, e0 = "", None, None
+            continue
+        if a0 is None:
+            a0 = float(a)
+        wort += t
+        e0 = float(e)
+    if wort.strip():
+        raus.append((wort, a0, e0))
+    return raus or worte
+
+
+def _cap_direkt(skript, gehoert):
+    """Gleiche Anzahl: jedes geschriebene Wort kriegt genau seine Sprechzeit.
+
+    1628 und sechzehnhundertachtundzwanzig sind dabei dasselbe Wort.
+    """
+    if not skript or len(skript) != len(gehoert):
+        return None
+    treffer = sum(1 for a, b in zip(skript, gehoert) if _cap_nah(a, b[0]))
+    if treffer + 1 < len(skript) and treffer * 4 < len(skript) * 3:
+        return None
+    raus, lauf = [], float(gehoert[0][1])
+    for wort, eintrag in zip(skript, gehoert):
+        a, e = float(eintrag[1]), float(eintrag[2])
+        a = max(lauf, a)
+        if e <= a:
+            e = a + 0.03
+        raus.append((wort, a, e))
+        lauf = e
     return raus
 
 
 def _cap_worte(s, kanal, arbeit, nummer, text):
+    """Zuerst die Zeiten der Stimme. Hinhören nur, wenn die fehlen."""
     skript = [w for w in (text or "").split() if w]
-    gehoert = _cap_hoer_worte(s, kanal, arbeit, nummer)
-    if gehoert and skript:
-        print("[Untertitel] Szene %d sitzt auf dem gehörten Wort" % (nummer + 1))
-        return _cap_ausrichten(skript, gehoert)
-    gemessen = _cap_gemessen(s)
+    gemessen = _cap_zeiten_glatt(_cap_gemessen(s))
+    if gemessen and skript:
+        direkt = _cap_direkt(skript, gemessen)
+        if direkt:
+            print("[Untertitel] Szene %d: %d Wörter auf der Sprechzeit"
+                  % (nummer + 1, len(direkt)))
+            return direkt
+        aus = _cap_ausrichten(skript, gemessen)
+        if aus:
+            print("[Untertitel] Szene %d: Sprechzeit zugeordnet, %d Wörter"
+                  % (nummer + 1, len(aus)))
+            return aus
     if gemessen and not skript:
         return gemessen
+    gehoert = _cap_hoer_worte(s, kanal, arbeit, nummer)
+    if gehoert and skript:
+        print("[Untertitel] Szene %d: keine Sprechzeit, aufs Gehörte gesetzt"
+              % (nummer + 1))
+        return _cap_ausrichten(skript, gehoert)
     if skript:
+        print("[Untertitel] Szene %d: Zeiten geschätzt" % (nummer + 1))
         return _cap_schaetz(text, s)
-    return gemessen or []
+    return gemessen or gehoert or []
 
 
 def _ass(plan, ziel, b, h, kanal=None):
@@ -4496,22 +4569,27 @@ def _ass(plan, ziel, b, h, kanal=None):
 
 
 def _cap_scheiben(gruppe, szenen_ende, naechster=None):
-    """Jede Scheibe ist ein Wort. Die Karte endet, bevor die nächste anfängt."""
+    """Jede Scheibe ist ein Wort. Die Karte bleibt, bis die nächste kommt."""
     scheiben = []
+    grenze = (float(szenen_ende) - 0.02) if szenen_ende else None
     for j, (_w, a, e) in enumerate(gruppe):
         a = max(0.0, float(a))
         if j + 1 < len(gruppe):
             bis = float(gruppe[j + 1][1])
+        elif naechster is not None:
+            bis = float(naechster) - 0.02
+        elif grenze is not None:
+            bis = grenze
         else:
-            bis = float(e)
-            if naechster is not None:
-                bis = min(bis, float(naechster))
-            else:
-                bis = bis + 0.04
+            bis = float(e) + 0.08
+        if grenze is not None:
+            if a >= grenze:
+                continue
+            bis = min(bis, grenze)
         if bis <= a:
-            bis = a + 0.06
-        if szenen_ende:
-            bis = min(bis, float(szenen_ende) - 0.02)
+            bis = a + 0.04
+            if grenze is not None:
+                bis = min(bis, grenze)
         if bis > a:
             scheiben.append((j, a, bis))
     return scheiben
