@@ -359,9 +359,7 @@ def aufbauen(kanal, text, melde=None):
             p = bilder.erzeuge(kanal, prompt, ziel, referenz=None, seite=seite)
         if p and not _bild_passt(kanal, ziel, gesprochen):
             print("[Bild] Szene %d zeigt nicht den Satz, male sie neu" % (i + 1))
-            nochmal = (prompt + " Show only the thing this sentence names, doing this action, "
-                        "and nothing else. No house, no village, no building, "
-                        "unless the sentence names one: " + gesprochen)
+            nochmal = (prompt + " Show only this moment, nothing added: " + gesprochen)
             p = bilder.erzeuge(kanal, nochmal, ziel, referenz=referenz, seite=seite)
         if not p:
             fehlend += 1
@@ -655,9 +653,7 @@ def grok_bild_anweisung(kanal, satz, gesprochen="", stil="", zusatz="", vorher="
         anders,
         _kamera_satz(art),
         "Show only what this scene describes. One moment. Nothing from another scene. "
-        "The thing this sentence names is in the frame and does the action. "
-        "Do not add a house, a hut, a village, or any building the sentence does not name. "
-        "Do not replace the named thing with houses.",
+        "The thing this sentence names is in the frame and does the action.",
         "No readable text, no letters, no numbers, no logo, no watermark.",
         look,
         extra,
