@@ -263,11 +263,8 @@ def _bild_passt(kanal, pfad, gesprochen):
     else:
         frage = (
             "Satz: %s\n"
-            "Zeigt das Bild genau diesen Moment? "
-            "Die Sache, die der Satz nennt, tut im Bild genau diese Handlung. "
-            "Nein, wenn ein Haus, eine Huette, ein Dorf oder ein Gebaeude zu sehen ist "
-            "und der Satz keins nennt. "
-            "Nein, wenn statt der genannten Sache etwas anderes im Bild steht. "
+            "Zeigt das Bild genau diesen Moment, am richtigen Ort, ohne erfundene "
+            "Landschaft und ohne Gegenstand, den der Satz nicht nennt? "
             "Nein, wenn es der Moment davor oder danach ist. "
             "Antworte nur JA oder NEIN."
             % (gesprochen or "")[:500]
