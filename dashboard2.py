@@ -1234,11 +1234,19 @@ class Griff(BaseHTTPRequestHandler):
 
         if w == "/api/video_weg":
             n = (b.get("ordner") or "").strip()
+            datei = os.path.basename((b.get("datei") or "").strip())
             p = os.path.join(VIDEOS, n)
-            if n and os.path.isdir(p) and os.path.dirname(p) == VIDEOS:
-                shutil.rmtree(p, ignore_errors=True)
+            if not (n and os.path.isdir(p) and os.path.dirname(p) == VIDEOS):
+                return self.sende({"ok": False}, code=400)
+            if datei and datei != "video.mp4":
+                if not re.fullmatch(r"video_[a-z]{2}\.mp4", datei):
+                    return self.sende({"ok": False}, code=400)
+                ziel = os.path.join(p, datei)
+                if os.path.isfile(ziel):
+                    os.remove(ziel)
                 return self.sende({"ok": True})
-            return self.sende({"ok": False}, code=400)
+            shutil.rmtree(p, ignore_errors=True)
+            return self.sende({"ok": True})
 
         if w == "/api/schluessel":
             name = {"anthropic": "ANTHROPIC_API_KEY", "fal": "FAL_KEY",

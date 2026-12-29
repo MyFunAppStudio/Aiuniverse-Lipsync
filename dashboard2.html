@@ -818,9 +818,7 @@ function tVideos(){
       +(roh?' · noch nicht abspielbar':(frisch?' · gerade fertig':''))+'</div></div>'
       +'<button class="ik"'+(roh?' disabled':'')+' onclick="spiel(\''+v.ordner+'\',\''+datei+'\')">'+(laeuft?"✕":"▶")+'</button>'
       +'<button class="ik"'+(roh?' disabled':'')+' onclick="herunter(\''+v.ordner+'\',\''+datei+'\')">⤓</button>'
-      +(datei==="video.mp4"
-        ?'<button class="ik rot" onclick="fragWeg(\''+v.ordner+'\',\''+h(v.titel).replace(/'/g,"")+'\')">✕</button>'
-        :'')+'</div>';
+      +'<button class="ik rot" onclick="fragWeg(\''+v.ordner+'\',\''+h(v.titel).replace(/'/g,"")+'\',\''+datei+'\')">✕</button></div>';
     if(laeuft)
       o+='<div class="szz" style="display:block;margin:4px 0 10px">'
        +'<video src="'+src+'" controls playsinline preload="metadata" '
@@ -1484,9 +1482,13 @@ function fragGenerieren(){
       api("/api/start",{k:S.kanal,thema:t}).then(function(r){if(!r.ok)melde(r.text||"ging nicht");laden()});
     });
 }
-function fragWeg(o,t){
-  frage("Video löschen?","<b>"+h(t)+"</b><br><br>Das Video und alle Bilder dazu werden gelöscht. Das lässt sich nicht rückgängig machen.",
-    "Löschen",function(){api("/api/video_weg",{ordner:o}).then(laden)},true);
+function fragWeg(o,t,datei){
+  var nur=datei&&datei!=="video.mp4";
+  frage(nur?"Diese Sprache löschen?":"Video löschen?",
+    "<b>"+h(t)+"</b><br><br>"+(nur
+      ?"Nur diese Sprachfassung wird gelöscht. Das andere Video bleibt."
+      :"Das Video und alle Bilder dazu werden gelöscht. Das lässt sich nicht rückgängig machen."),
+    "Löschen",function(){api("/api/video_weg",{ordner:o,datei:nur?datei:""}).then(laden)},true);
 }
 function fragKanalWeg(k,n){
   frage("Kanal löschen?","<b>"+h(n)+"</b><br><br>Einstellungen und Themenliste sind weg. Die fertigen Videos bleiben liegen.",

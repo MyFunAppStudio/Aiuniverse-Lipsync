@@ -4096,8 +4096,8 @@ _CAP_KLEBER = frozenset(
     "und oder aber denn weil dass "
     "für fuer vor mit von zu zur zum an auf aus in im am bei nach "
     "über ueber ohne als vom beim ins ans durch fürs fuers".split())
-_CAP_GOLD = "{\\c&H00FFFFFF&\\3c&H0000C8FF&\\bord8\\fscx110\\fscy110}"
-_CAP_WEISS = "{\\c&H00F2F2F2&\\3c&H00000000&\\bord5\\fscx100\\fscy100}"
+_CAP_GOLD = "{\\1c&H004AE1FF&}"
+_CAP_WEISS = "{\\1c&H00FFFFFF&}"
 
 
 def _cap_nackt(wort):
@@ -4630,19 +4630,19 @@ def _cap_worte(s, kanal, arbeit, nummer, text):
 
 
 def _ass(plan, ziel, b, h, kanal=None):
-    """Montserrat, zwei kurze Zeilen. Das gesprochene Wort bekommt einen Goldrand."""
+    """Oswald, zwei Zeilen, gleiche Größe. Das gesprochene Wort wird gelb."""
     import video_bauen as vb
     k = kanal or {}
     if k.get("untertitel_an") is False:
         with open(ziel, "w", encoding="utf-8") as f:
             f.write("")
         return ziel
-    schrift, _ordner = _cap_schrift("titel")
-    fs = max(58, int(h * 0.050))
-    ml = int(b * 0.12)
-    mv = int(h * 0.20)
-    rand = max(5, int(fs * 0.08))
-    zeichen = 0.50
+    schrift, _ordner = _cap_schrift("karte")
+    fs = max(68, int(h * 0.058))
+    ml = int(b * 0.14)
+    mv = int(h * 0.18)
+    rand = max(8, int(fs * 0.11))
+    zeichen = 0.46
     breite = max(14, int((b - 2 * ml) / (fs * zeichen)))
     kopf = (
         "[Script Info]\n"
@@ -4657,8 +4657,8 @@ def _ass(plan, ziel, b, h, kanal=None):
         "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, "
         "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        "Style: TT,%s,%d,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,"
-        "-1,0,0,0,100,100,0,0,1,%d,0,2,%d,%d,%d,1\n\n"
+        "Style: TT,%s,%d,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,"
+        "-1,0,0,0,100,100,1,0,1,%d,3,2,%d,%d,%d,1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, "
         "Effect, Text\n"
@@ -4667,7 +4667,7 @@ def _ass(plan, ziel, b, h, kanal=None):
     arbeit = os.path.dirname(str(ziel)) or "."
     x = b // 2
     y = h - mv
-    print("[Untertitel] Montserrat, Goldrand am gesprochenen Wort")
+    print("[Untertitel] Oswald, gelbes Wort, feste Größe")
     karten = []
     for nummer, s in enumerate(plan):
         if not isinstance(s, dict) or not s.get("untertitel"):
