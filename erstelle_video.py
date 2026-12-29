@@ -244,6 +244,11 @@ def _sz_erstelle(kanal, eigenes_thema=None):
 
 def _sz_weitere(kanal, daten, ordner, titel):
     """Dieselben Bilder, eigene Stimme und eigener Text. Hoechstens drei Sprachen."""
+    try:
+        import text_generator
+        text_generator.uebersetze_szenen(kanal, (daten or {}).get("szenen") or [])
+    except Exception as e:
+        print("[Sprache] Uebersetzung ging nicht: %s" % str(e)[:180])
     sp = (kanal or {}).get("sprachen") or ["de"]
     if not isinstance(sp, list):
         return

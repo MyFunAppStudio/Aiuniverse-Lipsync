@@ -2190,3 +2190,130 @@ def lade_prompt(kanal):
         text = "Du bist Erzaehler fuer den Kanal %s." % (k.get("name") or "")
     return text
 
+
+_SPRACH_NAME = {
+    "de": "Deutsch", "en": "Englisch", "es": "Spanisch", "pt": "Portugiesisch",
+    "fr": "Franzoesisch", "it": "Italienisch", "pl": "Polnisch",
+    "tr": "Tuerkisch", "nl": "Niederlaendisch", "ar": "Arabisch",
+    "hi": "Hindi", "id": "Indonesisch",
+}
+
+
+def _uebersetzung_lesen(roh):
+    """JSON aus der Antwort. Nichts, wenn keins drinsteht."""
+    m = _clip_re.search(r"\{.*\}", roh or "", _clip_re.S)
+    if not m:
+        return {}
+    try:
+        daten = json.loads(m.group(0))
+    except Exception:
+        return {}
+    return daten if isinstance(daten, dict) else {}
+
+
+def _titel_sichern(kanal, code, titel):
+    """Ueberschrift der weiteren Sprache merken. Der Lauf braucht sie sofort."""
+    feld = "geschichte_vorspann_" + code
+    kanal[feld] = titel
+    try:
+        import einstellungen
+        kid = (kanal or {}).get("id") or (kanal or {}).get("_key")
+        alle = einstellungen.laden()
+        k = alle.get(kid) if kid else None
+        if isinstance(k, dict) and not str(k.get(feld) or "").strip():
+            k[feld] = titel
+            einstellungen.speichern(alle)
+    except Exception as e:
+        print("[Sprache] Ueberschrift nicht gespeichert: %s" % str(e)[:120])
+
+
+def uebersetze_szenen(kanal, szenen):
+    """Weiteren Sprachen den gesprochenen Text geben. Bilder bleiben.
+
+    Steht der Text schon in der Szene, wird er nicht ueberschrieben.
+    """
+    sp = (kanal or {}).get("sprachen") or ["de"]
+    if not isinstance(sp, list) or len(sp) < 2:
+        return
+    haupt = str(sp[0] or "de")
+    extra = [c for c in sp if c and c != haupt and c in _SPRACH_NAME]
+    if not extra:
+        return
+    zeilen, betroffen = [], []
+    for s in szenen or []:
+        if not isinstance(s, dict):
+            continue
+        spr = " ".join(str(s.get("text") or "").split("[")[0].split())
+        if not spr:
+            continue
+        zeilen.append(spr)
+        betroffen.append(s)
+    if not zeilen:
+        return
+    offen = []
+    for code in extra:
+        if any(not str(s.get("text_" + code) or "").strip() for s in betroffen):
+            offen.append(code)
+    if not offen:
+        return
+    thema = " ".join(str((kanal or {}).get("geschichte_thema") or "").split())
+    if not thema:
+        thema = " ".join(str((kanal or {}).get("geschichte_vorspann") or "").split())
+    quelle = _SPRACH_NAME.get(haupt, haupt)
+    ziele = ", ".join(_SPRACH_NAME[c] for c in offen)
+    nummeriert = "\n".join("%d. %s" % (i + 1, z) for i, z in enumerate(zeilen))
+    auftrag = (
+        "Uebersetze den gesprochenen Text. Die Bedeutung bleibt. "
+        "Erfinde nichts dazu und streiche nichts. "
+        "Jede Zeile bleibt genau eine Zeile, in derselben Reihenfolge. "
+        "Kein zweiter Satz, wenn die Zeile einer ist. "
+        "So sprechen, wie man es hoert, keine Klammer, keine Regie.\n"
+        "Quelle: %s\n"
+        "Ziel: %s\n"
+        "Titel: %s\n"
+        "Zeilen:\n%s\n\n"
+        "Antworte NUR mit JSON. Ein Eintrag je Zielsprache, Schluessel ist der Code. "
+        "texte hat genau %d Eintraege.\n"
+        "Beispiel: {\"en\": {\"titel\": \"...\", \"texte\": [\"...\"]}}"
+        % (quelle, ziele, thema or "(kein Titel)", nummeriert, len(zeilen))
+    )
+    codes = ", ".join('"%s"' % c for c in offen)
+    auftrag += "\nCodes: %s" % codes
+    try:
+        roh = _claude_anfrage(auftrag, max_tokens=4000, kanal=kanal)
+    except Exception as e:
+        print("[Sprache] Uebersetzung ging nicht: %s" % str(e)[:160])
+        return
+    daten = _uebersetzung_lesen(roh)
+    import szenen as _sz
+    gespeichert = _sz.laden(kanal)
+    by_id = {s.get("id"): s for s in (gespeichert.get("szenen") or []) if isinstance(s, dict)}
+    geschrieben = False
+    for code in offen:
+        block = daten.get(code) if isinstance(daten.get(code), dict) else None
+        if not block:
+            print("[Sprache] %s ohne Uebersetzung" % _SPRACH_NAME[code])
+            continue
+        texte = block.get("texte") or []
+        if not isinstance(texte, list) or len(texte) != len(betroffen):
+            print("[Sprache] %s hat %s Zeilen statt %d, nichts uebernommen"
+                  % (_SPRACH_NAME[code], len(texte) if isinstance(texte, list) else 0, len(betroffen)))
+            continue
+        titel = " ".join(str(block.get("titel") or "").split())
+        if titel and not str((kanal or {}).get("geschichte_vorspann_" + code) or "").strip():
+            _titel_sichern(kanal, code, titel)
+        n = 0
+        for s, zeile in zip(betroffen, texte):
+            zeile = " ".join(str(zeile or "").split())
+            if not zeile or str(s.get("text_" + code) or "").strip():
+                continue
+            s["text_" + code] = zeile
+            roh_sz = by_id.get(s.get("id"))
+            if isinstance(roh_sz, dict) and not str(roh_sz.get("text_" + code) or "").strip():
+                roh_sz["text_" + code] = zeile
+                geschrieben = True
+            n += 1
+        print("[Sprache] %s, %d Saetze, gleiche Bilder" % (_SPRACH_NAME[code], n))
+    if geschrieben:
+        _sz.speichern(kanal, gespeichert)
+
