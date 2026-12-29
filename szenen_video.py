@@ -4114,7 +4114,74 @@ def _cap_klebt(wort):
 def _cap_rein(text, kanal):
     t = _m17_ohne_namen(text or "", kanal)
     t = re.sub(r"\[[^\]]*\]", " ", t)
-    return " ".join(t.split())
+    return _cap_jahr_en(" ".join(t.split()))
+
+
+_EN_JAHR = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+    "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
+    "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20,
+    "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
+    "eighty": 80, "ninety": 90,
+}
+
+
+def _cap_jahr_en(text):
+    """fifteen eighteen wird 1518. Ein einzelnes eighteen bleibt eighteen."""
+    worte = (text or "").split()
+    if len(worte) < 2:
+        return text or ""
+    raus = []
+    i = 0
+
+    def kern(w):
+        return w.strip(".,;:!?\"'“”„").lower()
+
+    def zahl(w):
+        k = kern(w)
+        if k.isdigit():
+            return int(k)
+        return _EN_JAHR.get(k)
+
+    while i < len(worte):
+        a = zahl(worte[i])
+        b = zahl(worte[i + 1]) if i + 1 < len(worte) else None
+        c = zahl(worte[i + 2]) if i + 2 < len(worte) else None
+        if a and b and 10 <= a <= 19 and 0 <= b <= 99 and (a * 100 + b) >= 1000:
+            if c is not None and 1 <= c <= 9 and b in (20, 30, 40, 50, 60, 70, 80, 90):
+                jahr = a * 100 + b + c
+                ende = worte[i + 2][-1] if worte[i + 2][-1:] in ".,;:!?" else ""
+                raus.append(str(jahr) + ende)
+                i += 3
+                continue
+            jahr = a * 100 + b
+            ende = worte[i + 1][-1] if worte[i + 1][-1:] in ".,;:!?" else ""
+            raus.append(str(jahr) + ende)
+            i += 2
+            continue
+        if kern(worte[i]) in ("two", "2") and i + 1 < len(worte) and kern(worte[i + 1]) == "thousand":
+            j = i + 2
+            if j < len(worte) and kern(worte[j]) == "and":
+                j += 1
+            rest = 0
+            genommen = 0
+            if j < len(worte) and zahl(worte[j]) and 1 <= zahl(worte[j]) <= 999:
+                rest = zahl(worte[j])
+                genommen = 1
+                if (j + 1 < len(worte) and rest in (20, 30, 40, 50, 60, 70, 80, 90)
+                        and zahl(worte[j + 1]) and 1 <= zahl(worte[j + 1]) <= 9):
+                    rest += zahl(worte[j + 1])
+                    genommen = 2
+            if genommen and 2000 + rest <= 2099:
+                letztes = worte[j + genommen - 1]
+                ende = letztes[-1] if letztes[-1:] in ".,;:!?" else ""
+                raus.append(str(2000 + rest) + ende)
+                i = j + genommen
+                continue
+        raus.append(worte[i])
+        i += 1
+    return " ".join(raus)
 
 
 def _cap_roemisch(wort):
@@ -4255,12 +4322,13 @@ def _cap_hoer_worte(s, kanal, arbeit, nummer):
         url = animation.m18_hochladen(str(ton), key)
         if not url:
             return []
-        sprache = ""
-        sp = (kanal or {}).get("sprachen") or []
-        if isinstance(sp, list) and sp:
-            sprache = str(sp[0] or "")
-        elif isinstance(sp, str):
-            sprache = sp
+        sprache = str((kanal or {}).get("_bau_sprache") or "").strip()
+        if not sprache:
+            sp = (kanal or {}).get("sprachen") or []
+            if isinstance(sp, list) and sp:
+                sprache = str(sp[0] or "")
+            elif isinstance(sp, str):
+                sprache = sp
         daten = {"audio_url": url, "task": "transcribe", "chunk_level": "word",
                  "version": "3"}
         if sprache and len(sprache) <= 5:
@@ -4557,28 +4625,28 @@ def _ass(plan, ziel, b, h, kanal=None):
     x = b // 2
     y = h - mv
     print("[Untertitel] Montserrat, Goldrand am gesprochenen Wort")
+    karten = []
     for nummer, s in enumerate(plan):
         if not isinstance(s, dict) or not s.get("untertitel"):
             continue
         roh = _cap_rein(s.get("text") or "", kanal)
         if not roh:
             continue
-        start = float(s.get("start") or 0)
-        ende = start + float(s.get("dauer") or 0)
-        gruppen = _cap_gruppen(_cap_worte(s, k, arbeit, nummer, roh), breite)
-        for gi, gruppe in enumerate(gruppen):
-            danach = None
-            if gi + 1 < len(gruppen) and gruppen[gi + 1]:
-                danach = float(gruppen[gi + 1][0][1])
-            for aktiv, a, bis in _cap_scheiben(gruppe, ende, danach):
-                text = _cap_zeile(gruppe, aktiv, breite)
-                lagen = [lage for lage in text.split("\\N") if lage][:2]
-                schritt = int(fs * 1.32)
-                for li, lage in enumerate(lagen):
-                    yy = y - (len(lagen) - 1 - li) * schritt
-                    zeilen.append(
-                        "Dialogue: 0,%s,%s,TT,,0,0,0,,{\\an2\\pos(%d,%d)}%s\n"
-                        % (vb._tt_zeit(a), vb._tt_zeit(bis), x, yy, lage))
+        for gruppe in _cap_gruppen(_cap_worte(s, k, arbeit, nummer, roh), breite):
+            karten.append(gruppe)
+    for gi, gruppe in enumerate(karten):
+        danach = None
+        if gi + 1 < len(karten) and karten[gi + 1]:
+            danach = float(karten[gi + 1][0][1])
+        for aktiv, a, bis in _cap_scheiben(gruppe, None, danach):
+            text = _cap_zeile(gruppe, aktiv, breite)
+            lagen = [lage for lage in text.split("\\N") if lage][:2]
+            schritt = int(fs * 1.32)
+            for li, lage in enumerate(lagen):
+                yy = y - (len(lagen) - 1 - li) * schritt
+                zeilen.append(
+                    "Dialogue: 0,%s,%s,TT,,0,0,0,,{\\an2\\pos(%d,%d)}%s\n"
+                    % (vb._tt_zeit(a), vb._tt_zeit(bis), x, yy, lage))
     with open(ziel, "w", encoding="utf-8") as f:
         f.write("".join(zeilen))
     return ziel
