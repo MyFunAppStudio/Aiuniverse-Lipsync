@@ -4070,9 +4070,9 @@ def _cap_schrift(welche="titel"):
     """Titel bleibt Montserrat. Die Karten nutzen die schmalere Oswald."""
     ordner = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schriften")
     if welche == "karte":
-        datei = os.path.join(ordner, "Oswald-Bold.ttf")
+        datei = os.path.join(ordner, "Montserrat-Black.ttf")
         if os.path.isfile(datei):
-            return "Oswald Bold", ordner
+            return "Montserrat Black", ordner
     datei = os.path.join(ordner, "Montserrat-ExtraBold.ttf")
     if os.path.isfile(datei):
         return "Montserrat ExtraBold", ordner
@@ -4354,8 +4354,38 @@ def _cap_zeile(gruppe, aktiv, breite):
         elif i:
             teile.append(" ")
         sicher = str(wort).replace("\\", "").replace("{", "(").replace("}", ")")
-        teile.append((_CAP_GOLD if i == aktiv else _CAP_WEISS) + sicher)
+        if i == aktiv:
+            teile.append("{\\alpha&HFF&}%s{\\alpha&H00&}" % sicher)
+        else:
+            teile.append(sicher)
     return "".join(teile)
+
+
+def _cap_stift(fs):
+    from PIL import ImageFont
+    ordner = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schriften")
+    for name in ("Montserrat-Black.ttf", "Montserrat-ExtraBold.ttf"):
+        pfad = os.path.join(ordner, name)
+        if os.path.isfile(pfad):
+            return ImageFont.truetype(pfad, fs)
+    return None
+
+
+def _cap_mitten(worte, font):
+    """Mitte jedes Wortes, relativ zur Zeilenmitte."""
+    if not worte:
+        return []
+    if font is None:
+        return [0.0] * len(worte)
+    space = font.getlength(" ")
+    breiten = [font.getlength(w) for w in worte]
+    gesamt = sum(breiten) + space * max(0, len(worte) - 1)
+    cursor = -gesamt / 2.0
+    mitten = []
+    for bw in breiten:
+        mitten.append(cursor + bw / 2.0)
+        cursor += bw + space
+    return mitten
 
 
 def _cap_hoer_worte(s, kanal, arbeit, nummer):
@@ -4630,7 +4660,7 @@ def _cap_worte(s, kanal, arbeit, nummer, text):
 
 
 def _ass(plan, ziel, b, h, kanal=None):
-    """Oswald, zwei Zeilen, gleiche Größe. Das gesprochene Wort wird gelb."""
+    """Montserrat Black. Weiß mit schwarzem Rand, das gesprochene Wort im gelben Kasten."""
     import video_bauen as vb
     k = kanal or {}
     if k.get("untertitel_an") is False:
@@ -4638,12 +4668,13 @@ def _ass(plan, ziel, b, h, kanal=None):
             f.write("")
         return ziel
     schrift, _ordner = _cap_schrift("karte")
-    fs = max(68, int(h * 0.058))
-    ml = int(b * 0.14)
-    mv = int(h * 0.18)
-    rand = max(8, int(fs * 0.11))
-    zeichen = 0.46
-    breite = max(14, int((b - 2 * ml) / (fs * zeichen)))
+    fs = max(72, int(h * 0.060))
+    ml = int(b * 0.13)
+    mv = int(h * 0.16)
+    rand = max(8, int(fs * 0.10))
+    kasten = max(14, int(fs * 0.18))
+    zeichen = 0.56
+    breite = max(12, int((b - 2 * ml) / (fs * zeichen)))
     kopf = (
         "[Script Info]\n"
         "ScriptType: v4.00+\n"
@@ -4658,16 +4689,19 @@ def _ass(plan, ziel, b, h, kanal=None):
         "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
         "Style: TT,%s,%d,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,"
-        "-1,0,0,0,100,100,1,0,1,%d,3,2,%d,%d,%d,1\n\n"
+        "-1,0,0,0,100,100,0,0,1,%d,2,2,%d,%d,%d,1\n"
+        "Style: BX,%s,%d,&H00000000,&H00000000,&H0000D4FF,&H0000D4FF,"
+        "-1,0,0,0,100,100,0,0,3,%d,0,2,%d,%d,%d,1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, "
         "Effect, Text\n"
-        % (b, h, schrift, fs, rand, ml, ml, mv))
+        % (b, h, schrift, fs, rand, ml, ml, mv, schrift, fs, kasten, ml, ml, mv))
     zeilen = [kopf]
     arbeit = os.path.dirname(str(ziel)) or "."
     x = b // 2
     y = h - mv
-    print("[Untertitel] Oswald, gelbes Wort, feste Größe")
+    print("[Untertitel] Montserrat Black, gelber Kasten")
+    stift = _cap_stift(fs)
     karten = []
     for nummer, s in enumerate(plan):
         if not isinstance(s, dict) or not s.get("untertitel"):
@@ -4682,14 +4716,36 @@ def _ass(plan, ziel, b, h, kanal=None):
         if gi + 1 < len(karten) and karten[gi + 1]:
             danach = float(karten[gi + 1][0][1])
         for aktiv, a, bis in _cap_scheiben(gruppe, None, danach):
-            text = _cap_zeile(gruppe, aktiv, breite)
-            lagen = [lage for lage in text.split("\\N") if lage][:2]
-            schritt = int(fs * 1.32)
-            for li, lage in enumerate(lagen):
-                yy = y - (len(lagen) - 1 - li) * schritt
+            brueche = _cap_umbrueche(gruppe, breite)
+            zeilen_worte = [[]]
+            for i, (wort, _a, _e) in enumerate(gruppe):
+                if i in brueche:
+                    zeilen_worte.append([])
+                sicher = str(wort).replace("\\", "").replace("{", "(").replace("}", ")")
+                zeilen_worte[-1].append((i, sicher))
+            zeilen_worte = [z for z in zeilen_worte if z][:2]
+            schritt = int(fs * 1.28)
+            for li, worte in enumerate(zeilen_worte):
+                yy = y - (len(zeilen_worte) - 1 - li) * schritt
+                mitten = _cap_mitten([w for _i, w in worte], stift)
+                teile = []
+                kasten_wort = None
+                for (idx, wort), mitte in zip(worte, mitten):
+                    if teile:
+                        teile.append(" ")
+                    if idx == aktiv:
+                        teile.append("{\\alpha&HFF&}%s{\\alpha&H00&}" % wort)
+                        kasten_wort = (wort, mitte)
+                    else:
+                        teile.append(wort)
                 zeilen.append(
                     "Dialogue: 0,%s,%s,TT,,0,0,0,,{\\an2\\pos(%d,%d)}%s\n"
-                    % (vb._tt_zeit(a), vb._tt_zeit(bis), x, yy, lage))
+                    % (vb._tt_zeit(a), vb._tt_zeit(bis), x, yy, "".join(teile)))
+                if kasten_wort:
+                    zeilen.append(
+                        "Dialogue: 1,%s,%s,BX,,0,0,0,,{\\an2\\pos(%d,%d)}%s\n"
+                        % (vb._tt_zeit(a), vb._tt_zeit(bis),
+                           int(x + kasten_wort[1]), yy, kasten_wort[0]))
     with open(ziel, "w", encoding="utf-8") as f:
         f.write("".join(zeilen))
     return ziel
