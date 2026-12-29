@@ -1359,12 +1359,17 @@ def _clip_gruppen(beide, grenze=20):
     return gruppen
 
 
-def _clip_nach_satz(roh, grenze):
-    """Zu langer Text wird an Satzenden geteilt. Nie mitten im Satz."""
+def _satz_stuecke(roh):
+    """Sätze an Punkt, Frage- und Ausrufezeichen. Abkürzungen bleiben ganz."""
     geschuetzt = _clip_re.sub(
         r"\b([vV]|[cC]hr|[dD]r|[zZ])\.", r"\1·", roh or "")
-    saetze = [t.strip().replace("·", ".")
-              for t in _clip_re.split(r"(?<=[.!?])\s+", geschuetzt) if t.strip()]
+    return [t.strip().replace("·", ".")
+            for t in _clip_re.split(r"(?<=[.!?])\s+", geschuetzt) if t.strip()]
+
+
+def _clip_nach_satz(roh, grenze):
+    """Zu langer Text wird an Satzenden geteilt. Nie mitten im Satz."""
+    saetze = _satz_stuecke(roh)
     if len(saetze) < 2:
         return [roh]
     gruppen, akt = [], ""
@@ -1378,6 +1383,37 @@ def _clip_nach_satz(roh, grenze):
     if akt:
         gruppen.append(akt)
     return gruppen
+
+
+def _ein_satz_je_szene(paket):
+    """Ohne Avatar ist jeder Satz eine eigene Szene. Nichts wird geloescht."""
+    if not isinstance(paket, dict):
+        return paket
+    szenen = paket.get("szenen")
+    if not isinstance(szenen, list):
+        return paket
+    neu = []
+    for s in szenen:
+        if not isinstance(s, dict):
+            neu.append(s)
+            continue
+        roh = " ".join(_CLIP_KLAMMER.sub(" ", s.get("text") or "").split())
+        stuecke = _satz_stuecke(roh)
+        if len(stuecke) < 2:
+            neu.append(s)
+            continue
+        for i, st in enumerate(stuecke):
+            s2 = dict(s)
+            s2["text"] = st
+            if i:
+                s2["bild"] = ""
+            neu.append(s2)
+    if len(neu) != len(szenen):
+        print("[Text] %d Szenen werden %d, ein Satz pro Bild. Nichts gestrichen."
+              % (len(szenen), len(neu)))
+    raus = dict(paket)
+    raus["szenen"] = neu
+    return raus
 
 
 def _clip10(paket, grenze=35):
@@ -2097,8 +2133,12 @@ def erzeuge_paket(kanal, eigenes_thema=None):
         print("[Text] %d Szenen, zusammen %.0f Sekunden, etwa %d Woerter"
               % (szenen, gesamt, worte))
         paket = _clip10(_t7_erzeuge_alt(k, eigenes_thema), max(12, int(je * _p37_wps(k))))
+        if avatar:
+            paket = _auf_soll(paket, szenen, max(12, int(je * _p37_wps(k))))
+        else:
+            paket = _ein_satz_je_szene(paket)
         return _bilder_aus_saetzen(_sprechtext_heilen(
-            k, _eine_stimme(k, _auf_soll(paket, szenen, max(12, int(je * _p37_wps(k)))))))
+            k, _eine_stimme(k, paket)))
     except Exception as e:
         print("[Text] Szenenlaenge nicht anpassbar:", e)
         try:
