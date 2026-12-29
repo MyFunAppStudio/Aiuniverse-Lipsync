@@ -4184,6 +4184,62 @@ def _cap_jahr_en(text):
     return " ".join(raus)
 
 
+def _cap_jahr_zeiten(worte):
+    """Jahreszahl als Ziffer. Anfang und Ende bleiben die der gesprochenen Wörter."""
+    roh = []
+    for w, a, e in worte or []:
+        gezeigt = _jahr_ziffer(str(w))
+        teile = gezeigt.split()
+        roh.append((teile[0] if len(teile) == 1 else str(w), float(a), float(e)))
+
+    def kern(w):
+        return w.strip(".,;:!?\"'“”„").lower()
+
+    def zahl(w):
+        k = kern(w)
+        if k.isdigit():
+            return int(k)
+        return _EN_JAHR.get(k)
+
+    def ende_von(w):
+        return w[-1] if w[-1:] in ".,;:!?" else ""
+
+    raus, i, n = [], 0, len(roh)
+    while i < n:
+        w0, a0, e0 = roh[i]
+        b = zahl(roh[i + 1][0]) if i + 1 < n else None
+        c = zahl(roh[i + 2][0]) if i + 2 < n else None
+        a = zahl(w0)
+        if a and b and 10 <= a <= 19 and 0 <= b <= 99 and (a * 100 + b) >= 1000:
+            if c is not None and 1 <= c <= 9 and b in (20, 30, 40, 50, 60, 70, 80, 90):
+                raus.append((str(a * 100 + b + c) + ende_von(roh[i + 2][0]), a0, roh[i + 2][2]))
+                i += 3
+                continue
+            raus.append((str(a * 100 + b) + ende_von(roh[i + 1][0]), a0, roh[i + 1][2]))
+            i += 2
+            continue
+        if kern(w0) in ("two", "2") and i + 1 < n and kern(roh[i + 1][0]) == "thousand":
+            j = i + 2
+            if j < n and kern(roh[j][0]) == "and":
+                j += 1
+            rest, genommen = 0, 0
+            if j < n and zahl(roh[j][0]) and 1 <= zahl(roh[j][0]) <= 999:
+                rest = zahl(roh[j][0])
+                genommen = 1
+                if (j + 1 < n and rest in (20, 30, 40, 50, 60, 70, 80, 90)
+                        and zahl(roh[j + 1][0]) and 1 <= zahl(roh[j + 1][0]) <= 9):
+                    rest += zahl(roh[j + 1][0])
+                    genommen = 2
+            if genommen and 2000 + rest <= 2099:
+                letztes = roh[j + genommen - 1]
+                raus.append((str(2000 + rest) + ende_von(letztes[0]), a0, letztes[2]))
+                i = j + genommen
+                continue
+        raus.append((w0, a0, e0))
+        i += 1
+    return raus
+
+
 def _cap_roemisch(wort):
     """II. ist eine Zahl im Namen, kein Satzende. Ein einzelnes I ohne Punkt nicht."""
     roh = str(wort or "").strip()
@@ -4559,31 +4615,18 @@ def _cap_direkt(skript, gehoert):
 
 
 def _cap_worte(s, kanal, arbeit, nummer, text):
-    """Zuerst die Zeiten der Stimme. Hinhören nur, wenn die fehlen."""
-    skript = [w for w in (text or "").split() if w]
+    """Die gesprochenen Wörter, zu der Zeit, in der sie gesagt werden. Nichts schätzen."""
     gemessen = _cap_zeiten_glatt(_cap_gemessen(s))
-    if gemessen and skript:
-        direkt = _cap_direkt(skript, gemessen)
-        if direkt:
-            print("[Untertitel] Szene %d: %d Wörter auf der Sprechzeit"
-                  % (nummer + 1, len(direkt)))
-            return direkt
-        aus = _cap_ausrichten(skript, gemessen)
-        if aus:
-            print("[Untertitel] Szene %d: Sprechzeit zugeordnet, %d Wörter"
-                  % (nummer + 1, len(aus)))
-            return aus
-    if gemessen and not skript:
-        return gemessen
+    if gemessen:
+        print("[Untertitel] Szene %d: %d Wörter auf der Sprechzeit"
+              % (nummer + 1, len(gemessen)))
+        return _cap_jahr_zeiten(gemessen)
     gehoert = _cap_hoer_worte(s, kanal, arbeit, nummer)
-    if gehoert and skript:
-        print("[Untertitel] Szene %d: keine Sprechzeit, aufs Gehörte gesetzt"
-              % (nummer + 1))
-        return _cap_ausrichten(skript, gehoert)
-    if skript:
-        print("[Untertitel] Szene %d: Zeiten geschätzt" % (nummer + 1))
-        return _cap_schaetz(text, s)
-    return gemessen or gehoert or []
+    if gehoert:
+        print("[Untertitel] Szene %d: %d gehörte Wörter" % (nummer + 1, len(gehoert)))
+        return _cap_jahr_zeiten(gehoert)
+    print("[Untertitel] Szene %d: keine Sprechzeit, kein Untertitel" % (nummer + 1))
+    return []
 
 
 def _ass(plan, ziel, b, h, kanal=None):
