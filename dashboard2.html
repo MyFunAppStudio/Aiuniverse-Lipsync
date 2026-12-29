@@ -802,24 +802,28 @@ function tVideos(){
   var o='<div class="karte p"><h2 class="kt">Fertige Videos</h2><div class="liste">';
   if(!S.videos.length)o+='<div class="leer">noch keine</div>';
   S.videos.forEach(function(v){
-    var laeuft=(S.spielt===v.ordner);
+    var laeuft=(S.spielt===v.ordner+"/"+(v.datei||"video.mp4"));
     /* Gerade fertig geworden: gruen umrandet, damit man es sofort sieht. */
     var roh=(v.fertig===false);          /* wird noch geschrieben */
     var frisch=!roh&&(v.alter_min!=null&&v.alter_min<=30);
     var rahmen=roh?'border:2px solid #FFB454;background:rgba(255,180,84,.07)'
                   :(frisch?'border:2px solid #37D67A;background:rgba(55,214,122,.07)':'');
+    var datei=v.datei||"video.mp4";
+    var src="/video/"+encodeURIComponent(v.ordner)+(datei==="video.mp4"?"":"/"+encodeURIComponent(datei));
     o+='<div class="e"'+(rahmen?' style="'+rahmen+';border-radius:12px;padding:9px 10px"':'')+'>'
       +'<div class="tx"><div class="ti">'
       +(roh?'<span style="color:#FFB454">● wird gebaut </span>':'')
       +(frisch?'<span style="color:#37D67A">● NEU </span>':'')+h(v.titel)+'</div>'
       +'<div class="me">'+h(v.zeit)+' · '+v.mb+' MB'
       +(roh?' · noch nicht abspielbar':(frisch?' · gerade fertig':''))+'</div></div>'
-      +'<button class="ik"'+(roh?' disabled':'')+' onclick="spiel(\''+v.ordner+'\')">'+(laeuft?"✕":"▶")+'</button>'
-      +'<button class="ik"'+(roh?' disabled':'')+' onclick="herunter(\''+v.ordner+'\')">⤓</button>'
-      +'<button class="ik rot" onclick="fragWeg(\''+v.ordner+'\',\''+h(v.titel).replace(/'/g,"")+'\')">✕</button></div>';
+      +'<button class="ik"'+(roh?' disabled':'')+' onclick="spiel(\''+v.ordner+'\',\''+datei+'\')">'+(laeuft?"✕":"▶")+'</button>'
+      +'<button class="ik"'+(roh?' disabled':'')+' onclick="herunter(\''+v.ordner+'\',\''+datei+'\')">⤓</button>'
+      +(datei==="video.mp4"
+        ?'<button class="ik rot" onclick="fragWeg(\''+v.ordner+'\',\''+h(v.titel).replace(/'/g,"")+'\')">✕</button>'
+        :'')+'</div>';
     if(laeuft)
       o+='<div class="szz" style="display:block;margin:4px 0 10px">'
-       +'<video src="/video/'+encodeURIComponent(v.ordner)+'" controls playsinline preload="metadata" '
+       +'<video src="'+src+'" controls playsinline preload="metadata" '
        +'style="width:100%;max-height:70vh;border-radius:10px;background:#000;display:block"></video>'
        +'<div class="szh" style="margin-top:5px">Läuft nicht? Dann mit ⤓ herunterladen und '
        +'im Videoplayer des Handys ansehen.</div></div>';
@@ -1381,8 +1385,15 @@ function waehle(k){S.kanal=k;kanalMerken(k);S.tab="machen";S.modelle=null;S.szen
 /* Frueher ging hier window.open auf einen neuen Tab. Auf dem Handy kam
    dabei nichts - der Player laeuft jetzt in der Seite, so wie bei den
    Clips, wo es nachweislich funktioniert. */
-function spiel(o){S.spielt=(S.spielt===o)?null:o;zeichne()}
-function herunter(o){location.href="/laden/"+encodeURIComponent(o)}
+function spiel(o,datei){
+  var id=o+"/"+(datei||"video.mp4");
+  S.spielt=(S.spielt===id)?null:id;
+  zeichne();
+}
+function herunter(o,datei){
+  var extra=(datei&&datei!=="video.mp4")?("/"+encodeURIComponent(datei)):"";
+  location.href="/laden/"+encodeURIComponent(o)+extra;
+}
 function jn(x){return x?"an":"aus"}
 function standKarte(){
   var e=S.einst||{}, k=kanalDaten()||{};

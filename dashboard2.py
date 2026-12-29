@@ -148,13 +148,33 @@ def ordner_liste(key=None):
                     titel = (json.load(f).get("titel") or n).strip()
             except Exception:
                 pass
-            raus.append({
-                "ordner": n, "kanal": kid, "titel": titel,
-                "mb": round(os.path.getsize(v) / 1048576.0, 1),
-                "zeit": time.strftime("%d.%m. %H:%M", time.localtime(os.path.getmtime(v))),
-                "alter_min": int(max(0, (time.time() - os.path.getmtime(v)) / 60)),
-                "thumb": os.path.exists(os.path.join(p, "thumbnail.jpg")),
-            })
+            dateien = ["video.mp4"]
+            try:
+                for datei in sorted(os.listdir(p)):
+                    if (datei.startswith("video_") and datei.endswith(".mp4")
+                            and len(datei) == 12):
+                        dateien.append(datei)
+            except Exception:
+                pass
+            namen = {"en": "Englisch", "es": "Spanisch", "pt": "Portugiesisch",
+                     "fr": "Franzoesisch", "it": "Italienisch", "pl": "Polnisch",
+                     "tr": "Tuerkisch", "nl": "Niederlaendisch", "ar": "Arabisch",
+                     "hi": "Hindi", "id": "Indonesisch"}
+            for datei in dateien:
+                pfad = os.path.join(p, datei)
+                if not os.path.exists(pfad):
+                    continue
+                extra = ""
+                if datei != "video.mp4":
+                    extra = " · " + namen.get(datei[6:8], datei[6:8])
+                raus.append({
+                    "ordner": n, "datei": datei, "kanal": kid,
+                    "titel": (titel or n) + extra,
+                    "mb": round(os.path.getsize(pfad) / 1048576.0, 1),
+                    "zeit": time.strftime("%d.%m. %H:%M", time.localtime(os.path.getmtime(pfad))),
+                    "alter_min": int(max(0, (time.time() - os.path.getmtime(pfad)) / 60)),
+                    "thumb": os.path.exists(os.path.join(p, "thumbnail.jpg")),
+                })
     except Exception:
         pass
     return raus
@@ -869,19 +889,28 @@ class Griff(BaseHTTPRequestHandler):
         if w.startswith("/eigen/"):
             return self.datei(szenen.datei_pfad(k, unquote(w[7:])))
 
-        if w.startswith("/laden/"):
-            o = unquote(w[7:])
-            pf = os.path.join(VIDEOS, o, "video.mp4")
-            if not os.path.exists(pf):
+        if w.startswith("/laden/") or w.startswith("/video/"):
+            rest = unquote(w[7:]).replace("\\", "/").strip("/")
+            teile = [t for t in rest.split("/") if t and t not in (".", "..")]
+            if not teile or len(teile) > 2 or "/" in teile[0] or ".." in teile[0]:
                 return self.sende({"fehler": "nicht da"}, code=404)
-            with open(pf, "rb") as f:
-                roh = f.read()
-            name = re.sub(r"[^A-Za-z0-9_.-]", "_", o) or "video"
-            return self.sende(roh, "video/mp4", kopf={
-                "Content-Disposition": 'attachment; filename="%s.mp4"' % name})
-
-        if w.startswith("/video/"):
-            return self.datei(os.path.join(VIDEOS, unquote(w[7:]), "video.mp4"), "video/mp4")
+            datei = "video.mp4"
+            if len(teile) == 2:
+                datei = teile[1]
+                if not (datei == "video.mp4" or (
+                        datei.startswith("video_") and datei.endswith(".mp4")
+                        and len(datei) == 12)):
+                    return self.sende({"fehler": "nicht da"}, code=404)
+            pf = os.path.join(VIDEOS, teile[0], datei)
+            if not os.path.isfile(pf):
+                return self.sende({"fehler": "nicht da"}, code=404)
+            if w.startswith("/laden/"):
+                with open(pf, "rb") as f:
+                    roh = f.read()
+                name = re.sub(r"[^A-Za-z0-9_.-]", "_", teile[0] + "_" + datei) or "video"
+                return self.sende(roh, "video/mp4", kopf={
+                    "Content-Disposition": 'attachment; filename="%s"' % name})
+            return self.datei(pf, "video/mp4")
 
         if w.startswith("/thumb/"):
             return self.datei(os.path.join(VIDEOS, unquote(w[7:]), "thumbnail.jpg"), "image/jpeg")

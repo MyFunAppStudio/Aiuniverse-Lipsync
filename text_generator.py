@@ -2292,6 +2292,13 @@ def uebersetze_szenen(kanal, szenen):
     for code in offen:
         block = daten.get(code) if isinstance(daten.get(code), dict) else None
         if not block:
+            for schluessel, wert in daten.items():
+                if not isinstance(wert, dict):
+                    continue
+                if str(schluessel).lower() in (code, _SPRACH_NAME[code].lower()):
+                    block = wert
+                    break
+        if not block:
             print("[Sprache] %s ohne Uebersetzung" % _SPRACH_NAME[code])
             continue
         texte = block.get("texte") or []
