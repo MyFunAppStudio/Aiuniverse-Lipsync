@@ -17,6 +17,23 @@ def kanal_paket(key):
 
 
 if __name__ == "__main__":
-    k = sys.argv[1] if len(sys.argv) > 1 else "b"
-    thema = sys.argv[2] if len(sys.argv) > 2 else None
-    erstelle_video.erstelle(kanal_paket(k), thema)
+    args = sys.argv[1:]
+    k = args[0] if args else "b"
+    thema = None
+    sprache = None
+    i = 1
+    while i < len(args):
+        if args[i] == "--sprache" and i + 1 < len(args):
+            sprache = args[i + 1]
+            i += 2
+        elif args[i] == "--thema" and i + 1 < len(args):
+            thema = args[i + 1]
+            i += 2
+        else:
+            if thema is None:
+                thema = args[i]
+            i += 1
+    kd = kanal_paket(k)
+    if sprache:
+        kd["_nur_sprache"] = sprache.strip()
+    erstelle_video.erstelle(kd, thema)

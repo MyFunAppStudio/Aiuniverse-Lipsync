@@ -1431,7 +1431,7 @@ function erstBestaetigt(){
   melde("Erst oben auf Stimmt so. Sonst ist dieser Schritt gesperrt.");
   return false;
 }
-function fragGenerieren(){
+function fragGenerieren(sprache){
   if(!erstBestaetigt()) return;
   var namen=((S.ds&&S.ds.darsteller)||[]).filter(function(f){return f.dabei&&f.art!=="sprecher"})
     .map(function(f){return f.name});
@@ -1442,6 +1442,24 @@ function fragGenerieren(){
   if(fremd.length)
     return melde(fremd.length+" Szene"+(fremd.length===1?"":"n")
       +" steht nicht auf Avatare im Bild. Dann spricht die Sprecherin dazu. Stell sie um.");
+  var sp=sprachenJetzt();
+  if(!sprache&&sp.length>1){
+    _dialogAb=Date.now()+700;
+    var kn=sp.map(function(c){
+      return '<button class="knopf or" data-c="'+c+'" style="flex:1">'+h(sprachName(c))+'</button>';
+    }).join("");
+    el("dialog").innerHTML='<div class="dim" onclick="if(Date.now()<_dialogAb)return;if(event.target===this)zu()">'
+      +'<div class="dlg"><h2>Welche Sprache?</h2>'
+      +'<p>Es wird nur diese eine Fassung gebaut. Für die andere Sprache drückst du danach noch einmal auf Video erzeugen.</p>'
+      +'<div class="zw" style="flex-wrap:wrap">'+kn
+      +'<button class="knopf" onclick="zu()">Abbrechen</button></div></div></div>';
+    var btns=el("dialog").querySelectorAll("[data-c]");
+    for(var i=0;i<btns.length;i++) btns[i].onclick=function(){
+      var c=this.getAttribute("data-c"); zu(); fragGenerieren(c);
+    };
+    return;
+  }
+  sprache=sprache||sp[0];
   var t=(el("thema")&&el("thema").value||"").trim();
   var k=kanalDaten(), p=S.preis||{};
   var szenen=(((S.szenen||{}).szenen)||[]);
@@ -1471,15 +1489,16 @@ function fragGenerieren(){
   var sicht=w.sicht==="knie"?"Kopf bis Knie":(w.sicht==="ober"?"Nur Oberkörper":"Kopf bis Schuh");
   frage("Video erzeugen?",
     "<b>"+h(kopf)+"</b><br>"+h(k?k.name:"")+" · "+sek+" · "+h(S.einst.format||"9:16")
-    +" · "+w.auf+" · "+h(sprachName((S.einst.sprachen||["de"])[0]))
+    +" · "+w.auf+" · "+h(sprachName(sprache))
     +"<br>"+(namen.length?h(namen.join(", "))+" · "+h(stand)+" · "+h(podest)+" · "+h(sicht):"ohne Avatar")
     +"<br>Abspann: "+h(abspannName())
     +"<br><br>"+was
+    +(sprache!==sp[0]?"<br>Dieselben Bilder. Neu sind nur Stimme und Untertitel.":"")
     +"<br><br>Kostet etwa <b>"+(Number(p.gesamt)||0).toFixed(2).replace(".",",")+" €</b> echtes Guthaben."
     +'<br><br><span style="color:#FFB454">Während das läuft, keinen Neustart '
     +'machen — der Bau wird sonst abgebrochen.</span>',
     "Stimmt so",function(){
-      api("/api/start",{k:S.kanal,thema:t}).then(function(r){if(!r.ok)melde(r.text||"ging nicht");laden()});
+      api("/api/start",{k:S.kanal,thema:t,sprache:sprache}).then(function(r){if(!r.ok)melde(r.text||"ging nicht");laden()});
     });
 }
 function fragWeg(o,t,datei){

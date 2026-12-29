@@ -140,22 +140,24 @@ def ordner_liste(key=None):
             if key and kid != key:
                 continue
             v = os.path.join(p, "video.mp4")
-            if not os.path.exists(v):
-                continue
             titel = n
             try:
                 with open(os.path.join(p, "paket.json"), encoding="utf-8") as f:
                     titel = (json.load(f).get("titel") or n).strip()
             except Exception:
                 pass
-            dateien = ["video.mp4"]
+            dateien = []
+            if os.path.exists(v):
+                dateien.append("video.mp4")
             try:
                 for datei in sorted(os.listdir(p)):
                     if (datei.startswith("video_") and datei.endswith(".mp4")
-                            and len(datei) == 12):
+                            and len(datei) == 12 and datei not in dateien):
                         dateien.append(datei)
             except Exception:
                 pass
+            if not dateien:
+                continue
             namen = {"en": "Englisch", "es": "Spanisch", "pt": "Portugiesisch",
                      "fr": "Franzoesisch", "it": "Italienisch", "pl": "Polnisch",
                      "tr": "Tuerkisch", "nl": "Niederlaendisch", "ar": "Arabisch",
@@ -628,7 +630,7 @@ def lauf_stand():
             "zeilen": LAUF["zeilen"][-14:]}
 
 
-def lauf_starten(key, thema):
+def lauf_starten(key, thema, sprache=None):
     p = LAUF["prozess"]
     if p and p.poll() is None:
         return False, "Es laeuft schon ein Video"
@@ -643,6 +645,9 @@ def lauf_starten(key, thema):
     befehl = [sys.executable, "-u", os.path.join(BASIS, "lauf.py"), key]
     if thema:
         befehl.append(thema)
+    sprache = (sprache or "").strip()
+    if sprache:
+        befehl.extend(["--sprache", sprache])
     log = open(os.path.join(BASIS, "lauf.log"), "w", encoding="utf-8")
     LAUF["prozess"] = subprocess.Popen(befehl, cwd=BASIS, stdout=log,
                                        stderr=subprocess.STDOUT)
@@ -1222,7 +1227,8 @@ class Griff(BaseHTTPRequestHandler):
             return self.sende(geschichte_starten(k))
 
         if w == "/api/start":
-            ok, text = lauf_starten(b.get("k") or "b", (b.get("thema") or "").strip())
+            ok, text = lauf_starten(b.get("k") or "b", (b.get("thema") or "").strip(),
+                                    (b.get("sprache") or "").strip())
             return self.sende({"ok": ok, "text": text})
 
         if w == "/api/stop":

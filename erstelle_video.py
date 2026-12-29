@@ -202,6 +202,11 @@ def _sz_titel(kanal, daten):
 def _sz_erstelle(kanal, eigenes_thema=None):
     from datetime import datetime
     import json as _j
+    nur = str((kanal or {}).get("_nur_sprache") or "").strip()
+    sp = (kanal or {}).get("sprachen") or ["de"]
+    haupt = str(sp[0]) if isinstance(sp, list) and sp else "de"
+    if nur and nur != haupt:
+        return _sz_eine_sprache(kanal, nur)
     kid = kanal.get("id") or kanal.get("_key") or "x"
     ordner = config.ORDNER_VIDEOS / ("%s_%s" % (kid, datetime.now().strftime("%Y%m%d_%H%M%S")))
     ordner.mkdir(parents=True, exist_ok=True)
@@ -237,9 +242,64 @@ def _sz_erstelle(kanal, eigenes_thema=None):
         telegram_sender.sende_video(kanal, str(video), titel)
     except Exception as e:
         print("Telegram:", e)
-    _sz_weitere(kanal, daten, ordner, titel)
+    if nur:
+        print("[Sprache] nur %s. Die andere Fassung kommt beim nächsten Druck." % nur)
+    else:
+        _sz_weitere(kanal, daten, ordner, titel)
     print("FERTIG:", video)
     return str(video)
+
+
+def _sz_eine_sprache(kanal, code):
+    """Zweite Sprache in den letzten Ordner. Dieselben Bilder, neue Stimme."""
+    import text_generator
+    daten = _sz.fuer_anzeige(kanal)
+    if not daten.get("szenen"):
+        print("[Sprache] keine Szenen")
+        return None
+    if not any(str(s.get("text_" + code) or "").strip() for s in daten["szenen"]):
+        try:
+            text_generator.uebersetze_szenen(kanal, daten["szenen"])
+        except Exception as e:
+            print("[Sprache] Uebersetzung ging nicht: %s" % str(e)[:180])
+        daten = _sz.fuer_anzeige(kanal)
+    if not any(str(s.get("text_" + code) or "").strip() for s in daten.get("szenen") or []):
+        print("[Sprache] %s hat keinen Text" % code)
+        return None
+    kid = str(kanal.get("id") or kanal.get("_key") or "x")
+    ordner = None
+    try:
+        muster = str(config.ORDNER_VIDEOS / (kid + "_*"))
+        treffer = [p for p in sorted(_gs_glob.glob(muster))
+                   if os.path.isfile(os.path.join(p, "video.mp4"))]
+        if treffer:
+            ordner = treffer[-1]
+    except Exception:
+        ordner = None
+    if not ordner:
+        from datetime import datetime
+        ordner = str(config.ORDNER_VIDEOS / ("%s_%s" % (
+            kid, datetime.now().strftime("%Y%m%d_%H%M%S"))))
+        os.makedirs(ordner, exist_ok=True)
+    kd = dict(kanal)
+    kd["_bau_sprache"] = code
+    ziel = os.path.join(ordner, "video_%s.mp4" % code)
+    print("[Sprache] %s, gleiche Bilder, %s" % (code, os.path.basename(ordner)))
+    try:
+        v2 = _szv.baue(kd, ziel, ordner)
+    except Exception as e:
+        print("[Sprache] %s ging nicht: %s" % (code, str(e)[:180]))
+        return None
+    if not v2:
+        print("[Sprache] %s ohne Video" % code)
+        return None
+    try:
+        titel = _sz_titel(kanal, daten) + " · " + code
+        telegram_sender.sende_video(kanal, str(v2), titel)
+    except Exception as e:
+        print("Telegram:", e)
+    print("FERTIG:", v2)
+    return str(v2)
 
 
 def _sz_weitere(kanal, daten, ordner, titel):

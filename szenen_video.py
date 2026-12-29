@@ -4354,10 +4354,7 @@ def _cap_zeile(gruppe, aktiv, breite):
         elif i:
             teile.append(" ")
         sicher = str(wort).replace("\\", "").replace("{", "(").replace("}", ")")
-        if i == aktiv:
-            teile.append("{\\alpha&HFF&}%s{\\alpha&H00&}" % sicher)
-        else:
-            teile.append(sicher)
+        teile.append((_CAP_GOLD if i == aktiv else _CAP_WEISS) + sicher)
     return "".join(teile)
 
 
@@ -4660,7 +4657,7 @@ def _cap_worte(s, kanal, arbeit, nummer, text):
 
 
 def _ass(plan, ziel, b, h, kanal=None):
-    """Montserrat Black. Weiß mit schwarzem Rand, das gesprochene Wort im gelben Kasten."""
+    """Zwei lesbare Zeilen. Das gesprochene Wort wird gelb, gleiche Größe, gleicher Stand."""
     import video_bauen as vb
     k = kanal or {}
     if k.get("untertitel_an") is False:
@@ -4668,13 +4665,12 @@ def _ass(plan, ziel, b, h, kanal=None):
             f.write("")
         return ziel
     schrift, _ordner = _cap_schrift("karte")
-    fs = max(72, int(h * 0.060))
-    ml = int(b * 0.13)
+    fs = max(64, int(h * 0.046))
+    ml = int(b * 0.08)
     mv = int(h * 0.16)
-    rand = max(8, int(fs * 0.10))
-    kasten = max(14, int(fs * 0.18))
-    zeichen = 0.56
-    breite = max(12, int((b - 2 * ml) / (fs * zeichen)))
+    rand = max(7, int(fs * 0.11))
+    zeichen = 0.50
+    breite = max(18, int((b - 2 * ml) / (fs * zeichen)))
     kopf = (
         "[Script Info]\n"
         "ScriptType: v4.00+\n"
@@ -4689,19 +4685,16 @@ def _ass(plan, ziel, b, h, kanal=None):
         "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
         "Style: TT,%s,%d,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,"
-        "-1,0,0,0,100,100,0,0,1,%d,2,2,%d,%d,%d,1\n"
-        "Style: BX,%s,%d,&H00000000,&H00000000,&H0000D4FF,&H0000D4FF,"
-        "-1,0,0,0,100,100,0,0,3,%d,0,2,%d,%d,%d,1\n\n"
+        "-1,0,0,0,100,100,0,0,1,%d,2,2,%d,%d,%d,1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, "
         "Effect, Text\n"
-        % (b, h, schrift, fs, rand, ml, ml, mv, schrift, fs, kasten, ml, ml, mv))
+        % (b, h, schrift, fs, rand, ml, ml, mv))
     zeilen = [kopf]
     arbeit = os.path.dirname(str(ziel)) or "."
     x = b // 2
     y = h - mv
-    print("[Untertitel] Montserrat Black, gelber Kasten")
-    stift = _cap_stift(fs)
+    print("[Untertitel] zwei Zeilen, gelbes Wort, gleicher Stand")
     karten = []
     for nummer, s in enumerate(plan):
         if not isinstance(s, dict) or not s.get("untertitel"):
@@ -4716,36 +4709,14 @@ def _ass(plan, ziel, b, h, kanal=None):
         if gi + 1 < len(karten) and karten[gi + 1]:
             danach = float(karten[gi + 1][0][1])
         for aktiv, a, bis in _cap_scheiben(gruppe, None, danach):
-            brueche = _cap_umbrueche(gruppe, breite)
-            zeilen_worte = [[]]
-            for i, (wort, _a, _e) in enumerate(gruppe):
-                if i in brueche:
-                    zeilen_worte.append([])
-                sicher = str(wort).replace("\\", "").replace("{", "(").replace("}", ")")
-                zeilen_worte[-1].append((i, sicher))
-            zeilen_worte = [z for z in zeilen_worte if z][:2]
-            schritt = int(fs * 1.28)
-            for li, worte in enumerate(zeilen_worte):
-                yy = y - (len(zeilen_worte) - 1 - li) * schritt
-                mitten = _cap_mitten([w for _i, w in worte], stift)
-                teile = []
-                kasten_wort = None
-                for (idx, wort), mitte in zip(worte, mitten):
-                    if teile:
-                        teile.append(" ")
-                    if idx == aktiv:
-                        teile.append("{\\alpha&HFF&}%s{\\alpha&H00&}" % wort)
-                        kasten_wort = (wort, mitte)
-                    else:
-                        teile.append(wort)
+            text = _cap_zeile(gruppe, aktiv, breite)
+            lagen = [lage for lage in text.split("\\N") if lage][:2]
+            schritt = int(fs * 1.25)
+            for li, lage in enumerate(lagen):
+                yy = y - (len(lagen) - 1 - li) * schritt
                 zeilen.append(
                     "Dialogue: 0,%s,%s,TT,,0,0,0,,{\\an2\\pos(%d,%d)}%s\n"
-                    % (vb._tt_zeit(a), vb._tt_zeit(bis), x, yy, "".join(teile)))
-                if kasten_wort:
-                    zeilen.append(
-                        "Dialogue: 1,%s,%s,BX,,0,0,0,,{\\an2\\pos(%d,%d)}%s\n"
-                        % (vb._tt_zeit(a), vb._tt_zeit(bis),
-                           int(x + kasten_wort[1]), yy, kasten_wort[0]))
+                    % (vb._tt_zeit(a), vb._tt_zeit(bis), x, yy, lage))
     with open(ziel, "w", encoding="utf-8") as f:
         f.write("".join(zeilen))
     return ziel
